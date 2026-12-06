@@ -119,11 +119,13 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 <body>
 <header class="top"><div class="bar">
   <div class="logo" data-a="top" role="button" tabindex="0" aria-label="Home" style="cursor:pointer">NE</div>
-  <div><h1 data-a="top" style="cursor:pointer">NE Words · Teacher</h1><small><a href="./" style="color:#fff">Student page →</a></small></div>
+  <div><h1 data-a="top" style="cursor:pointer">NE Words · Teacher</h1><small>New Media English · Teacher page</small></div>
   <div class="sp"></div>
   <div class="row" id="role"><span class="role">Loading…</span></div>
 </div></header>
 <main id="app"><p class="note">Loading word sets…</p></main>
+<div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so branch settings are not saved yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 C</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -352,7 +354,7 @@ function setUnlocked(on){
   roleBar();
   if(!on){S.scoresOpen=false;S.trashOpen=false;E=null;S.set=null;S.remote.clear();S.folders.clear();S.loaded=false;wcache.clear();gate()}
 }
-function roleBar(){const r=$('#role');r.innerHTML=S.unlocked?'<button class="rb" data-a="pwchange">Change password</button><button class="rb on" data-a="lock">Lock</button>':'<span class="role">Teacher page</span>';}
+function roleBar(){const r=$('#role');const sp='<a class="rb" href="./" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:700;white-space:nowrap">Student page</a>';r.innerHTML=S.unlocked?sp+'<button class="rb" data-a="pwchange">Change password</button><button class="rb on" data-a="lock">Lock</button>':sp;}
 const afterLogin=()=>{const a=S.after;S.after=null;if(a==='new')edit()};
 function gate(){
   closeModal();
@@ -375,7 +377,7 @@ async function loadAll(){
     const j=await api('load');S.remote.clear();S.folders.clear();wcache.clear();
     for(const [id,m] of Object.entries((j.db&&j.db.sets)||{}))S.remote.set(id,metaOf(m));
     for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
-    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;home();
+    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=3);home();
   }catch(e){if(!S.unlocked)return;app.innerHTML=`<div class="empty">${esc(apiErrMsg(e.code))}${e.message?`<p class="note">Server message: ${esc(String(e.message).slice(0,300))}</p>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-a="reload">Try again</button></div></div>`}
 }
 
@@ -720,6 +722,24 @@ document.addEventListener('keydown',e=>{
     if(e.key==='ArrowRight')act('next');else if(e.key==='ArrowLeft')act('prev');else if(e.key===' '){e.preventDefault();$('#flip')?.click()}}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b)});
+/* browser Back / Forward move between folders, sets, Score log and Trash */
+const viewKey=()=>E?'e:'+(E.isNew?'':E.id):S.set?(S.testOnly?'t:':'s:')+S.set.id:S.trashOpen?'trash':S.scoresOpen?'scores':'f:'+(S.folder||'');
+let navLock=false,navReady=false,navT=0;
+function navSync(){if(navLock||!S.unlocked||!S.loaded){if(!S.unlocked)navReady=false;return}
+  const k=viewKey(),st=history.state;
+  try{if(!navReady){navReady=true;history.replaceState({ne:k},'')}else if(!st||st.ne!==k)history.pushState({ne:k},'')}catch{}}
+new MutationObserver(()=>{const ob=document.getElementById('oldsrv');if(ob)ob.hidden=!(S.unlocked&&S.loaded&&S.oldServer);clearTimeout(navT);navT=setTimeout(navSync,30)}).observe(document.getElementById('app'),{childList:true});
+addEventListener('popstate',async e=>{const k=e.state&&e.state.ne;if(typeof k!=='string'||!S.unlocked||!S.loaded||navLock)return;
+  if(E&&!confirm('Leave this page? Changes you have not saved will be lost.')){try{history.pushState({ne:viewKey()},'')}catch{}return}
+  navLock=true;
+  try{closeModal();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch{}E=null;S.set=null;S.scoresOpen=false;S.trashOpen=false;
+    const v=k.slice(k.indexOf(':')+1),live=id=>S.remote.has(id)&&!S.remote.get(id).deleted;
+    if(k==='trash'){S.trashOpen=true;drawTrash()}
+    else if(k==='scores'){S.scoresOpen=true;drawScores();loadScores()}
+    else if(k[0]==='f'){S.folder=v||null;home()}
+    else{home();if(v&&live(v)){if(k[0]==='e')await edit(v);else await openSet(v,k[0]==='t')}}
+    scrollTo(0,0)}catch{}
+  navLock=false;clearTimeout(navT);try{history.replaceState({ne:viewKey()},'')}catch{}});
 async function act(a,b){
   const id=b?.dataset.id;
   switch(a){

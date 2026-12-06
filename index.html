@@ -14,6 +14,8 @@ button:disabled{opacity:.45}
 input,select{font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;min-height:44px;width:100%}
 .top{background:var(--p);color:#fff;padding:16px max(5vw,16px)}
 .bar{max-width:900px;margin:auto;display:flex;align-items:center;gap:12px}
+#gohome .logo{flex:none}#gohome{min-width:0}
+.tpl{margin-left:auto;flex:none;display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}.tpl:active{background:rgba(255,255,255,.3)}
 .logo{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--p);display:grid;place-items:center;font-weight:900}
 .bar h1{margin:0;font-size:21px;line-height:1.15}.bar small{opacity:.8}
 main{max-width:760px;margin:auto;padding:18px 14px 50px}
@@ -60,10 +62,11 @@ button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
 </style>
 </head>
 <body>
-<header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a></div></header>
+<header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="tpl" href="teacher.html">Teacher page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p style="text-align:center;margin:30px 0"><a href="teacher.html" style="color:var(--mute);font-size:13px">Teacher</a></p>
+<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 C</p>
+
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
 var SCRIPT_URL='https://script.google.com/macros/s/AKfycbzEEc3QUF84JMmHBnhNAr5TIeeYkAScR8gtYtbsUCCPGnrAc0o1hrnaLcsmyQoT7JKc/exec';
@@ -150,20 +153,23 @@ function entry(after){
     put('ne-branch',b);put('ne-stage',g);put('ne-cls',c);put('ne-name',n);put('ne-day',String(Date.now()));after()}
   $('#ego').onclick=go;$('#en').onkeydown=function(e){if(e.key==='Enter')go()};
 }
-function list(){
+var LISTDRAW=null;
+function hpath(){var h=location.hash;if(h.indexOf('#f/')!==0)return[];return h.slice(3).split('/').filter(function(x){return x}).map(function(x){try{return decodeURIComponent(x)}catch(e){return x}})}
+function hof(a){return a.length?'#f/'+a.map(encodeURIComponent).join('/'):''}
+function list(){LISTDRAW=null;
   var m=me();home.hidden=false;
   home.innerHTML='<div class="who"><span>'+esc([m.branch,m.stage,m.cls,m.name].join(' · '))+'</span><button id="chg">Change</button></div><div id="sl"><p class="note">Loading word sets…</p></div>';
   $('#chg').onclick=function(){entry(list)};
   load(SCRIPT_URL+'?branch='+encodeURIComponent(m.branch||'')).then(function(ix){
+    if(!(ix&&ix.v>=3)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-06 C · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
-    var cur=[];try{cur=JSON.parse(sessionStorage.getItem('ne-path')||'[]')||[]}catch(e){cur=[]}
+    var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
     function under(x,c){var g=segs(x);if(g.length<c.length)return false;for(var i=0;i<c.length;i++)if(g[i]!==c[i])return false;return true}
     function row(x){var id=encodeURIComponent(String(x.id));return'<div class="st"><div class="t"><b>'+esc(x.title)+'</b><span class="note">'+(Number(x.count)||0)+' words</span></div><div class="bt"><a href="#study-'+id+'"><button class="pri">Study</button></a><a href="#test-'+id+'"><button class="acc">Test</button></a></div></div>'}
     function draw(){
       var here=S.filter(function(x){return under(x,cur)});
-      if(!here.length&&cur.length){cur=[];here=S}
-      try{sessionStorage.setItem('ne-path',JSON.stringify(cur))}catch(e){}
+      if(!here.length&&cur.length){cur=[];here=S;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
       var subs={},names=[],sets=[];
       here.forEach(function(x){var g=segs(x);if(g.length>cur.length){var n=g[cur.length];if(!subs[n]){subs[n]=0;names.push(n)}subs[n]++}else sets.push(x)});
       names.sort(function(p,q){return p.localeCompare(q,'ko')});
@@ -172,9 +178,10 @@ function list(){
       if(names.length)h+='<div class="grp">Folders</div><div class="fds">'+names.map(function(n,i){return'<button class="fd" data-i="'+i+'"><b>'+esc(n)+'</b><span>'+subs[n]+(subs[n]===1?' set':' sets')+'</span></button>'}).join('')+'</div>';
       if(sets.length)h+='<div class="grp">Word sets</div><div class="sets">'+sets.map(row).join('')+'</div>';
       $('#sl').innerHTML=h;
-      var up=$('#up');if(up)up.onclick=function(){cur=cur.slice(0,-1);draw();scrollTo(0,0)};
-      [].forEach.call(document.querySelectorAll('.fd'),function(b){b.onclick=function(){cur=cur.concat([names[+b.getAttribute('data-i')]]);draw();scrollTo(0,0)}});
+      var up=$('#up');if(up)up.onclick=function(){location.hash=hof(cur.slice(0,-1))};
+      [].forEach.call(document.querySelectorAll('.fd'),function(b){b.onclick=function(){location.hash=hof(cur.concat([names[+b.getAttribute('data-i')]]))}});
     }
+    LISTDRAW=function(){cur=hpath();draw();scrollTo(0,0)};
     draw();
   }).catch(function(){fail('Could not load the word sets. Check your internet connection.')});
 }
@@ -189,7 +196,7 @@ function route(){
     D.hw=SCRIPT_URL;home.hidden=true;runSet(D,m[1]==='test'?'test':'cards',m[1]==='test');scrollTo(0,0);
   }).catch(function(){fail('Could not load the word set. Check your internet connection.')});
 }
-window.addEventListener('hashchange',function(){location.reload()});
+window.addEventListener('hashchange',function(){if(LISTDRAW&&document.getElementById('sl')&&!/^#(study|test)-/.test(location.hash))LISTDRAW();else location.reload()});
 document.getElementById('gohome').addEventListener('click',function(e){e.preventDefault();try{sessionStorage.removeItem('ne-path')}catch(x){}if(location.hash)location.hash='';else location.reload()});
 route();
 })();
