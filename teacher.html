@@ -141,8 +141,8 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 @media (max-width:820px){.set{align-items:flex-start}.set .cov{width:72px;height:72px;margin:10px 0 10px 10px;border-radius:10px;overflow:hidden;align-self:flex-start}.set .ck{top:12px;left:12px;width:26px;height:26px}.set .b{grid-template-columns:1fr}.set .b>.row{grid-column:1;grid-row:auto;flex-wrap:wrap;margin-top:6px!important}}
 .phw{display:flex;flex-direction:column;gap:6px;align-items:center}.phf{min-height:30px!important;width:92px;padding:0 4px!important;font-size:12px;border-radius:9px}
 @media(max-width:700px){.phw{grid-row:span 3}.phf{width:76px}}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.pimg{padding:0!important;min-height:0!important;display:flex;flex-direction:column;overflow:hidden;border-radius:12px;background:#fff}.pimg img{width:100%;aspect-ratio:1;object-fit:cover;background:#f1edf8}.pimg span{font-size:11px;font-weight:500;color:var(--mute);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}.pimg:hover{outline:3px solid var(--p)}
-.pai{display:grid;place-items:center;background:#f1edf8;border-radius:14px;min-height:240px}.pai img{max-width:100%;max-height:360px;border-radius:12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:min(40vh,330px);overflow-y:auto;padding:3px;align-content:start}.pimg{padding:0!important;min-height:0!important;display:flex;flex-direction:column;overflow:hidden;border-radius:12px;background:#fff}.pimg img{width:100%;aspect-ratio:1;object-fit:cover;background:#f1edf8}.pimg span{font-size:11px;font-weight:500;color:var(--mute);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}.pimg:hover{outline:3px solid var(--p)}
+.pai{display:grid;place-items:center;background:#f1edf8;border-radius:14px;min-height:200px}.pai img{max-width:100%;max-height:min(40vh,320px);border-radius:12px}
 .enw{display:flex;gap:6px;min-width:0}.enw input{flex:1;min-width:0}.dicb{flex:none;min-height:44px;padding:0 10px!important;font-size:13px}
 @media(max-width:700px){.wr>.phw{grid-column:1;grid-row:1/span 3}.wr>input,.wr>.enw{grid-column:2}.wr>.del{grid-column:3;grid-row:1/span 3}}
 .dlist{display:grid;gap:8px}.dopt{display:block!important;text-align:left;min-height:0!important;padding:10px 14px!important;font-weight:500!important;line-height:1.45;border-radius:12px}.dopt:hover{outline:3px solid var(--p)}.dopt b{display:inline-block;font-size:12px;color:var(--p);background:var(--p2);border-radius:99px;padding:0 8px;margin-right:6px}.dopt i{display:block;color:var(--mute);font-size:13px;margin-top:3px}
@@ -161,7 +161,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 </div></header>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 J</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 K</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -426,7 +426,7 @@ async function loadAll(){
     const j=await api('load');S.remote.clear();S.folders.clear();wcache.clear();
     for(const [id,m] of Object.entries((j.db&&j.db.sets)||{}))S.remote.set(id,metaOf(m));
     for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
-    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);home();
+    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;home();
   }catch(e){if(!S.unlocked)return;app.innerHTML=`<div class="empty">${esc(apiErrMsg(e.code))}${e.message?`<p class="note">Server message: ${esc(String(e.message).slice(0,300))}</p>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-a="reload">Try again</button></div></div>`}
 }
 
@@ -746,7 +746,7 @@ function drawEdit(){
    <div class="phw"><button class="ph" data-a="picmenu" data-i="${i}" aria-label="Picture">${img(w.img)?`<img alt="" src="${esc(w.img)}">`:'Add<br>picture'}</button><input type="file" accept="image/*" data-i="${i}" hidden></div>
    <input data-k="w" data-i="${i}" value="${esc(w.w)}" placeholder="English word" autocapitalize="off" autocorrect="off" spellcheck="false">
    <div class="enw"><input data-k="en" data-i="${i}" value="${esc(w.en)}" placeholder="English meaning"><button class="dicb" data-a="dict" data-i="${i}" title="Choose a meaning from an English dictionary">Dictionary</button></div>
-   <input data-k="ko" data-i="${i}" value="${esc(w.ko)}" placeholder="Korean meaning">
+   <div class="enw"><input data-k="ko" data-i="${i}" value="${esc(w.ko)}" placeholder="Korean meaning"><button class="dicb" data-a="kodict" data-i="${i}" title="Choose a Korean meaning">Dictionary</button></div>
    <button class="del" data-a="delrow" data-i="${i}" aria-label="Delete">✕</button></div>`).join('')}</div>
   <div class="row" style="margin-top:12px"><button data-a="addrow">+ Add word</button></div>
   <details style="margin-top:18px"><summary>Paste many words at once</summary>
@@ -774,6 +774,36 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b)});
 /* English-English meanings: Free Dictionary API, then Wiktionary, then the server */
 const DI={i:0,word:'',defs:[],msg:'',n:0};
+const KO={i:0,word:'',en:'',opts:[],msg:'',n:0};
+function koWiki(txt){const out=[],seen=new Set();let gloss='';
+  for(const line of String(txt||'').split('\n')){const m=line.match(/\{\{trans-top(?:-also)?\|([^}]*)\}\}/);
+    if(m){gloss=m[1].split('|')[0].replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/'''?/g,'').trim();continue}
+    if(/\{\{(checktrans-top|trans-see)/.test(line))gloss='';
+    if(/^\*:?\s*Korean\s*:/.test(line))for(const x of line.matchAll(/\{\{tt?\+?\|ko\|([^}|]+)/g)){const k=x[1].replace(/\[\[|\]\]/g,'').trim();if(/[가-힣]/.test(k)&&!seen.has(k+'|'+gloss)){seen.add(k+'|'+gloss);out.push({ko:k,from:gloss})}}}
+  return out}
+async function koFetch(word,en){const out=[],seen=new Set();const add=(k,from)=>{k=String(k||'').trim();if(!k||seen.has(k)||out.length>=20)return;seen.add(k);out.push({ko:k,from})};
+  let wiki='',srv=null;const w=word.toLowerCase();
+  try{const g=async p=>{const r=await fetch('https://en.wiktionary.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&origin=*&page='+encodeURIComponent(p));if(!r.ok)return '';const j=await r.json();return (j.parse&&j.parse.wikitext)||''};
+    wiki=await g(w);if(/see translation subpage/i.test(wiki))wiki+='\n'+await g(w+'/translations')}catch{wiki=null}
+  try{srv=await api('ko',{word,en,wiki:wiki===null})}catch{}
+  if(wiki===null&&srv)wiki=srv.wiki||'';
+  for(const x of koWiki(wiki))add(x.ko,x.from?'Wiktionary · '+x.from:'Wiktionary');
+  if(srv&&srv.word)add(srv.word,'Google Translate of the word');
+  if(srv&&srv.en)add(srv.en,'Google Translate of the English meaning');
+  return out}
+function koDraw(){const w=E.words[KO.i];if(!w)return;
+  openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">Korean meaning of “${esc(KO.word)}”</h3><button data-a="koown">Type my own</button></div>
+  ${KO.en?`<p class="note" style="margin:0">English meaning: ${esc(KO.en)}</p>`:''}<p class="note" id="km" style="margin:0">${esc(KO.msg)}</p>
+  <div class="dlist" style="max-height:min(50vh,420px);overflow-y:auto;padding:3px">${KO.opts.map((o,k)=>`<button class="dopt" data-a="kouse" data-k="${k}">${esc(o.ko)}${o.from?`<i>${esc(o.from)}</i>`:''}</button>`).join('')}</div>
+  <div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically</label><button data-a="koown">Type my own</button></div>`);
+  const mb=$('#mbox');mb.style.maxWidth='620px';mb.style.maxHeight='92vh';mb.style.overflow='auto'}
+async function koLook(i){const w=E.words[i];if(!w)return;KO.i=i;KO.word=String(w.w||'').trim();KO.en=String(w.en||'').trim();KO.opts=[];
+  if(!KO.word){KO.msg='Type the English word in this row first.';koDraw();return}
+  const my=++KO.n;KO.msg='Looking up…';koDraw();const opts=await koFetch(KO.word,KO.en);if(my!==KO.n||!$('#km'))return;
+  KO.opts=opts;KO.msg=opts.length?'Tap the Korean meaning you want, then edit it if you like.':'No Korean meanings found. Tap Type my own.';koDraw()}
+const koNext=i=>{const w=E&&E.words[i];if(w&&String(w.w||'').trim()&&!String(w.ko||'').trim()&&dictAuto())koLook(i);else{const f=document.querySelector(`[data-k=ko][data-i="${i}"]`);if(f)f.focus()}};
+document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset||t.dataset.k!=='en')return;const i=+t.dataset.i,at=Date.now();
+  setTimeout(()=>{if(!E||!document.contains(t)||S.actAt>=at||$('#modal').classList.contains('on'))return;const w=E.words[i];if(!w||!String(w.en||'').trim()||String(w.ko||'').trim()||!dictAuto())return;pullEdit();koLook(i)},250)});
 const dictAuto=()=>{try{return localStorage.getItem('ne-dict-auto')!=='off'}catch{return true}};
 S.actAt=0;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-a]'))S.actAt=Date.now()},true);
 document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset||t.dataset.k!=='w')return;const i=+t.dataset.i,at=Date.now();
@@ -796,7 +826,7 @@ async function dictLook(){const q=$('#dq');if(q)DI.word=q.value.trim();if(!DI.wo
 document.addEventListener('change',e=>{if(e.target.id==='dauto'){try{localStorage.setItem('ne-dict-auto',e.target.checked?'on':'off')}catch{}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dq'){e.preventDefault();$('[data-a=dictgo]')?.click()}});
 /* pictures from the web: Openverse search, Pollinations AI */
-const PS={i:0,tab:'search',q:'',kind:'',res:[],msg:'',ai:'',prompt:'',style:'cartoon',n:0};
+const PS={busy:false,i:0,tab:'search',q:'',kind:'',res:[],msg:'',ai:'',prompt:'',style:'cartoon',n:0};
 const STY={cartoon:"cute simple flat cartoon illustration for a children's English vocabulary flashcard",photo:'clear realistic photo, one subject, centered',watercolor:"soft watercolor children's picture-book illustration",icon:'simple clean icon with thick outlines, flat colors'};
 const STYN={cartoon:'Cartoon',photo:'Photo',watercolor:'Watercolor',icon:'Simple icon'};
 function picOpen(i,tab){const w=E.words[i];if(!w)return;PS.i=i;PS.tab=tab||'search';PS.q=w.w||w.en||w.ko||'';PS.res=[];PS.msg=PS.q?'':'Type a word to search.';PS.ai='';PS.prompt=(w.w||'')+(w.en?' ('+w.en+')':'');PS.kind='';picDraw();if(PS.q&&PS.tab==='search')picSearch()}
@@ -805,15 +835,15 @@ function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button cl
   <div class="row" style="gap:6px">${[w.w,w.en,w.ko].filter(Boolean).map(x=>`<button class="ghost" data-a="picq" data-q="${esc(x)}" style="min-height:32px;font-size:13px">${esc(x.length>36?x.slice(0,36)+'…':x)}</button>`).join('')}<label class="row" style="gap:6px;font-size:14px;margin-left:auto;cursor:pointer"><input type="checkbox" id="psk" ${PS.kind?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Illustrations only</label></div>
   <p class="note" id="psm" style="margin:0">${esc(PS.msg)}</p>
   <div class="pgrid">${PS.res.map((r,k)=>`<button class="pimg" data-a="picuse" data-k="${k}" title="${esc(r.title||'')}"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.thumb)}"><span>${esc(r.license||'')}${r.source?' · '+esc(r.source):''}</span></button>`).join('')}</div>
-  <p class="note" style="margin:0;font-size:12px">Pictures come from Openverse: openly licensed (Creative Commons or public domain) pictures that allow commercial use. Google image search cannot be connected to other sites.</p>`;
+  <p class="note" style="margin:0;font-size:12px">Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).</p>`;
+  else if(!S.ai)body=`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:14px 16px;line-height:1.6"><b>AI pictures are not set up yet.</b><br>They use Google Gemini (about US$0.04 per picture). The director adds a Gemini API key in Apps Script: Project Settings → Script properties → <b>GEMINI_KEY</b>.</div>`;
   else body=`<label class="f">What to draw (English works best)<input id="pap" value="${esc(PS.prompt)}"></label>
-  <label class="f">Style<select id="pas">${Object.keys(STY).map(k=>`<option value="${k}" ${PS.style===k?'selected':''}>${STYN[k]}</option>`).join('')}</select></label>
-  <div class="row"><button class="pri" data-a="picgen">${PS.ai?'Make another':'Create picture'}</button>${PS.ai?'<button class="acc" data-a="picaiuse">Use this picture</button>':''}</div>
+  <div class="row"><select id="pas" style="flex:1;min-width:140px">${Object.keys(STY).map(k=>`<option value="${k}" ${PS.style===k?'selected':''}>${STYN[k]}</option>`).join('')}</select><button class="pri" data-a="picgen" ${PS.busy?'disabled':''}>${PS.busy?'Creating…':PS.ai?'Make another':'Create picture'}</button>${PS.ai&&!PS.busy?'<button class="acc" data-a="picaiuse">Use this picture</button>':''}</div>
   <p class="note" id="psm" style="margin:0">${esc(PS.msg)}</p>${PS.ai?`<div class="pai"><img id="paiimg" alt="AI picture" src="${esc(PS.ai)}"></div>`:''}
-  <p class="note" style="margin:0;font-size:12px">AI pictures are made by Pollinations (free). One picture takes 10–30 seconds, and you can make about one every 15 seconds. Check each picture before students see it.</p>`;
-  openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(PS.i+1))}”</h3><div class="row" style="gap:6px">${t('search','Search pictures')}${t('ai','Create with AI')}<button data-a="picup">Upload from computer</button></div>${body}<div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Close</button></div>`);
+  <p class="note" style="margin:0;font-size:12px">AI pictures by Google Gemini. One picture takes about 10–20 seconds. Check each picture before students see it.</p>`;
+  openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Picture for “${esc(w.w||'word '+(PS.i+1))}”</h3><button data-a="close">Close</button></div><div class="row" style="gap:6px">${t('search','Search pictures')}${t('ai','Create with AI')}<button data-a="picup">Upload from computer</button>${img(w.img)?'<button data-a="picclear" style="color:var(--bad);margin-left:auto">Remove picture</button>':''}</div>${body}`);
   const mb=$('#mbox');mb.style.maxWidth='760px';mb.style.maxHeight='92vh';mb.style.overflow='auto';
-  const im=$('#paiimg');if(im){im.onload=()=>{const m=$('#psm');if(m)m.textContent=PS.msg='Like it? Tap Use this picture, or Make another.'};im.onerror=()=>{const m=$('#psm');if(m)m.textContent=PS.msg='Could not create the picture. Wait 15 seconds and try again.'}}}
+}
 async function picSearch(){const qi=$('#psq');if(qi)PS.q=qi.value.trim();const kk=$('#psk');if(kk)PS.kind=kk.checked?'illustration':'';if(!PS.q)return;
   const my=++PS.n;PS.res=[];PS.msg='Searching…';picDraw();let res=null;
   try{const r=await fetch('https://api.openverse.org/v1/images/?page_size=20&mature=false&license_type=commercial&q='+encodeURIComponent(PS.q)+(PS.kind?'&category=illustration,digitized_artwork':''));if(!r.ok)throw 0;const j=await r.json();
@@ -864,10 +894,13 @@ async function act(a,b){
   switch(a){
   case'dict':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;DI.i=i;DI.word=String(w.w||'').trim();DI.defs=[];DI.msg='';if(DI.word)dictLook();else{DI.msg='Type the English word in this row first, or type it here.';dictDraw()}break}
   case'dictgo':dictLook();break;
+  case'kodict':pullEdit();koLook(+b.dataset.i);break;
+  case'kouse':{const o=KO.opts[+b.dataset.k];if(o&&E&&E.words[KO.i]){pullEdit();E.words[KO.i].ko=o.ko;closeModal();drawEdit();const f=document.querySelector(`[data-k=ko][data-i="${KO.i}"]`);if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}break}
+  case'koown':{closeModal();const f=document.querySelector(`[data-k=ko][data-i="${KO.i}"]`);if(f){f.focus();f.select()}break}
   case'dictown':{closeModal();const f=document.querySelector(`[data-k=en][data-i="${DI.i}"]`);if(f)f.focus();break}
-  case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){pullEdit();E.words[DI.i].en=d.def;closeModal();drawEdit();const f=document.querySelector(`[data-k=ko][data-i="${DI.i}"]`);if(f)f.focus()}break}
+  case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){pullEdit();E.words[DI.i].en=d.def;closeModal();drawEdit();koNext(DI.i)}break}
   case'picmenu':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;PS.i=i;
-    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures on the web</span></button><button data-a="picgo" data-t="ai"><i>✨</i><b>AI</b><span>Create a new picture with AI</span></button></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
+    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures on the web</span></button><button data-a="picgo" data-t="ai"><i>✨</i><b>AI</b><span>${S.ai?'Create a new picture with AI':'Not set up yet'}</span></button></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
   case'picgo':picOpen(PS.i,b.dataset.t);break;
   case'picfind':pullEdit();picOpen(+b.dataset.i);break;
   case'pictab':{if(PS.tab==='ai'){const p=$('#pap');if(p)PS.prompt=p.value;const st=$('#pas');if(st)PS.style=st.value}else{const q=$('#psq');if(q)PS.q=q.value}
@@ -876,9 +909,12 @@ async function act(a,b){
   case'picsearch':picSearch();break;
   case'picuse':{const r=PS.res[+b.dataset.k];if(r)await picSet([r.thumb,r.url],b);break}
   case'picgen':{PS.prompt=($('#pap').value||'').trim();PS.style=$('#pas').value;if(!PS.prompt){$('#psm').textContent='Type what to draw';break}
-    PS.ai='https://image.pollinations.ai/prompt/'+encodeURIComponent(STY[PS.style]+': '+PS.prompt+'. One subject, plain white background, no text, no letters, no words')+'?width=512&height=512&nologo=true&safe=true&seed='+Math.floor(Math.random()*1e9);
-    PS.msg='Creating the picture… (10–30 seconds)';picDraw();break}
-  case'picaiuse':if(PS.ai)await picSet([PS.ai],b);break;
+    const my=++PS.n,i=PS.i;PS.busy=true;PS.msg='Creating the picture… (about 10–20 seconds)';picDraw();
+    try{const j=await api('genImage',{prompt:STY[PS.style]+': '+PS.prompt+'. One subject, centered, plain white background, no text, no letters, no words, friendly for young children.'});const d=await thumb(j.data,520);if(!d)throw{code:'ai_failed'};
+      if(my!==PS.n||PS.i!==i)break;PS.ai=d;PS.msg='Like it? Tap Use this picture, or Make another.'}
+    catch(e){if(my!==PS.n)break;PS.msg=e&&e.code==='no_ai_key'?'AI pictures are not set up yet (no Gemini key).':e&&e.code==='unknown_action'?'AI pictures need the new Apps Script code.':'Could not create the picture. Try again, or change the words.'}
+    PS.busy=false;if($('#mbox')&&$('#modal').classList.contains('on')&&PS.tab==='ai')picDraw();break}
+  case'picaiuse':if(PS.ai&&E&&E.words[PS.i]){E.words[PS.i].img=PS.ai;closeModal();drawEdit();toast('Picture added. Tap Save when you are done.')}break;
   case'picup':{const i=PS.i;closeModal();const f=document.querySelector(`.wr input[type=file][data-i="${i}"]`);if(f)f.click();break}
   case'picclear':if(E&&E.words[PS.i]){E.words[PS.i].img='';closeModal();drawEdit()}break;
   case'selclear':S.sel.clear();document.querySelectorAll('#app [data-sel]').forEach(c=>c.checked=false);selBar();break;
