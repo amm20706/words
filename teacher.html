@@ -146,6 +146,9 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .enw{display:flex;gap:6px;min-width:0}.enw input{flex:1;min-width:0}.dicb{flex:none;min-height:44px;padding:0 10px!important;font-size:13px}
 @media(max-width:700px){.wr>.phw{grid-column:1;grid-row:1/span 3}.wr>input,.wr>.enw{grid-column:2}.wr>.del{grid-column:3;grid-row:1/span 3}}
 .dlist{display:grid;gap:8px}.dopt{display:block!important;text-align:left;min-height:0!important;padding:10px 14px!important;font-weight:500!important;line-height:1.45;border-radius:12px}.dopt:hover{outline:3px solid var(--p)}.dopt b{display:inline-block;font-size:12px;color:var(--p);background:var(--p2);border-radius:99px;padding:0 8px;margin-right:6px}.dopt i{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+button.ph{padding:0!important;min-height:0!important;font-weight:500;background:#fff;line-height:1.3}button.ph:hover{border-color:var(--p);color:var(--p)}
+.pmenu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pmenu button{min-height:120px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px!important;border-radius:14px;text-align:center}.pmenu button:hover{outline:3px solid var(--p)}.pmenu i{font-style:normal;font-size:30px;line-height:1}.pmenu b{font-size:17px}.pmenu span{font-size:12px;font-weight:500;color:var(--mute)}
+@media(max-width:520px){.pmenu{grid-template-columns:1fr}.pmenu button{min-height:72px!important;flex-direction:row;justify-content:flex-start;gap:12px}.pmenu span{text-align:left}}
 </style>
 </head>
 <body>
@@ -158,7 +161,7 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 </div></header>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 I</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 J</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -740,10 +743,10 @@ function drawEdit(){
   <label class="f">Description (optional)<input id="ed" value="${esc(E.desc)}" placeholder="e.g. Grade 3 · Week 2 of December"></label>
   <label class="f">Folder${folderSelect('ef',E.folder||'')}</label></div>
   <div class="ed" id="rows">${E.words.map((w,i)=>`<div class="wr" data-i="${i}"><span class="n">${i+1}</span>
-   <div class="phw"><label class="ph">${img(w.img)?`<img alt="" src="${esc(w.img)}">`:'Add<br>picture'}<input type="file" accept="image/*" data-i="${i}" aria-label="Choose picture"></label><button class="phf" data-a="picfind" data-i="${i}">Find / AI</button></div>
+   <div class="phw"><button class="ph" data-a="picmenu" data-i="${i}" aria-label="Picture">${img(w.img)?`<img alt="" src="${esc(w.img)}">`:'Add<br>picture'}</button><input type="file" accept="image/*" data-i="${i}" hidden></div>
    <input data-k="w" data-i="${i}" value="${esc(w.w)}" placeholder="English word" autocapitalize="off" autocorrect="off" spellcheck="false">
-   <input data-k="ko" data-i="${i}" value="${esc(w.ko)}" placeholder="Korean meaning">
    <div class="enw"><input data-k="en" data-i="${i}" value="${esc(w.en)}" placeholder="English meaning"><button class="dicb" data-a="dict" data-i="${i}" title="Choose a meaning from an English dictionary">Dictionary</button></div>
+   <input data-k="ko" data-i="${i}" value="${esc(w.ko)}" placeholder="Korean meaning">
    <button class="del" data-a="delrow" data-i="${i}" aria-label="Delete">✕</button></div>`).join('')}</div>
   <div class="row" style="margin-top:12px"><button data-a="addrow">+ Add word</button></div>
   <details style="margin-top:18px"><summary>Paste many words at once</summary>
@@ -771,6 +774,11 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b)});
 /* English-English meanings: Free Dictionary API, then Wiktionary, then the server */
 const DI={i:0,word:'',defs:[],msg:'',n:0};
+const dictAuto=()=>{try{return localStorage.getItem('ne-dict-auto')!=='off'}catch{return true}};
+S.actAt=0;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-a]'))S.actAt=Date.now()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset||t.dataset.k!=='w')return;const i=+t.dataset.i,at=Date.now();
+  setTimeout(()=>{const w=E&&E.words[i];if(!w||!document.contains(t)||S.actAt>=at)return;const v=String(w.w||'').trim();
+    if(!v||String(w.en||'').trim()||!dictAuto()||$('#modal').classList.contains('on'))return;pullEdit();DI.i=i;DI.word=v;DI.defs=[];DI.msg='';dictLook()},250)});
 const dclean=x=>String(x||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
 async function dictFetch(w){const out=[],seen=new Set();const add=(p,d,e)=>{d=dclean(d);e=dclean(e);if(!d||seen.has(d)||out.length>=16)return;seen.add(d);out.push({pos:p||'',def:d,ex:e})};
   try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));if(r.ok){const j=await r.json();for(const e of j)for(const m of e.meanings||[])for(const x of m.definitions||[])add(m.partOfSpeech,x.definition,x.example)}else if(r.status!==404)throw 0}catch{}
@@ -780,17 +788,18 @@ async function dictFetch(w){const out=[],seen=new Set();const add=(p,d,e)=>{d=dc
 function dictDraw(){const w=E.words[DI.i];if(!w)return;
   openModal(`<h3 style="margin:0">English meaning of “${esc(DI.word)}”</h3><div class="row"><input id="dq" value="${esc(DI.word)}" placeholder="English word" style="flex:1;min-width:140px" autocapitalize="off" spellcheck="false"><button class="pri" data-a="dictgo">Look up</button></div>
   <p class="note" id="dm" style="margin:0">${esc(DI.msg)}</p><div class="dlist">${DI.defs.map((d,k)=>`<button class="dopt" data-a="dictuse" data-k="${k}">${d.pos?`<b>${esc(d.pos)}</b>`:''}${esc(d.def)}${d.ex?`<i>e.g. ${esc(d.ex)}</i>`:''}</button>`).join('')}</div>
-  <p class="note" style="margin:0;font-size:12px">Meanings from the Free Dictionary API and Wiktionary. After choosing, you can still edit the text.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Close</button></div>`);
+  <p class="note" style="margin:0;font-size:12px">Meanings from the Free Dictionary API and Wiktionary. After choosing, you can still edit the text.</p><div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically after I type a word</label><button data-a="dictown">Type my own</button></div>`);
   const mb=$('#mbox');mb.style.maxWidth='680px';mb.style.maxHeight='92vh';mb.style.overflow='auto'}
 async function dictLook(){const q=$('#dq');if(q)DI.word=q.value.trim();if(!DI.word){DI.msg='Type the English word first.';dictDraw();return}
   const my=++DI.n;DI.defs=[];DI.msg='Looking up…';dictDraw();const defs=await dictFetch(DI.word.toLowerCase());if(my!==DI.n||!$('#dm'))return;
   DI.defs=defs;DI.msg=defs.length?'Tap the meaning you want.':'No meanings found. Check the spelling, or type the meaning yourself.';dictDraw()}
+document.addEventListener('change',e=>{if(e.target.id==='dauto'){try{localStorage.setItem('ne-dict-auto',e.target.checked?'on':'off')}catch{}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dq'){e.preventDefault();$('[data-a=dictgo]')?.click()}});
 /* pictures from the web: Openverse search, Pollinations AI */
 const PS={i:0,tab:'search',q:'',kind:'',res:[],msg:'',ai:'',prompt:'',style:'cartoon',n:0};
 const STY={cartoon:"cute simple flat cartoon illustration for a children's English vocabulary flashcard",photo:'clear realistic photo, one subject, centered',watercolor:"soft watercolor children's picture-book illustration",icon:'simple clean icon with thick outlines, flat colors'};
 const STYN={cartoon:'Cartoon',photo:'Photo',watercolor:'Watercolor',icon:'Simple icon'};
-function picOpen(i){const w=E.words[i];if(!w)return;PS.i=i;PS.tab='search';PS.q=w.w||w.en||w.ko||'';PS.res=[];PS.msg=PS.q?'':'Type a word to search.';PS.ai='';PS.prompt=(w.w||'')+(w.en?' ('+w.en+')':'');PS.kind='';picDraw();if(PS.q)picSearch()}
+function picOpen(i,tab){const w=E.words[i];if(!w)return;PS.i=i;PS.tab=tab||'search';PS.q=w.w||w.en||w.ko||'';PS.res=[];PS.msg=PS.q?'':'Type a word to search.';PS.ai='';PS.prompt=(w.w||'')+(w.en?' ('+w.en+')':'');PS.kind='';picDraw();if(PS.q&&PS.tab==='search')picSearch()}
 function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button class="${PS.tab===k?'pri':''}" data-a="pictab" data-t="${k}">${l}</button>`;let body='';
   if(PS.tab==='search')body=`<div class="row"><input id="psq" value="${esc(PS.q)}" placeholder="Search (English works best)" style="flex:1;min-width:160px"><button class="pri" data-a="picsearch">Search</button></div>
   <div class="row" style="gap:6px">${[w.w,w.en,w.ko].filter(Boolean).map(x=>`<button class="ghost" data-a="picq" data-q="${esc(x)}" style="min-height:32px;font-size:13px">${esc(x.length>36?x.slice(0,36)+'…':x)}</button>`).join('')}<label class="row" style="gap:6px;font-size:14px;margin-left:auto;cursor:pointer"><input type="checkbox" id="psk" ${PS.kind?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Illustrations only</label></div>
@@ -855,7 +864,11 @@ async function act(a,b){
   switch(a){
   case'dict':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;DI.i=i;DI.word=String(w.w||'').trim();DI.defs=[];DI.msg='';if(DI.word)dictLook();else{DI.msg='Type the English word in this row first, or type it here.';dictDraw()}break}
   case'dictgo':dictLook();break;
-  case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){E.words[DI.i].en=d.def;closeModal();drawEdit();const f=document.querySelector(`[data-k=en][data-i="${DI.i}"]`);if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}break}
+  case'dictown':{closeModal();const f=document.querySelector(`[data-k=en][data-i="${DI.i}"]`);if(f)f.focus();break}
+  case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){pullEdit();E.words[DI.i].en=d.def;closeModal();drawEdit();const f=document.querySelector(`[data-k=ko][data-i="${DI.i}"]`);if(f)f.focus()}break}
+  case'picmenu':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;PS.i=i;
+    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures on the web</span></button><button data-a="picgo" data-t="ai"><i>✨</i><b>AI</b><span>Create a new picture with AI</span></button></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
+  case'picgo':picOpen(PS.i,b.dataset.t);break;
   case'picfind':pullEdit();picOpen(+b.dataset.i);break;
   case'pictab':{if(PS.tab==='ai'){const p=$('#pap');if(p)PS.prompt=p.value;const st=$('#pas');if(st)PS.style=st.value}else{const q=$('#psq');if(q)PS.q=q.value}
     PS.tab=b.dataset.t;PS.msg='';picDraw();if(PS.tab==='search'&&!PS.res.length&&PS.q)picSearch();break}
