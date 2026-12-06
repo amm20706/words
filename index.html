@@ -45,6 +45,10 @@ td img{width:46px;height:46px;object-fit:cover;border-radius:8px;display:block}
 .who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:14px}
 .grp{margin:18px 0 8px;font-size:15px;color:var(--mute);font-weight:800}
 .sets{display:grid;gap:10px}
+.fds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fd{background:var(--p);border-color:var(--p);color:#fff;border-radius:6px 18px 18px 18px;min-height:96px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;gap:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #3a1a63,0 6px 10px rgba(60,20,110,.25)}
+.fd b{font-size:19px;line-height:1.2}.fd span{font-size:13px;font-weight:500;opacity:.85}
+.crumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}.crumb b{font-size:21px}
 .st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .st .t{flex:1;min-width:150px;display:grid}.st .t b{font-size:18px}.st .bt{display:flex;gap:8px}.st .bt a{text-decoration:none}
 .form{display:grid;gap:12px}.form label{display:grid;gap:4px;font-weight:700;color:var(--mute);font-size:14px}
@@ -93,7 +97,7 @@ function checkS(){var w=W[P.q[0]],a=$('#ans'),v=a.value,m=$('#msg');
  if(!v.trim())return;if(norm(v)===norm(w.w)){a.className='ans ok';m.className='msg ok';m.textContent='Correct!';say(w.w);P.q.shift();P.done++;a.disabled=true;setTimeout(drawS,900)}else wrongS(v,w)}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
 function test(sub){T={pool:sub||range(W.length)};var n=T.pool.length,opts=[5,10,20,n].filter(function(x,i,a){return x<=n&&a.indexOf(x)===i});var nm='',br='',sg='',cl='';try{nm=localStorage.getItem('ne-name')||'';br=localStorage.getItem('ne-branch')||'';sg=localStorage.getItem('ne-stage')||'';cl=localStorage.getItem('ne-cls')||''}catch(e){}
- $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label><label class="note">Questions<select id="tc">'+opts.map(function(x){return'<option value="'+x+'"'+(x===n?' selected':'')+'>'+(x===n?'All ('+x+')':x+' questions')+'</option>'}).join('')+'</select></label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="te" style="width:22px;min-height:22px"> Also show the English meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>'}
+ $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label><label class="note">Questions<select id="tc">'+opts.map(function(x){return'<option value="'+x+'"'+(x===n?' selected':'')+'>'+(x===n?'All ('+x+')':x+' questions')+'</option>'}).join('')+'</select></label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="te" style="width:22px;min-height:22px"> Also show the English meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>'}
 function dfh(v,word){var d='';for(var i=0;i<word.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(word.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>word.length)d+='<span class="x">'+esc(v.slice(word.length))+'</span>';return d}
 function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
@@ -112,7 +116,7 @@ function act(a,b){
  case'check':checkS();break;case'idk':if(!P.copy)wrongS('',W[P.q[0]]);break;
  case'sp':mode='spell';shell();break;case'spmiss':var m=Object.keys(P.miss).map(Number);mode='spell';shell();spell(m);break;
  case'gotest':mode='test';shell();break;
- case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showEn=$('#te').checked||T.noPic;T.o=shuffle(T.pool).slice(0,+$('#tc').value);T.i=0;T.a=[];T.idk={};T.chk={};drawQ();break;
+ case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showEn=$('#te').checked||T.noPic;T.o=shuffle(T.pool).slice(0,+$('#tc').value);T.i=0;T.a=[];T.idk={};T.chk={};drawQ();break;
  case'tidk':T.idk[T.i]=1;T.a[T.i]='';drawQ();say(W[T.o[T.i]].w);break;
  case'tnext':if(T.idk[T.i]||T.chk[T.i]){T.i++;drawQ();break}var tv=$('#ans').value;if(!tv.trim()){var qm=document.getElementById('qm');if(qm)qm.textContent="Type your answer, or tap I don't know";break}T.a[T.i]=tv;T.chk[T.i]=1;drawQ();say(W[T.o[T.i]].w);break;
  case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=$('#ans').value;T.i--;drawQ();break;
@@ -131,17 +135,19 @@ function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select…</option>';for(var i=0;i<opts.length;i++)h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>';return h+'</select>'}
 function me(){return{branch:get('ne-branch'),stage:get('ne-stage'),cls:get('ne-cls'),name:get('ne-name')}}
-function ready(){var m=me();return m.branch&&m.stage&&m.cls&&m.name}
+var KEEP_DAYS=7;
+function expire(){var t=Number(get('ne-day'));if(t&&Date.now()-t<KEEP_DAYS*86400000&&Date.now()>=t)return;try{['ne-branch','ne-stage','ne-cls','ne-name','ne-day'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
+function ready(){expire();var m=me();return m.branch&&m.stage&&m.cls&&m.name}
 function load(url){var ctl=window.AbortController?new AbortController():null;var t=setTimeout(function(){if(ctl)ctl.abort()},20000);
   return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})}
 function fail(msg){home.hidden=false;home.innerHTML='<div class="card"><b>'+esc(msg)+'</b><div class="row"><button class="pri" onclick="location.reload()">Try again</button><a class="back" href="#">← All sets</a></div></div>'}
 function entry(after){
   var m=me();home.hidden=false;document.getElementById('app').hidden=true;
   home.innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h2 style="margin:0">Welcome!</h2><p class="note" style="margin:0">Tell us who you are, then pick a word set.</p><div class="form">'+
-  '<label>Branch'+sl('eb',['대치','압구정'],m.branch)+'</label><label>Stage'+sl('eg',['Prep','S1','S2','S3','SX'],m.stage)+'</label><label>Class'+sl('ec',['M3','M5','M7','T3','T5','T7'],m.cls)+'</label><label>Name<input id="en" value="'+esc(m.name)+'" autocomplete="off" placeholder="e.g. Minjun Kim"></label></div>'+
+  '<label>Branch'+sl('eb',['대치','압구정'],m.branch)+'</label><label>Stage'+sl('eg',['Prep','S1','S2','S3','SX'],m.stage)+'</label><label>Class time'+sl('ec',['M3','M5','M7','T3','T5','T7'],m.cls)+'</label><label>Name<input id="en" value="'+esc(m.name)+'" autocomplete="off" placeholder="e.g. Minjun Kim"></label></div>'+
   '<div class="msg bad" id="em"></div><button class="pri" id="ego">Start</button></div>';
-  function go(){var b=$('#eb').value,g=$('#eg').value,c=$('#ec').value,n=$('#en').value.trim();if(!b||!g||!c||!n){$('#em').textContent='Please choose branch, stage and class, and type your name';return}
-    put('ne-branch',b);put('ne-stage',g);put('ne-cls',c);put('ne-name',n);after()}
+  function go(){var b=$('#eb').value,g=$('#eg').value,c=$('#ec').value,n=$('#en').value.trim();if(!b||!g||!c||!n){$('#em').textContent='Please choose branch, stage and class time, and type your name';return}
+    put('ne-branch',b);put('ne-stage',g);put('ne-cls',c);put('ne-name',n);put('ne-day',String(Date.now()));after()}
   $('#ego').onclick=go;$('#en').onkeydown=function(e){if(e.key==='Enter')go()};
 }
 function list(){
@@ -150,8 +156,26 @@ function list(){
   $('#chg').onclick=function(){entry(list)};
   load(SCRIPT_URL).then(function(ix){
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
-    var groups={},order=[];S.forEach(function(s){var p=String(s.path||'');if(!groups[p]){groups[p]=[];order.push(p)}groups[p].push(s)});
-    $('#sl').innerHTML=order.map(function(p){return(p?'<div class="grp">'+esc(p)+'</div>':'<div class="grp">Word sets</div>')+'<div class="sets">'+groups[p].map(function(s){var id=encodeURIComponent(String(s.id));return'<div class="st"><div class="t"><b>'+esc(s.title)+'</b><span class="note">'+(Number(s.count)||0)+' words</span></div><div class="bt"><a href="#study-'+id+'"><button class="pri">Study</button></a><a href="#test-'+id+'"><button class="acc">Test</button></a></div></div>'}).join('')+'</div>'}).join('');
+    var cur=[];try{cur=JSON.parse(sessionStorage.getItem('ne-path')||'[]')||[]}catch(e){cur=[]}
+    function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
+    function under(x,c){var g=segs(x);if(g.length<c.length)return false;for(var i=0;i<c.length;i++)if(g[i]!==c[i])return false;return true}
+    function row(x){var id=encodeURIComponent(String(x.id));return'<div class="st"><div class="t"><b>'+esc(x.title)+'</b><span class="note">'+(Number(x.count)||0)+' words</span></div><div class="bt"><a href="#study-'+id+'"><button class="pri">Study</button></a><a href="#test-'+id+'"><button class="acc">Test</button></a></div></div>'}
+    function draw(){
+      var here=S.filter(function(x){return under(x,cur)});
+      if(!here.length&&cur.length){cur=[];here=S}
+      try{sessionStorage.setItem('ne-path',JSON.stringify(cur))}catch(e){}
+      var subs={},names=[],sets=[];
+      here.forEach(function(x){var g=segs(x);if(g.length>cur.length){var n=g[cur.length];if(!subs[n]){subs[n]=0;names.push(n)}subs[n]++}else sets.push(x)});
+      names.sort(function(p,q){return p.localeCompare(q,'ko')});
+      var h='';
+      if(cur.length)h+='<div class="crumb"><button id="up">← '+esc(cur.length>1?cur[cur.length-2]:'All folders')+'</button><b>'+esc(cur[cur.length-1])+'</b></div>';
+      if(names.length)h+='<div class="grp">Folders</div><div class="fds">'+names.map(function(n,i){return'<button class="fd" data-i="'+i+'"><b>'+esc(n)+'</b><span>'+subs[n]+(subs[n]===1?' set':' sets')+'</span></button>'}).join('')+'</div>';
+      if(sets.length)h+='<div class="grp">Word sets</div><div class="sets">'+sets.map(row).join('')+'</div>';
+      $('#sl').innerHTML=h;
+      var up=$('#up');if(up)up.onclick=function(){cur=cur.slice(0,-1);draw();scrollTo(0,0)};
+      [].forEach.call(document.querySelectorAll('.fd'),function(b){b.onclick=function(){cur=cur.concat([names[+b.getAttribute('data-i')]]);draw();scrollTo(0,0)}});
+    }
+    draw();
   }).catch(function(){fail('Could not load the word sets. Check your internet connection.')});
 }
 function route(){
