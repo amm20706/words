@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NE Words · Teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom tool, calm and big-target for kids on iPads
+   IDEA: a stack of picture word cards on the teacher's desk
+   PICTURE: the large flip card / question card itself
+   COLOUR and TYPE: New Media purple fields, white cards, one warm yellow accent; Nunito + Noto Sans KR
+   LAYOUT: purple header band, card grid of sets; study view = big card centred with controls under it */
+:root{color-scheme:light dark;--p:#5b2d90;--y:#ffc83d;--bg:#f6f3fb;--card:#fff;--ink:#1d1530;--mute:#6b6280;--line:#e4dcf0;--p2:#efe7fa;--ok:#16794a;--bad:#c0283d;--sh:#cfc4e2;--okr:rgba(22,121,74,.3);--badr:rgba(192,40,61,.3)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#140f22;--card:#211936;--ink:#efeaf8;--mute:#a79fbd;--line:#352a52;--p2:#2c2148;--ok:#5fd39a;--bad:#ff7f8f;--sh:#0c0817;--okr:rgba(95,211,154,.3);--badr:rgba(255,127,143,.3)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#140f22;--card:#211936;--ink:#efeaf8;--mute:#a79fbd;--line:#352a52;--p2:#2c2148;--ok:#5fd39a;--bad:#ff7f8f;--sh:#0c0817;--okr:rgba(95,211,154,.3);--badr:rgba(255,127,143,.3)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.en{font-family:Nunito,"Noto Sans KR",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.pri{background:var(--p);border-color:var(--p);color:#fff}.acc{background:var(--y);border-color:var(--y);color:#2a1a00}
+.ghost{background:transparent;border-color:transparent}
+button{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 var(--sh),0 5px 8px rgba(50,20,90,.12);background-image:linear-gradient(rgba(255,255,255,.14),rgba(0,0,0,.05));transition:transform .06s,box-shadow .06s;margin-bottom:3px}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 transparent}
+button:disabled{opacity:.55;cursor:default}
+.pri{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #3a1a63,0 6px 10px rgba(60,20,110,.28)}
+.acc{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 #c9931a,0 6px 10px rgba(160,110,0,.25)}
+.ghost,.tabs button,.spk,.fold,.rb,.fold:active{box-shadow:none;background-image:none;margin-bottom:0}
+.ghost:active:not(:disabled),.tabs button:active:not(:disabled),.fold:active:not(:disabled){transform:none;box-shadow:none}
+.fold{box-shadow:0 6px 16px rgba(60,20,110,.18)}
+.head h2{min-width:min(100%,200px);overflow-wrap:anywhere}
+.tools{flex-basis:100%;gap:10px}.tools button{font-size:15px;padding:0 14px}
+input,textarea,select{font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;min-height:44px;width:100%}
+.top{background:var(--p);color:#fff;padding:18px max(5vw,16px) 22px}
+.bar{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--p);display:grid;place-items:center;font:900 18px Nunito}
+.bar h1{margin:0;font-size:24px;line-height:1.1}.bar small{display:block;opacity:.8;font-weight:500}
+.bar .sp{flex:1}.role button,.rb{min-height:38px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:14px;padding:0 14px}.rb.on{background:var(--y);border-color:var(--y);color:#2a1a00}
+.role{background:rgba(255,255,255,.16);border-radius:99px;padding:6px 12px;font-size:14px}
+main{max-width:1100px;margin:auto;padding:24px max(4vw,14px) 60px}
+.hero{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.hero h2{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.1}
+.note{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.set{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.cov{aspect-ratio:16/9;background:var(--p2);display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.cov img{width:100%;height:100%;object-fit:cover}.cov .no{grid-column:1/-1;display:grid;place-items:center;color:var(--p);font:900 30px Nunito}
+.set .b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.set h3{margin:0;font-size:19px;line-height:1.2}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:13px;border-radius:99px;padding:2px 10px;background:var(--p2);color:var(--ink)}
+.chip.y{background:var(--y);color:#2a1a00}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1}
+.sec{font-size:18px;margin:26px 0 6px}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:8px}
+.fold{position:relative;text-align:left;margin-top:16px;padding:34px 18px 16px;min-height:128px;border:0;border-radius:4px 18px 18px 18px;background:var(--p);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:0 6px 16px rgba(60,20,110,.18);transition:transform .15s}
+.fold::before{content:"";position:absolute;left:0;top:-14px;width:46%;height:18px;background:var(--p);border-radius:12px 14px 0 0}
+.fold i{position:absolute;left:12px;right:16px;top:-4px;height:28px;background:#fff;border-radius:6px 6px 0 0;transform:rotate(-1.5deg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.fold::after{content:"";position:absolute;inset:14px 0 0;border-radius:4px 18px 18px 18px;background:var(--p);z-index:0}
+.fold b,.fold span{position:relative;z-index:1}.fold b{font:900 21px/1.2 Nunito,"Noto Sans KR",sans-serif}.fold span{font-size:14px;font-weight:500;opacity:.85}
+.fold:hover{transform:translateY(-2px)}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center;color:var(--mute)}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.head h2{margin:0;font-size:clamp(22px,3vw,30px);flex:1}
+.tabs{display:flex;background:var(--p2);border-radius:14px;padding:4px;gap:4px;margin-bottom:18px}
+.tabs button{flex:1;border:0;background:transparent}.tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(40,10,80,.15);color:var(--p)}
+:root[data-theme=dark] .tabs button[aria-pressed=true]{color:var(--y)}
+.stage{max-width:720px;margin:auto}
+.flip{perspective:1400px;cursor:pointer;user-select:none}
+.fc{position:relative;height:clamp(340px,58vh,520px);transition:transform .45s;transform-style:preserve-3d}
+.flip.on .fc{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 30px rgba(50,20,90,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center}
+.face.back{transform:rotateY(180deg)}
+.pic{width:100%;flex:1;min-height:0;display:grid;place-items:center}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
+.word{font:900 clamp(36px,7vw,56px)/1.05 Nunito;letter-spacing:.01em}
+.ko{font-size:clamp(26px,5vw,38px);font-weight:900;line-height:1.2}
+.enm{color:var(--mute);font-size:18px}
+.spk{width:52px;height:52px;border-radius:50%;padding:0;display:inline-grid;place-items:center;background:var(--p2);border:0;color:var(--p)}
+:root[data-theme=dark] .spk{color:var(--y)}
+.spk svg{width:26px;height:26px}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.cnt{font:800 18px Nunito}
+.q{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.q .pic{height:clamp(180px,32vh,300px);flex:none}
+.ans{font:800 26px Nunito;text-align:center;letter-spacing:.04em}
+.ans.ok{border-color:var(--ok);box-shadow:0 0 0 3px var(--okr)}
+.ans.bad{border-color:var(--bad);box-shadow:0 0 0 3px var(--badr)}
+.msg{min-height:30px;font-weight:700}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.diff span{font:800 26px Nunito;padding:0 1px}.diff.sm span{font-size:17px}.diff .x{color:var(--bad);text-decoration:underline}.diff .o{color:var(--ok)}
+.prog{height:10px;background:var(--p2);border-radius:99px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--y);transition:width .3s}
+.score{text-align:center;padding:24px;background:var(--p);color:#fff;border-radius:24px}
+.score b{display:block;font:900 clamp(64px,14vw,110px)/1 Nunito}.score .y{color:var(--y)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;margin-top:16px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td img{width:52px;height:52px;object-fit:cover;border-radius:8px;display:block}
+.wrong{color:var(--bad);text-decoration:line-through}.right{color:var(--ok);font-weight:800}
+.ed{display:grid;gap:10px}
+.wr{display:grid;grid-template-columns:28px 92px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.wr .n{font:800 15px Nunito;color:var(--mute);text-align:center}
+.ph{width:92px;height:92px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;overflow:hidden;position:relative;color:var(--mute);font-size:13px;text-align:center;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover}.ph input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.del{padding:0;width:44px;color:var(--bad)}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1530;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(20,8,40,.5);display:none;place-items:center;padding:16px;z-index:8}.modal.on{display:grid}
+.modal .box{background:var(--card);border-radius:20px;padding:20px;max-width:520px;width:100%;display:grid;gap:12px}
+details summary{cursor:pointer;font-weight:700;padding:8px 0}
+[hidden]{display:none!important}
+@media(max-width:700px){.wr{grid-template-columns:76px minmax(0,1fr) 44px}.wr .n{display:none}.ph{width:76px;height:76px;grid-row:span 3}.wr .del{grid-row:span 3}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}td img{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.fc,.prog i,.fold{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <div class="logo">NE</div>
+  <div><h1>NE Words · Teacher</h1><small><a href="./" style="color:#fff">Student page →</a></small></div>
+  <div class="sp"></div>
+  <div class="row" id="role"><span class="role">Loading…</span></div>
+</div></header>
+<main id="app"><p class="note">Loading word sets…</p></main>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<script type="text/plain" id="tpl"><!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__ · NE Words</title>
+<style>
+:root{--bg:#f6f3fb;--card:#fff;--ink:#1d1530;--mute:#6b6280;--line:#e4dcf0;--p:#5b2d90;--p2:#efe7fa;--y:#ffc83d;--ok:#16794a;--bad:#c0283d}
+@media(prefers-color-scheme:dark){:root{--bg:#140f22;--card:#211936;--ink:#efeaf8;--mute:#a79fbd;--line:#352a52;--p2:#2c2148;--ok:#5fd39a;--bad:#ff7f8f}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+button:disabled{opacity:.45}
+.pri{background:var(--p);border-color:var(--p);color:#fff}.acc{background:var(--y);border-color:var(--y);color:#2a1a00}
+input,select{font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;min-height:44px;width:100%}
+.top{background:var(--p);color:#fff;padding:16px max(5vw,16px)}
+.bar{max-width:900px;margin:auto;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--p);display:grid;place-items:center;font-weight:900}
+.bar h1{margin:0;font-size:21px;line-height:1.15}.bar small{opacity:.8}
+main{max-width:760px;margin:auto;padding:18px 14px 50px}
+.tabs{display:flex;background:var(--p2);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:transparent}.tabs button.on{background:var(--card);color:var(--p);box-shadow:0 1px 4px rgba(40,10,80,.15)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 8px 24px rgba(50,20,90,.1)}
+.pic{height:clamp(170px,34vh,300px);width:100%;display:grid;place-items:center}.pic img{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
+.word{font-size:clamp(36px,8vw,54px);font-weight:900;line-height:1.05}
+.ko{font-size:clamp(26px,5vw,36px);font-weight:900;line-height:1.2}.en{color:var(--mute);font-size:18px}
+.spk{width:52px;height:52px;border-radius:50%;padding:0;background:var(--p2);border:0;color:var(--p);font-size:22px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.ans{font-size:26px;font-weight:800;text-align:center;letter-spacing:.04em}
+.ans.ok{border-color:var(--ok)}.ans.bad{border-color:var(--bad)}
+.msg{min-height:28px;font-weight:700}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.x{color:var(--bad);text-decoration:underline}.o{color:var(--ok)}.diff span{font-size:24px;font-weight:800}.sm span{font-size:17px;font-weight:800}
+.prog{height:10px;background:var(--p2);border-radius:99px;overflow:hidden;margin-bottom:12px}.prog i{display:block;height:100%;background:var(--y)}
+.score{text-align:center;padding:22px;background:var(--p);color:#fff;border-radius:24px}.score b{display:block;font-size:clamp(64px,16vw,100px);line-height:1;color:var(--y)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;margin-top:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute)}
+td img{width:46px;height:46px;object-fit:cover;border-radius:8px;display:block}
+.wrong{color:var(--bad);text-decoration:line-through}.right{color:var(--ok);font-weight:800}
+.note{color:var(--mute);font-size:14px}
+#static{max-width:760px;margin:auto;padding:16px}
+.flip{cursor:pointer;user-select:none}
+</style></head>
+<body>
+<header class="top"><div class="bar"><div class="logo">NE</div><div><h1>__TITLE__</h1><small>NE Words · __COUNT__ words</small></div></div></header>
+<div id="static">
+<p class="note">This file opens as a practice app in a web browser (Chrome, Safari, Edge). If you only see this list on an iPhone or iPad, the file was opened as a preview: send the file to a KakaoTalk chat and tap it there, or open the NE Words app and tap <b>Open word set file</b>.</p>
+<table><thead><tr><th>Picture</th><th>Word</th><th>Meaning</th></tr></thead><tbody>__LIST__</tbody></table>
+</div>
+<main id="app" hidden></main>
+<script type="application/json" id="ne-set">__DATA__<\/script>
+<script>
+(function(){
+var D;try{D=JSON.parse(document.getElementById('ne-set').textContent)}catch(e){return}
+var W=(D.words||[]).filter(function(w){return w&&w.w});if(!W.length)return;
+document.getElementById('static').hidden=true;var app=document.getElementById('app');app.hidden=false;
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function img(s){return typeof s==='string'&&/^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/.test(s)?s:''}
+function norm(s){return String(s||'').trim().toLowerCase().replace(/[‘’`]/g,"'").replace(/\s+/g,' ')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function range(n){var a=[];for(var i=0;i<n;i++)a.push(i);return a}
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;var v=speechSynthesis.getVoices().filter(function(x){return/^en/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function pic(w){return img(w.img)?'<div class="pic"><img alt="" src="'+esc(w.img)+'"></div>':''}
+function mean(w,en){return w.ko?'<div class="ko">'+esc(w.ko)+'</div>'+(en&&w.en?'<div class="en">'+esc(w.en)+'</div>':''):'<div class="ko">'+esc(w.en)+'</div>'}
+var key='ne-best:'+(D.id||D.title);
+var mode='cards',C,P,T;
+function shell(){app.innerHTML='<div class="tabs">'+[['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({cards:cards,spell:spell,test:test})[mode]()}
+function cards(){C={o:range(W.length),i:0,f:false};drawC()}
+function drawC(){var w=W[C.o[C.i]];
+ $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+pic(w)+(C.f?mean(w,true):'<div class="word">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row" style="margin-top:10px"><button data-a="shuf">Shuffle</button></div>'}
+function spell(sub){var ix=sub||range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
+function missN(){return Object.keys(P.miss).length}
+function drawS(){var st=$('#st');
+ if(!P.q.length){var sc=Math.round((P.n-missN())/P.n*100);st.innerHTML='<div class="score"><div>Spelling practice complete</div><b>'+sc+'</b><div>Score (out of 100) · first try '+(P.n-missN())+' / '+P.n+'</div></div><div class="row" style="margin-top:12px">'+(missN()?'<button class="acc" data-a="spmiss">Practice missed words</button>':'')+'<button data-a="sp">Start over</button><button class="pri" data-a="gotest">Take the test</button></div>';return}
+ var w=W[P.q[0]];st.innerHTML='<div class="prog"><i style="width:'+(P.done/P.n*100)+'%"></i></div><div class="card">'+pic(w)+mean(w,true)+'<button class="spk" data-a="sayq">&#128264;</button><div id="df" class="diff"></div><input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word"><div class="msg" id="msg"></div><div class="row"><button data-a="idk">I don\'t know</button><button class="pri" data-a="check">Check</button></div></div><p class="note" style="text-align:center">Correct '+P.done+' / '+P.n+(missN()?' · Missed '+missN():'')+'</p>';$('#ans').focus()}
+function wrongS(v,w){P.copy=true;P.miss[P.q[0]]=1;var d='';if(v.trim()){d='<div class="note">Your answer</div>';for(var i=0;i<w.w.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(w.w.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>w.w.length)d+='<span class="x">'+esc(v.slice(w.w.length))+'</span>'}$('#df').innerHTML=d;var m=$('#msg');m.className='msg bad';m.innerHTML='Answer: <span style="font-size:24px">'+esc(w.w)+'</span> — type it to continue';var a=$('#ans');a.value='';a.className='ans bad';a.focus();say(w.w)}
+function checkS(){var w=W[P.q[0]],a=$('#ans'),v=a.value,m=$('#msg');
+ if(P.copy){if(norm(v)===norm(w.w)){P.q.push(P.q.shift());P.copy=false;drawS()}else{m.className='msg bad';m.textContent='Type it exactly as shown to continue'}return}
+ if(!v.trim())return;if(norm(v)===norm(w.w)){a.className='ans ok';m.className='msg ok';m.textContent='Correct!';say(w.w);P.q.shift();P.done++;a.disabled=true;setTimeout(drawS,900)}else wrongS(v,w)}
+function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
+function test(sub){T={pool:sub||range(W.length)};var n=T.pool.length,opts=[5,10,20,n].filter(function(x,i,a){return x<=n&&a.indexOf(x)===i});var nm='',br='',sg='',cl='';try{nm=localStorage.getItem('ne-name')||'';br=localStorage.getItem('ne-branch')||'';sg=localStorage.getItem('ne-stage')||'';cl=localStorage.getItem('ne-cls')||''}catch(e){}
+ $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the picture and the meaning, then type the English word.</p><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label><label class="note">Questions<select id="tc">'+opts.map(function(x){return'<option value="'+x+'"'+(x===n?' selected':'')+'>'+(x===n?'All ('+x+')':x+' questions')+'</option>'}).join('')+'</select></label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="te" style="width:22px;min-height:22px"> Also show the English meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> No pictures (meanings only)</label><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>'}
+function dfh(v,word){var d='';for(var i=0;i<word.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(word.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>word.length)d+='<span class="x">'+esc(v.slice(word.length))+'</span>';return d}
+function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
+ var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
+ $('#st').innerHTML='<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+mean(w,T.showEn)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row"><button data-a="tprev"'+(T.i?'':' disabled')+'>Previous</button>'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?(last?'See score':'Next'):'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b></p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
+function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+(img(w.img)?'<img alt="" src="'+esc(w.img)+'">':'')+'</td><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
+ T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();try{var b=+localStorage.getItem(key);if(!(b>=sc))localStorage.setItem(key,String(sc))}catch(e){}
+ $('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div><div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div><div class="row" style="margin-top:12px">'+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Picture</th><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';sendHW(sc,ok)}
+function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
+ try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:D.title||'',score:sc,ok:ok,total:T.o.length,mode:T.noPic?'No pictures':'With pictures'})}).then(function(){m.textContent='Score sent to your teacher.'},function(){m.textContent='Could not send the score. Check your internet connection.'})}catch(e){m.textContent='Could not send the score.'}}
+function act(a,b){
+ if(b&&b.getAttribute('data-m')){mode=b.getAttribute('data-m');shell();return}
+ switch(a){
+ case'say':say(W[C.o[C.i]].w);break;case'sayq':say(W[P.q[0]].w);break;
+ case'next':C.i=(C.i+1)%W.length;C.f=false;drawC();break;case'prev':C.i=(C.i-1+W.length)%W.length;C.f=false;drawC();break;
+ case'shuf':C.o=shuffle(C.o);C.i=0;C.f=false;drawC();break;
+ case'check':checkS();break;case'idk':if(!P.copy)wrongS('',W[P.q[0]]);break;
+ case'sp':mode='spell';shell();break;case'spmiss':var m=Object.keys(P.miss).map(Number);mode='spell';shell();spell(m);break;
+ case'gotest':mode='test';shell();break;
+ case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=$('#tp').checked;T.showEn=$('#te').checked||T.noPic;T.o=shuffle(T.pool).slice(0,+$('#tc').value);T.i=0;T.a=[];T.idk={};T.chk={};drawQ();break;
+ case'tidk':T.idk[T.i]=1;T.a[T.i]='';drawQ();say(W[T.o[T.i]].w);break;
+ case'tnext':if(T.idk[T.i]||T.chk[T.i]){T.i++;drawQ();break}var tv=$('#ans').value;if(!tv.trim()){var qm=document.getElementById('qm');if(qm)qm.textContent="Type your answer, or tap I don't know";break}T.a[T.i]=tv;T.chk[T.i]=1;drawQ();say(W[T.o[T.i]].w);break;
+ case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=$('#ans').value;T.i--;drawQ();break;
+ case'tmissp':var mm=T.miss;mode='spell';shell();spell(mm);break;case'tmisst':var mt=T.miss;mode='test';shell();test(mt);break;
+ }}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled){act(b.getAttribute('data-a'),b);return}var f=e.target.closest('#fc');if(f){C.f=!C.f;drawC()}});
+document.addEventListener('keydown',function(e){if(e.target.id==='ans'&&e.key==='Enter'){e.preventDefault();if(mode==='spell')checkS();else if(mode==='test')act('tnext')}else if(mode==='cards'&&e.target.tagName!=='INPUT'){if(e.key==='ArrowRight')act('next');if(e.key==='ArrowLeft')act('prev');if(e.key===' '){e.preventDefault();C.f=!C.f;drawC()}}});
+shell();
+})();
+<\/script>
+</body></html>
+</script>
+<input type="file" id="setf" accept=".html,.htm,.json,text/html,application/json" hidden>
+<input type="file" id="imp" accept=".xlsx,.xls,.csv,.txt,.tsv,.json,.html,.htm" hidden>
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app');
+const clone=v=>typeof structuredClone==='function'?structuredClone(v):JSON.parse(JSON.stringify(v));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=s=>typeof s==='string'&&/^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/.test(s)?s:'';
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const norm=s=>String(s||'').trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------- on-device storage (IndexedDB) ---------- */
+let idbP=null;
+const idbOpen=()=>idbP||(idbP=new Promise((res,rej)=>{try{const r=indexedDB.open('ne-words',1);r.onupgradeneeded=()=>r.result.createObjectStore('sets',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const idb=async(mode,fn)=>{try{const d=await idbOpen();return await new Promise((res,rej)=>{const tx=d.transaction('sets',mode);const r=fn(tx.objectStore('sets'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}catch{return null}};
+const local={all:()=>idb('readonly',s=>s.getAll()),put:v=>idb('readwrite',s=>s.put(v)),del:id=>idb('readwrite',s=>s.delete(id))};
+
+/* ---------- state ---------- */
+const S={db:null,user:null,mayEdit:false,unlocked:false,ro:false,remote:new Map(),local:new Map(),folders:new Map(),folder:null,loaded:false,stale:false,set:null,mode:'cards',slow:false};
+let tts=null,dl=null;
+Object.defineProperty(S,'canEdit',{get(){return S.mayEdit&&S.unlocked}});
+
+/* ---------- speech ---------- */
+const enVoice=()=>{try{return speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang))}catch{return null}};
+async function say(text){
+  if(!text)return;
+  const v=enVoice();
+  if(v||!tts){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(v)u.voice=v;u.rate=S.slow?.65:.9;speechSynthesis.speak(u);return}catch{}}
+  if(tts){try{await tts.speak(text,{language:'en',rate:S.slow?.7:1})}catch(e){if(e&&e.code==='not_granted'){tts=null;toast('Audio is not available here')}}}
+}
+
+/* ---------- server (Apps Script) ---------- */
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzEEc3QUF84JMmHBnhNAr5TIeeYkAScR8gtYtbsUCCPGnrAc0o1hrnaLcsmyQoT7JKc/exec';
+const apiErrMsg=c=>({bad_password:'Wrong password.',locked:'Too many wrong passwords. Wait 10 minutes and try again.',network:'Could not reach the server. Check your internet connection.',too_short:'Use at least 4 characters.',not_found:'Not found.',server:'The server had a problem. Please try again.'})[c]||'Something went wrong. Please try again.';
+async function api(action,data){
+  let r,j;
+  try{r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,pw:S.pw||''},data||{}))})}catch{throw{code:'network'}}
+  try{j=await r.json()}catch{throw{code:'network'}}
+  if(!j||j.error){const e={code:(j&&j.error)||'network',message:j&&j.message};if((e.code==='bad_password'||e.code==='locked')&&action!=='login'&&S.unlocked){toast(apiErrMsg(e.code));setUnlocked(false)}throw e}
+  return j;
+}
+const metaOf=m=>({title:String(m.title||'Untitled'),desc:String(m.desc||''),folder:String(m.folder||''),count:Number(m.count)||0,cover:img(m.cover)?[m.cover]:[],updated:Number(m.updated)||0,deleted:Number(m.deleted)||0,onSite:!!m.onSite});
+function allSets(){return[...S.remote].map(([id,x])=>Object.assign({},x,{id,remote:true})).sort((a,b)=>(b.updated||0)-(a.updated||0))}
+const wcache=new Map();
+async function loadWords(id){
+  const meta=S.remote.get(id);if(!meta)throw new Error('Set not found');
+  let w=wcache.get(id);
+  if(!w||w.updated!==meta.updated){const j=await api('getSet',{id});w={updated:meta.updated,words:((j.set&&j.set.words)||[]).map(x=>({id:rid(),w:String(x.w||''),ko:String(x.ko||''),en:String(x.en||''),img:img(x.img)}))};wcache.set(id,w)}
+  return{id,folder:meta.folder,title:meta.title,desc:meta.desc,updated:meta.updated,remote:true,words:clone(w.words)};
+}
+const thumb=(src,max=160)=>new Promise(res=>{if(!src)return res('');const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};i.onerror=()=>res('');i.src=src});
+const shrinkFile=f=>new Promise(res=>{const u=URL.createObjectURL(f);thumb(u,520).then(d=>{URL.revokeObjectURL(u);res(d)})});
+async function saveSet(set){
+  set.words=set.words.filter(w=>String(w.w||'').trim()).map(w=>({id:w.id||rid(),w:String(w.w).trim(),ko:String(w.ko||'').trim(),en:String(w.en||'').trim(),img:w.img||''}));
+  let cover='';for(const w of set.words){if(w.img){cover=await thumb(w.img,160);break}}
+  const j=await api('saveSet',{set:{id:set.id,title:set.title,desc:set.desc||'',folder:set.folder||'',words:set.words.map(x=>({w:x.w,ko:x.ko,en:x.en,img:x.img}))},cover});
+  const m=metaOf(j.meta);S.remote.set(set.id,m);set.updated=m.updated;wcache.set(set.id,{updated:m.updated,words:clone(set.words)});
+}
+async function keepLocal(set){return saveSet(set)}
+const setsList=()=>allSets().filter(x=>!x.deleted&&!gone(x.folder));
+async function deleteSet(id){await api('purgeSet',{id});S.remote.delete(id);wcache.delete(id)}
+async function patchSet(id,patch){const j=await api('patchSet',{id,patch});S.remote.set(id,metaOf(j.meta))}
+
+/* ---------- folders ---------- */
+const sharedFolders=()=>true;
+const saveLocalFolders=()=>{};
+const parentOf=id=>{const f=S.folders.get(id),p=f&&f.parent;return p&&p!==id&&S.folders.has(p)?p:''};
+const chainOf=id=>{const a=[];const seen=new Set();while(id&&S.folders.has(id)&&!seen.has(id)){seen.add(id);a.unshift(id);id=parentOf(id)}return a};
+const pathOf=id=>chainOf(id).map(x=>S.folders.get(x).name);
+const kidsRaw=id=>[...S.folders.keys()].filter(k=>parentOf(k)===(id||'')&&!(id&&chainOf(id).includes(k)));
+const kidsOf=id=>kidsRaw(id).filter(k=>!S.folders.get(k).deleted);
+const treeOf=(id,raw)=>{const out=[id];for(const k of (raw?kidsRaw:kidsOf)(id))if(!out.includes(k))out.push(...treeOf(k,raw));return out};
+const gone=id=>!!id&&chainOf(id).some(k=>S.folders.get(k).deleted);
+async function saveFolder(id,name,parent,deleted){
+  const old=S.folders.get(id),p=parent===undefined?(old&&old.parent)||'':parent||'',del=deleted===undefined?(old&&old.deleted)||0:deleted;
+  await api('saveFolder',{folder:{id,name,parent:p,deleted:del}});
+  S.folders.set(id,{name,parent:p,deleted:del});
+}
+async function setFolder(sid,fid){await patchSet(sid,{folder:fid})}
+async function deleteFolder(fid){await saveFolder(fid,S.folders.get(fid).name,undefined,Date.now())}
+async function markSet(id,t,folder){await patchSet(id,folder===undefined?{deleted:t}:{deleted:t,folder})}
+async function restoreSet(id){const x=allSets().find(y=>y.id===id);if(!x)return;const keep=x.folder&&S.folders.has(x.folder)&&!gone(x.folder);await markSet(id,0,keep?undefined:'')}
+async function restoreFolder(fid){const f=S.folders.get(fid),p=parentOf(fid);await saveFolder(fid,f.name,p&&!gone(p)?p:'',0)}
+async function purgeSet(id){await deleteSet(id)}
+async function purgeFolder(fid){
+  const t=treeOf(fid,true);
+  for(const x of allSets())if(t.includes(x.folder))await purgeSet(x.id);
+  for(const k of t.reverse()){await api('purgeFolder',{id:k});S.folders.delete(k)}
+}
+const trashItems=()=>[...[...S.folders].filter(([,f])=>f.deleted).map(([id,f])=>{const t=treeOf(id,true);return{kind:'folder',id,name:f.name,t:f.deleted,info:`${allSets().filter(x=>t.includes(x.folder)).length} sets · ${t.length-1} folders inside`}}),
+  ...allSets().filter(x=>x.deleted).map(x=>({kind:'set',id:x.id,name:x.title,t:x.deleted,info:`${Number(x.count)||0} words`}))].sort((a,b)=>b.t-a.t);
+function drawTrash(){
+  const L=trashItems();
+  app.innerHTML=`<div class="head"><button class="ghost" data-a="home">← Back</button><h2>Trash</h2>${L.length?'<button data-a="trempty" style="color:var(--bad)">Empty trash</button>':''}</div>
+  <p class="note" style="margin:-4px 0 12px">Deleted sets and folders stay here until you delete them forever. Students cannot see them.</p>
+  ${L.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Type</th><th>Name</th><th>Contents</th><th>Deleted</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.kind==='folder'?'Folder':'Set'}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.info)}</td><td style="white-space:nowrap">${esc(fmtT(x.t))}</td><td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="pri" data-a="trrestore" data-k="${x.kind}" data-id="${esc(x.id)}">Restore</button><button data-a="trpurge" data-k="${x.kind}" data-id="${esc(x.id)}" style="color:var(--bad)">Delete forever</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Trash is empty.</div>'}`;
+}
+const folderOpts=(cur,skip)=>[...S.folders.keys()].filter(k=>!gone(k)&&!(skip&&skip.includes(k))).map(k=>[k,pathOf(k).join(' / ')]).sort((x,y)=>x[1].localeCompare(y[1],'ko')).map(([k,p])=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(p)}</option>`).join('');
+const folderSelect=(id,cur)=>`<select id="${id}"><option value="">No folder</option>${folderOpts(cur)}</select>`;
+const dbFail=e=>toast(apiErrMsg(e&&e.code));
+
+/* ---------- teacher login ---------- */
+const UNLOCK_MIN=180;
+function restoreUnlock(){try{const v=JSON.parse(sessionStorage.getItem('ne-t')||'null');if(v&&v.exp>Date.now()&&v.pw){S.pw=v.pw;S.unlocked=true}}catch{}}
+function setUnlocked(on){
+  S.unlocked=on;if(!on)S.pw='';
+  try{on?sessionStorage.setItem('ne-t',JSON.stringify({pw:S.pw,exp:Date.now()+UNLOCK_MIN*60000})):sessionStorage.removeItem('ne-t')}catch{}
+  roleBar();
+  if(!on){S.scoresOpen=false;S.trashOpen=false;E=null;S.set=null;S.remote.clear();S.folders.clear();S.loaded=false;wcache.clear();gate()}
+}
+function roleBar(){const r=$('#role');r.innerHTML=S.unlocked?'<button class="rb" data-a="pwchange">Change password</button><button class="rb on" data-a="lock">Lock</button>':'<span class="role">Teacher page</span>';}
+const afterLogin=()=>{const a=S.after;S.after=null;if(a==='new')edit()};
+function gate(){
+  closeModal();
+  app.innerHTML=`<div class="q" style="max-width:420px;margin:40px auto;align-items:stretch;text-align:left"><h2 style="margin:0">Teacher login</h2>
+  <p class="note" style="margin:0">Enter the teacher password to manage word sets and folders. Students use the <a href="./">student page</a>.</p>
+  <label class="f">Password<input id="pw1" type="password" inputmode="numeric" autocomplete="current-password"></label><div class="msg bad" id="pwm"></div>
+  <button class="pri" data-a="pwok">Log in</button></div>`;
+  setTimeout(()=>{const p=$('#pw1');if(p)p.focus()},50);
+}
+function loginModal(){setUnlocked(false)}
+function pwModal(){
+  openModal(`<h3 style="margin:0">Change teacher password</h3><p class="note" style="margin:0">Enter a new password for all teachers.</p>
+  <label class="f">New password (4+ characters)<input id="pw1" type="password" autocomplete="new-password"></label>
+  <label class="f">Type it again<input id="pw2" type="password" autocomplete="new-password"></label><div class="msg bad" id="pwm"></div>
+  <div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="pwset">Save password</button></div>`);$('#pw1').focus();
+}
+async function loadAll(){
+  app.innerHTML='<p class="note">Loading word sets…</p>';
+  try{
+    const j=await api('load');S.remote.clear();S.folders.clear();wcache.clear();
+    for(const [id,m] of Object.entries((j.db&&j.db.sets)||{}))S.remote.set(id,metaOf(m));
+    for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
+    S.sheet=j.sheet||null;S.loaded=true;home();
+  }catch(e){if(!S.unlocked)return;app.innerHTML=`<div class="empty">${esc(apiErrMsg(e.code))}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-a="reload">Try again</button></div></div>`}
+}
+
+/* ---------- helpers ---------- */
+const fname=v=>String(v||'').replace(/[\/\\:*?"<>|]/g,'-').trim().slice(0,120)||'Untitled';
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}`};
+const today=()=>stamp().slice(0,10);
+const fmtT=t=>{const d=new Date(+t),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const driveErr=e=>apiErrMsg(e&&e.code);
+const syncLater=()=>{};
+const siteFollow=()=>{};
+const onSite=id=>!!((S.remote.get(id)||{}).onSite);
+async function publishSet(id){await patchSet(id,{onSite:true})}
+async function unpublishSet(id){await patchSet(id,{onSite:false})}
+function dlog(t,pct){const m=$('#dmsg');if(m&&t!=null){m.className='msg';m.textContent=t}const g=$('#dpg');if(g&&pct!=null){g.hidden=false;g.firstElementChild.style.width=Math.min(100,pct)+'%'}}
+function dbusy(on){for(const b of document.querySelectorAll('#mbox button'))b.disabled=on;S.driveBusy=on}
+/* homework file (Share) */
+async function buildPlayer(set){
+  const words=[];for(const w of set.words){if(!String(w.w||'').trim())continue;words.push({w:w.w.trim(),ko:w.ko||'',en:w.en||'',img:img(w.img)?await thumb(w.img,360):''})}
+  const data=JSON.stringify({format:'ne-words-set',version:1,id:set.id,title:set.title,desc:set.desc||'',hw:SCRIPT_URL,words}).replace(/</g,'\\u003c');
+  const list=words.map(w=>`<tr><td>${w.img?`<img alt="" src="${esc(w.img)}">`:''}</td><td><b>${esc(w.w)}</b></td><td>${esc(w.ko||w.en)}</td></tr>`).join('');
+  return $('#tpl').textContent.replace(/<\\\/script/g,'</script').split('__TITLE__').join(esc(set.title)).replace('__COUNT__',()=>String(words.length)).replace('__LIST__',()=>list).replace('__DATA__',()=>data);
+}
+function parseSetFile(text){
+  const m=text.match(/<script type="application\/json" id="ne-set">([\s\S]*?)<\/script>/);
+  const j=JSON.parse(m?m[1]:text);const x=j.set||j;if(!x||!Array.isArray(x.words))throw 0;
+  return{id:String(x.id||''),title:String(x.title||'Word set'),desc:String(x.desc||''),words:x.words.map(w=>({id:rid(),w:String(w.w||w.word||''),ko:String(w.ko||''),en:String(w.en||''),img:img(w.img)})).filter(w=>w.w)};
+}
+/* restore a backup file (moves sets from the old app) */
+async function restoreBackup(j){
+  const fo=(j.folders||[]).filter(f=>f&&f.id),st=(j.sets||[]).filter(x=>x&&x.id&&Array.isArray(x.words));
+  openModal(`<h3 style="margin:0">Restoring backup</h3><div class="prog" id="dpg"><i style="width:2%"></i></div><div class="msg" id="dmsg">Starting…</div><div class="row" style="justify-content:flex-end"><button data-a="close">Close</button></div>`);
+  dbusy(true);let n=0;const total=fo.length+st.length||1;
+  try{
+    for(const f of fo){await saveFolder(String(f.id),String(f.name||'Folder'),String(f.parent||''),Number(f.deleted)||0);dlog(`Folder "${f.name}"…`,++n/total*100)}
+    for(const x of st){
+      const set={id:String(x.id),title:String(x.title||'Untitled'),desc:String(x.desc||''),folder:String(x.folder||''),words:x.words.map(w=>({id:rid(),w:String(w.w||''),ko:String(w.ko||''),en:String(w.en||''),img:img(w.img)}))};
+      await saveSet(set);if(x.deleted)await markSet(set.id,Number(x.deleted));if(x.onSite)await patchSet(set.id,{onSite:true});
+      dlog(`Set "${set.title}"…`,++n/total*100)}
+    const m=$('#dmsg');m.className='msg ok';m.textContent=`Restored ${fo.length} folders and ${st.length} sets.`;
+  }catch(e){const m=$('#dmsg');m.className='msg bad';m.textContent=apiErrMsg(e&&e.code)+` (${n} of ${total} done — you can run it again)`}
+  dbusy(false);home();
+}
+/* ---------- score log (from the Google Sheet) ---------- */
+let scoreCache=null;
+async function loadScores(){
+  S.scoreLoading=true;if(S.scoresOpen)drawScores();
+  try{const j=await api('scores');S.scoreErr='';scoreCache=(j.rows||[]).map(r=>({time:String(r[0]||''),branch:String(r[1]||''),stage:String(r[2]||''),cls:String(r[3]||''),name:String(r[4]||''),set:String(r[5]||''),score:Number(r[6])||0,ok:Number(r[7])||0,total:Number(r[8])||0,mode:String(r[9]||'')}))}
+  catch(e){S.scoreErr=apiErrMsg(e&&e.code)}
+  S.scoreLoading=false;if(S.scoresOpen)drawScores();
+}
+function drawScores(){
+  const all=scoreCache||[],sets=[...new Set(all.map(r=>r.set))].sort(),f=S.scoreFilter&&sets.includes(S.scoreFilter)?S.scoreFilter:'';
+  const rows=(f?all.filter(r=>r.set===f):all).slice().reverse();
+  const sh=S.sheet||{title:'NE Words HW result'};
+  app.innerHTML=`<div class="head"><button class="ghost" data-a="home">← Back</button><h2>Score log</h2>
+  <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button>${sh.id?`<a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(sh.id))}/edit" target="_blank" rel="noopener"><button>Open Google Sheet</button></a>`:''}</div></div>
+  <div class="row" style="margin-bottom:10px"><label class="f" style="flex:1;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><span class="note">${rows.length} ${rows.length===1?'record':'records'} · newest first</span></div>
+  <p class="note" style="margin:4px 0 14px">Recording to Google Sheet: <b>${esc(sh.title)}</b> · <button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick">Change file</button>${S.scoreErr?` · <span style="color:var(--bad)">${esc(S.scoreErr)}</span>`:''}</p>
+  ${rows.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Time</th><th>Branch</th><th>Stage</th><th>Class</th><th>Name</th><th>Set</th><th style="text-align:right">Score</th><th style="text-align:right">Correct</th><th>Mode</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="white-space:nowrap">${esc(r.time)}</td><td>${esc(r.branch)}</td><td>${esc(r.stage)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${esc(r.set)}</td><td style="text-align:right"><b>${r.score}</b></td><td style="text-align:right;white-space:nowrap">${r.ok} / ${r.total}</td><td>${esc(r.mode)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${scoreCache?'No test scores yet.':'Loading scores…'}</div>`}`;
+  $('#scf').onchange=e=>{S.scoreFilter=e.target.value;drawScores()};
+}
+const scoreTable=()=>{const f=S.scoreFilter;return[['Time','Branch','Stage','Class','Name','Set','Score','Correct','Total','Mode'],...(scoreCache||[]).filter(r=>!f||r.set===f).map(r=>[r.time,r.branch,r.stage,r.cls,r.name,r.set,r.score,r.ok,r.total,r.mode])]};
+async function pickSheet(){
+  dbusy(true);dlog('Looking for Google Sheets in the main Drive folder…',null);
+  try{
+    const j=await api('listSheets'),list=(j.sheets||[]).filter(f=>f&&f.id);
+    if(!list.length){dlog('No Google Sheets found in the [Vocab]_Test_Sets_Newzlet folder. Create one there first.');dbusy(false);return}
+    S.sheetList=list;const cur=(S.sheet||{}).id;
+    $('#dlist').innerHTML=`<label class="f">Record scores to<select id="shsel">${list.map((f,i)=>`<option value="${i}" ${f.id===cur?'selected':''}>${esc(f.title)}</option>`).join('')}</select></label><button class="pri" data-a="shset">Use this file</button>`;
+    dlog('');
+  }catch(e){dlog(apiErrMsg(e&&e.code))}
+  dbusy(false);
+}
+
+/* ---------- import (Excel / CSV / Quizlet) ---------- */
+const HAN=/[ㄱ-ㆎ가-힣]/;
+const meanHtml=(w,showEn)=>w.ko?`<div class="ko">${esc(w.ko)}</div>${showEn&&w.en?`<div class="enm en">${esc(w.en)}</div>`:''}`:`<div class="ko en">${esc(w.en)}</div>`;
+let xlsxP=null;
+const loadXLSX=()=>xlsxP||(xlsxP=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>res(window.XLSX);sc.onerror=()=>{xlsxP=null;rej(new Error('xlsx'))};document.head.appendChild(sc)}));
+function splitText(txt){
+  const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());
+  const sep=lines.some(l=>l.includes('\t'))?'\t':lines.every(l=>l.includes(' - '))?' - ':lines.every(l=>l.includes(' / '))?' / ':',';
+  return lines.map(l=>l.split(sep));
+}
+function parseRows(rows){
+  rows=rows.map(r=>(r||[]).map(c=>c==null?'':String(c).trim())).filter(r=>r.some(Boolean));
+  if(!rows.length)return[];
+  const h=rows[0].map(c=>c.toLowerCase());
+  const find=re=>h.findIndex(c=>re.test(c));
+  let wi=find(/^(term|word|words|english|영어|단어|영단어|front)$|term|영단어/),ei=find(/english (meaning|definition)|영영|영어\s*뜻|definition \(en/),ki=-1,ii=find(/image|picture|photo|사진|이미지/);
+  ki=h.findIndex((c,i)=>i!==ei&&/korean|한국어|한글|^뜻|meaning|definition|back|해석|의미/.test(c));
+  const header=wi>=0&&(ki>=0||ei>=0);
+  if(header)rows=rows.slice(1);else{wi=0;ki=1;ei=2;ii=-1}
+  let out=rows.map(r=>({w:r[wi]||'',d:ki>=0?r[ki]||'':'',en:ei>=0?r[ei]||'':'',img:ii>=0?img(r[ii]):''})).filter(x=>x.w);
+  const hw=out.filter(x=>HAN.test(x.w)).length,hd=out.filter(x=>HAN.test(x.d)).length;
+  if(hw>out.length/2&&hd<out.length/2)out=out.map(x=>({...x,w:x.d,d:x.w}));
+  return out.map(x=>{const ko=HAN.test(x.d)?x.d:'',en=x.en||(ko?'':x.d);return{id:rid(),w:x.w,ko,en,img:x.img}}).filter(x=>x.w&&(x.ko||x.en));
+}
+async function readText(f){
+  const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);
+  if(t.includes('\ufffd')){try{t=new TextDecoder('euc-kr').decode(buf)}catch{}}
+  return t.replace(/^﻿/,'');
+}
+async function importFile(f){
+  const name=f.name.replace(/\.[^.]+$/,'')||'Imported set',ext=(f.name.split('.').pop()||'').toLowerCase();
+  try{
+    if(ext==='html'||ext==='htm'){const x=parseSetFile(await readText(f));return importSets([{title:x.title,desc:x.desc,words:x.words}])}
+    if(ext==='json'){const j=JSON.parse(await f.text());if(j&&j.format==='ne-words-backup'){if(!S.canEdit){toast('Log in as a teacher first');return}return restoreBackup(j)}const s=j.set||j;if(!Array.isArray(s.words))throw 0;
+      return importSets([{title:String(s.title||name),desc:String(s.desc||''),words:s.words.map(w=>({id:rid(),w:String(w.w||w.word||''),ko:String(w.ko||''),en:String(w.en||''),img:img(w.img)})).filter(w=>w.w)}])}
+    if(ext==='txt'||ext==='tsv')return importSets([{title:name,words:parseRows(splitText(await readText(f)))}]);
+    toast('Reading the file…');
+    const X=await loadXLSX();
+    const wb=ext==='csv'?X.read(await readText(f),{type:'string'}):X.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});
+    const sets=wb.SheetNames.map(n=>({title:wb.SheetNames.length>1?`${name} · ${n}`:name,words:parseRows(X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}))})).filter(s=>s.words.length);
+    importSets(sets);
+  }catch(e){toast(e&&e.message==='xlsx'?'Could not load the Excel reader. Check your internet connection.':'Could not read this file')}
+}
+async function importSets(sets){
+  sets=sets.filter(s=>s.words&&s.words.length);
+  if(!sets.length){toast('No words found. Check the columns: word | meaning');return}
+  const mk=s=>({id:rid(),title:s.title,desc:s.desc||'',folder:S.folder||'',words:s.words,isNew:true});
+  if(sets.length===1&&S.canEdit){E=mk(sets[0]);drawEdit();toast(`Imported ${E.words.length} words. Add pictures if you like, then tap Save.`);return}
+  let n=0;
+  for(const s of sets){const v=mk(s);try{if(S.canEdit)await saveSet(v);else await keepLocal({...v,updated:Date.now()});n++}catch(e){dbFail(e);break}}
+  toast(`Created ${n} ${n===1?'set':'sets'} from the file`);home();
+}
+
+/* ---------- views ---------- */
+const folderOf=s=>s.folder&&S.folders.has(s.folder)?s.folder:'';
+const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class="set">
+    <div class="cov">${(s.cover||[]).length?s.cover.slice(0,3).map(c=>img(c)?`<img alt="" src="${esc(img(c))}">`:'').join(''):`<div class="no">${esc((s.title||'?').slice(0,1).toUpperCase())}</div>`}</div>
+    <div class="b"><h3>${esc(s.title)}</h3>${s.desc?`<div class="note">${esc(s.desc)}</div>`:''}
+    <div class="chips"><span class="chip">${Number(s.count)||0} words</span>${s.saved?'<span class="chip y">Downloaded</span>':''}${s.onlyLocal?'<span class="chip">This device only</span>':''}${bestOf(s.id)!=null?`<span class="chip">Best ${bestOf(s.id)}</span>`:''}</div>
+    <div class="row" style="margin-top:auto"><button class="pri grow" data-a="open" data-id="${esc(s.id)}">Study</button><button class="acc" data-a="opentest" data-id="${esc(s.id)}">Test</button>${dl?`<button data-a="hwfile" data-id="${esc(s.id)}">Share</button>`:''}
+    ${s.remote&&s.saved?`<button data-a="unsave" data-id="${esc(s.id)}">Remove download</button>`:''}
+    ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>${S.folders.size?`<button data-a="move" data-id="${esc(s.id)}">Move</button>`:''}`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?'style="background:#e6f6ee;border-color:#9fd8b8;color:#0f5c37"':''}>${onSite(s.id)?'✓ On student site':'Add to student site'}</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
+function home(){
+  if(S.scoresOpen&&S.canEdit)return drawScores();S.scoresOpen=false;
+  if(S.trashOpen&&S.canEdit)return drawTrash();S.trashOpen=false;
+  S.set=null;const L=setsList();
+  if(S.folder&&(!S.folders.has(S.folder)||gone(S.folder)))S.folder=null;
+  const fid=S.folder;
+  const fl=kidsOf(fid||'').map(id=>{const t=treeOf(id);return{id,name:S.folders.get(id).name,count:L.filter(x=>t.includes(folderOf(x))).length,subs:t.length-1}}).sort((x,y)=>x.name.localeCompare(y.name,'ko'));
+  const shown=L.filter(s=>folderOf(s)===(fid||''));
+  const loading=!S.loaded?'Loading…':'';
+  const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<button class="fold" data-a="openfolder" data-id="${esc(f.id)}"><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}</span></button>`).join('')}</div>`:'';
+  if(!fid){
+    app.innerHTML=`<div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
+    <div class="row">${S.canEdit?'<button class="pri" data-a="newfolder">+ New folder</button>':''}${S.mayEdit?'<button data-a="new">+ New set</button>':''}${S.canEdit?'<button data-a="import">Import file</button><button data-a="scores">Score log</button><button data-a="trash">Trash'+(trashItems().length?' ('+trashItems().length+')':'')+'</button>':''}<button data-a="openfile">Open word set file</button></div></div>
+    ${fl.length?`<h3 class="sec">Folders</h3>${fgrid}`:''}
+    ${fl.length&&!shown.length?'':`${fl.length?'<h3 class="sec">Unfiled sets</h3>':''}${setGrid(shown,loading||(S.canEdit?'No word sets yet. Use <b>+ New folder</b> to create a topic folder, then add sets.':'Your teacher has not posted any word sets yet.'))}`}`;
+  }else{
+    const f=S.folders.get(fid),up=parentOf(fid),path=pathOf(fid);
+    app.innerHTML=`<div class="head"><button class="ghost" data-a="upfolder">← ${up?esc(S.folders.get(up).name):'All folders'}</button><h2>${esc(f.name)}</h2>
+    ${S.canEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button><button class="acc" data-a="newfolder">+ New folder here</button><button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
+    ${path.length>1?`<p class="note" style="margin:-6px 0 10px">${esc(path.join(' / '))}</p>`:''}
+    ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
+    ${fl.length&&!shown.length?'':setGrid(shown,S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}`;
+  }
+}
+const bestOf=id=>{const b=ls.get('best:'+id,null);return typeof b==='number'?b:null};
+
+async function openSet(id,testOnly){
+  try{S.set=await loadWords(id)}catch(e){toast('Could not open the set. Check your internet connection.');return}
+  if(!S.set.words.length){toast('This set has no words yet');S.set=null;return}
+  S.testOnly=!!testOnly;S.mode=testOnly?'test':'cards';study();
+}
+function study(){
+  const s=S.set;
+  app.innerHTML=`<div class="head"><button class="ghost" data-a="home">← Back</button><h2>${esc(s.title)}</h2>
+  <label class="row note" style="gap:6px"><input type="checkbox" id="slow" style="width:22px;min-height:22px" ${S.slow?'checked':''}> Slow audio</label></div>
+  <div class="tabs" role="group" ${S.testOnly?'hidden':''}>${[['cards','Flashcards'],['spell','Spell'],['test','Test']].map(([k,t])=>`<button data-a="mode" data-m="${k}" aria-pressed="${S.mode===k}">${t}</button>`).join('')}</div>
+  <div class="stage" id="stage"></div>`;
+  $('#slow').onchange=e=>{S.slow=e.target.checked};
+  ({cards,spell,test})[S.mode]();
+}
+
+/* cards */
+let C={};
+function cards(){C={order:S.set.words.map((_,i)=>i),i:0,flip:false,meanFirst:false};drawCard()}
+function drawCard(){
+  const w=S.set.words[C.order[C.i]];
+  const pic=img(w.img)?`<div class="pic"><img alt="" src="${esc(w.img)}"></div>`:'';
+  const front=`${pic}<div class="word en">${esc(w.w)}</div><button class="spk" data-a="say" aria-label="Listen">${SPK}</button>`;
+  const back=`${pic}${meanHtml(w,true)}`;
+  $('#stage').innerHTML=`<div class="prog"><i style="width:${(C.i+1)/C.order.length*100}%"></i></div>
+  <div class="flip ${C.flip?'on':''}" id="flip" tabindex="0" aria-label="Flip card"><div class="fc">
+  <div class="face front">${C.meanFirst?back:front}</div><div class="face back">${C.meanFirst?front:back}</div></div></div>
+  <p class="note" style="text-align:center">Tap the card to flip · Keyboard: ← → to move, Space to flip</p>
+  <div class="ctrl"><button data-a="prev">Previous</button><span class="cnt">${C.i+1} / ${C.order.length}</span><button class="pri" data-a="next">Next</button></div>
+  <div class="ctrl" style="justify-content:center"><button data-a="shuf">Shuffle</button><button data-a="side" aria-pressed="${C.meanFirst}">${C.meanFirst?'Word first':'Meaning first'}</button></div>`;
+  $('#flip').onclick=e=>{if(e.target.closest('[data-a=say]'))return;C.flip=!C.flip;$('#flip').classList.toggle('on',C.flip)};
+}
+
+/* spelling practice */
+let P={};
+function spell(sub){const idx=sub||S.set.words.map((_,i)=>i);P={q:shuffle(idx),total:idx.length,done:0,phase:'ask',miss:new Set()};drawSpell()}
+function drawSpell(){
+  const st=$('#stage');
+  if(!P.q.length){const sc=Math.round((P.total-P.miss.size)/P.total*100);T.miss=[...P.miss];
+    st.innerHTML=`<div class="score"><div>Spelling practice complete · Correct on first try: ${P.total-P.miss.size} / ${P.total}</div><b><span class="y">${sc}</span></b><div>Score (out of 100)</div>
+    ${P.miss.size?`<p>Missed or "I don't know": <span class="en">${[...P.miss].map(k=>esc(S.set.words[k].w)).join(', ')}</span></p>`:'<p>You got every word right on the first try!</p>'}
+    <div class="row" style="justify-content:center">${P.miss.size?'<button class="acc" data-a="retrywrong">Practice missed words</button>':''}<button data-a="mode" data-m="spell">Start over</button><button data-a="mode" data-m="test">Take the test</button></div></div>`;return}
+  const w=S.set.words[P.q[0]];
+  st.innerHTML=`<div class="prog"><i style="width:${P.done/P.total*100}%"></i></div>
+  <div class="q">${img(w.img)?`<div class="pic"><img alt="" src="${esc(w.img)}"></div>`:''}
+  ${meanHtml(w,true)}
+  <button class="spk" data-a="say" aria-label="Listen">${SPK}</button>
+  <div id="diff" class="diff"></div>
+  <input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word" enterkeyhint="done">
+  <div class="msg" id="msg"></div>
+  <div class="row" style="justify-content:center"><button data-a="idk">I don't know</button><button class="pri" data-a="check">Check</button></div></div>
+  <p class="note" style="text-align:center">Correct ${P.done} / ${P.total}${P.miss.size?` · Missed ${P.miss.size}`:''}</p>`;
+  $('#ans').focus();
+}
+function spellCheck(){
+  const w=S.set.words[P.q[0]],a=$('#ans'),m=$('#msg'),v=a.value;
+  if(P.phase==='copy'){
+    if(norm(v)===norm(w.w)){P.q.push(P.q.shift());P.phase='ask';drawSpell()}
+    else{a.classList.add('bad');m.className='msg bad';m.textContent='Type it exactly as shown to continue'}
+    return}
+  if(!v.trim())return;
+  if(norm(v)===norm(w.w)){
+    a.classList.add('ok');m.className='msg ok';m.textContent='Correct!';say(w.w);
+    P.q.shift();P.done++;a.disabled=true;setTimeout(drawSpell,900);
+  }else wrong(v,w);
+}
+function wrong(v,w){
+  const a=$('#ans');P.phase='copy';P.miss.add(P.q[0]);
+  $('#diff').innerHTML=v.trim()?'<div class="note">Your answer</div>'+[...w.w].map((c,i)=>{const u=v[i]??'';return `<span class="${norm(u)===norm(c)?'o':'x'}">${esc(u||'_')}</span>`}).join('')+(v.length>w.w.length?`<span class="x">${esc(v.slice(w.w.length))}</span>`:''):'';
+  const m=$('#msg');m.className='msg bad';m.innerHTML=`Answer: <span class="en" style="font-size:24px">${esc(w.w)}</span> — type it to continue`;
+  a.value='';a.classList.add('bad');a.focus();say(w.w);
+}
+
+/* test */
+let T={};
+function test(sub){
+  T={pool:sub||S.set.words.map((_,i)=>i)};
+  const n=T.pool.length;
+  $('#stage').innerHTML=`<div class="q" style="align-items:stretch;text-align:left">
+  <h3 style="margin:0;font-size:24px">Spelling Test</h3>
+  <p class="note" style="margin:0">Look at the picture and the Korean meaning, then type the English word. You get a score at the end.</p>
+  <div class="row" style="align-items:stretch">
+  <label class="f" style="flex:1;min-width:104px">Branch${sel('tb',['대치','압구정'],ls.get('branch',''))}</label>
+  <label class="f" style="flex:1;min-width:104px">Stage${sel('tg',['Prep','S1','S2','S3','SX'],ls.get('stage',''))}</label>
+  <label class="f" style="flex:1;min-width:104px">Class${sel('tcl',['M3','M5','M7','T3','T5','T7'],ls.get('cls',''))}</label>
+  </div>
+  <label class="f">Name<input id="tn" value="${esc(ls.get('name',''))}" placeholder="e.g. Minjun Kim" autocomplete="off"></label>
+  <label class="f">Questions<select id="tc">${[...new Set([5,10,20,n].filter(x=>x<=n))].map(x=>`<option value="${x}" ${x===n?'selected':''}>${x===n?'All ('+x+')':x+' questions'}</option>`).join('')}</select></label>
+  <label class="row note"><input type="checkbox" id="te" style="width:22px;min-height:22px"> Also show the English meaning</label>
+  <label class="row note"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> No pictures (meanings only)</label>
+  <button class="pri" data-a="tstart">Start test</button></div>`;
+}
+const sel=(id,o,cur)=>`<select id="${id}"><option value="" disabled ${o.includes(cur)?'':'selected'} hidden>Select…</option>${o.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('')}</select>`;
+function tStart(){
+  T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();
+  if(!T.branch||!T.stage||!T.cls){toast('Please choose your branch, stage and class');return}
+  if(!T.name){toast('Please type your name');$('#tn').focus();return}
+  ls.set('branch',T.branch);ls.set('stage',T.stage);ls.set('cls',T.cls);ls.set('name',T.name);T.noPic=$('#tp').checked;T.showEn=$('#te').checked||T.noPic;
+  T.order=shuffle(T.pool).slice(0,+$('#tc').value);T.i=0;T.ans=[];T.idk=new Set();T.chk=new Set();drawQ();
+}
+const diffHtml=(v,word)=>[...word].map((c,i)=>{const u=v[i]??'';return`<span class="${norm(u)===norm(c)?'o':'x'}">${esc(u||'_')}</span>`}).join('')+(v.length>word.length?`<span class="x">${esc(v.slice(word.length))}</span>`:'');
+function drawQ(){
+  if(T.i>=T.order.length)return result();
+  const w=S.set.words[T.order[T.i]],k=T.idk.has(T.i),c=T.chk.has(T.i),a=T.ans[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.order.length-1;
+  const fb=k?`<div class="msg bad">Answer: <span class="en" style="font-size:24px">${esc(w.w)}</span> · marked wrong</div>`
+    :c?(g?'<div class="msg ok">Correct!</div>':`<div class="diff"><div class="note">Your answer</div>${diffHtml(a,w.w)}</div><div class="msg bad">Answer: <span class="en" style="font-size:24px">${esc(w.w)}</span></div>`)
+    :'<div class="msg"></div>';
+  $('#stage').innerHTML=`<div class="prog"><i style="width:${T.i/T.order.length*100}%"></i></div>
+  <div class="q">${!T.noPic&&img(w.img)?`<div class="pic"><img alt="" src="${esc(w.img)}"></div>`:''}
+  ${meanHtml(w,T.showEn)}
+  <input class="ans${lock?(c&&g?' ok':' bad'):''}" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling" enterkeyhint="done" ${lock?'disabled':''}>
+  ${fb}
+  <div class="row" style="justify-content:center"><button data-a="tprev" ${T.i?'':'disabled'}>Previous</button>${lock?'':'<button data-a="tidk">I don\'t know</button>'}<button class="pri" data-a="tnext">${lock?(last?'See score':'Next'):'Check'}</button></div></div>
+  <p class="cnt" style="text-align:center">${T.i+1} / ${T.order.length}</p>`;
+  const el=$('#ans');el.value=k?'':a;if(lock)$('[data-a=tnext]').focus();else el.focus();
+}
+function result(){
+  const rows=T.order.map((k,i)=>({w:S.set.words[k],a:T.idk.has(i)?'':(T.ans[i]||''),k,idk:T.idk.has(i)}));
+  const ok=rows.filter(r=>norm(r.a)===norm(r.w.w));
+  const sc=Math.round(ok.length/rows.length*100);
+  const prev=bestOf(S.set.id);if(prev==null||sc>prev)ls.set('best:'+S.set.id,sc);
+  Promise.resolve().then(()=>recordScore({t:Date.now(),branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:S.set.title,setId:String(S.set.id),score:sc,ok:ok.length,total:rows.length,noPic:!!T.noPic}));
+  const miss=rows.filter(r=>norm(r.a)!==norm(r.w.w)).map(r=>r.k);T.miss=miss;
+  const d=new Date();
+  $('#stage').innerHTML=`<div class="score"><div>${esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))}${T.name?' · ':''}${esc(S.set.title)}</div><b><span class="y">${sc}</span></b><div>Score (out of 100)</div>
+  <div>${ok.length} of ${rows.length} correct · ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div><div id="recmsg" style="opacity:.85;font-size:14px"></div></div>
+  <div class="row" style="justify-content:center;margin-top:14px">${miss.length?(S.testOnly?'':'<button class="acc" data-a="retrywrong">Practice missed words</button>')+'<button data-a="testwrong">Retest missed words</button>':''}<button class="pri" data-a="mode" data-m="test">New test</button></div>
+  <table><thead><tr><th>Picture</th><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>${rows.map(r=>{const g=norm(r.a)===norm(r.w.w);return`<tr><td>${img(r.w.img)?`<img alt="" src="${esc(r.w.img)}">`:''}</td><td>${esc(r.w.ko||r.w.en)}</td><td class="en ${g?'right':(r.idk||!r.a?'wrong':'diff sm')}">${g||r.idk||!r.a?esc(r.idk?'(I don\'t know)':r.a||'(blank)'):diffHtml(r.a,r.w.w)}</td><td class="en"><b>${esc(r.w.w)}</b></td></tr>`}).join('')}</tbody></table>`;
+}
+
+/* editor */
+let E=null;
+async function edit(id){
+  if(id){try{E=await loadWords(id)}catch{toast('Could not open the set');return}}
+  else E={id:rid(),folder:S.folder||'',title:'',desc:'',words:[1,2,3].map(()=>({id:rid(),w:'',ko:'',en:'',img:''})),isNew:true};
+  drawEdit();
+}
+function drawEdit(){
+  app.innerHTML=`<div class="head"><button class="ghost" data-a="home">← Back</button><h2>${E.isNew?'New Word Set':'Edit Set'}</h2>
+  ${E.isNew?'':'<button data-a="delset" style="color:var(--bad)">Delete set</button>'}${dl?'<button data-a="export">Export file</button>':''}<button class="pri" data-a="saveset">Save</button></div>
+  <div class="ed" style="margin-bottom:16px"><label class="f">Set name<input id="et" value="${esc(E.title)}" placeholder="e.g. Unit 3 · Animals"></label>
+  <label class="f">Description (optional)<input id="ed" value="${esc(E.desc)}" placeholder="e.g. Grade 3 · Week 2 of December"></label>
+  <label class="f">Folder${folderSelect('ef',E.folder||'')}</label></div>
+  <div class="ed" id="rows">${E.words.map((w,i)=>`<div class="wr" data-i="${i}"><span class="n">${i+1}</span>
+   <label class="ph">${img(w.img)?`<img alt="" src="${esc(w.img)}">`:'Add<br>picture'}<input type="file" accept="image/*" data-i="${i}" aria-label="Choose picture"></label>
+   <input data-k="w" data-i="${i}" value="${esc(w.w)}" placeholder="English word" autocapitalize="off" autocorrect="off" spellcheck="false">
+   <input data-k="ko" data-i="${i}" value="${esc(w.ko)}" placeholder="Korean meaning">
+   <input data-k="en" data-i="${i}" value="${esc(w.en)}" placeholder="English meaning">
+   <button class="del" data-a="delrow" data-i="${i}" aria-label="Delete">✕</button></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button data-a="addrow">+ Add word</button></div>
+  <details style="margin-top:18px"><summary>Paste many words at once</summary>
+  <p class="note">One word per line: <b>English word / Korean meaning / English meaning</b>. Separate with a tab or /. Add pictures in each row after pasting.</p>
+  <textarea id="bulk" rows="5" placeholder="apple / 사과 / a round red or green fruit&#10;tiger / 호랑이 / a big wild cat with stripes"></textarea>
+  <button data-a="bulk" style="margin-top:8px">Add to list</button></details>`;
+}
+const pullEdit=()=>{if(!E||!$('#et'))return;E.title=$('#et').value;E.desc=$('#ed').value;E.folder=$('#ef').value};
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{const t=e.target;if(E&&t.dataset.k){E.words[+t.dataset.i][t.dataset.k]=t.value}if(t.id==='ans'){t.classList.remove('ok','bad')}});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(E&&t.type==='file'&&t.dataset.i!=null&&t.files[0]){pullEdit();const d=await shrinkFile(t.files[0]);if(!d){toast('Could not read the picture');return}E.words[+t.dataset.i].img=d;drawEdit()}
+  if(t.id==='setf'&&t.files[0]){const f=t.files[0];t.value='';try{const x=parseSetFile(await readText(f));if(!x.words.length)throw 0;S.set={...x,id:'file-'+(x.id||rid()),fromFile:true};S.mode='cards';study()}catch{toast('This is not an NE Words set file')}}
+  if(t.id==='imp'&&t.files[0]){const f=t.files[0];t.value='';closeModal();importFile(f)}
+});
+document.addEventListener('keydown',e=>{
+  if((e.target.id==='pw1'||e.target.id==='pw2')&&e.key==='Enter'){e.preventDefault();$('[data-a=pwok],[data-a=pwset]')?.click();return}
+  if(e.target.id==='hwn'&&e.key==='Enter'){e.preventDefault();$('[data-a=hwsave]').click();return}
+  if(e.target.id==='mfn'&&e.key==='Enter'){e.preventDefault();$('[data-a=foldok]').click();return}
+  if(e.target.id==='ans'&&e.key==='Enter'){e.preventDefault();if(S.mode==='spell')spellCheck();else if(S.mode==='test')act('tnext');return}
+  if(S.set&&S.mode==='cards'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){
+    if(e.key==='ArrowRight')act('next');else if(e.key==='ArrowLeft')act('prev');else if(e.key===' '){e.preventDefault();$('#flip')?.click()}}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b)});
+async function act(a,b){
+  const id=b?.dataset.id;
+  switch(a){
+  case'home':E=null;S.scoresOpen=false;S.trashOpen=false;home();break;
+  case'trash':S.trashOpen=true;drawTrash();break;
+  case'trrestore':b.disabled=true;try{if(b.dataset.k==='folder')await restoreFolder(id);else await restoreSet(id);toast('Restored');drawTrash()}catch(e){dbFail(e);b.disabled=false}break;
+  case'trpurge':case'trempty':{const all=a==='trempty',it=trashItems().find(x=>x.id===id&&x.kind===b.dataset.k);
+    openModal(`<h3 style="margin:0">${all?'Empty the trash?':`Delete "${esc(it?it.name:'')}" forever?`}</h3><p class="note" style="margin:0">${all?'Everything in the trash':'This item and everything inside it'} will be deleted for good. This cannot be undone.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="trpurgeyes" data-k="${all?'all':esc(b.dataset.k)}" data-id="${esc(id||'')}">Delete forever</button></div>`);break}
+  case'trpurgeyes':{b.disabled=true;try{const L=b.dataset.k==='all'?trashItems():[{kind:b.dataset.k,id}];
+    for(const x of L.filter(x=>x.kind==='set'))await purgeSet(x.id);
+    for(const x of L.filter(x=>x.kind==='folder'))if(S.folders.has(x.id))await purgeFolder(x.id);
+    closeModal();toast('Deleted forever');drawTrash()}catch(e){closeModal();dbFail(e);drawTrash()}break}
+  case'scores':S.scoresOpen=true;drawScores();loadScores();break;
+  case'screfresh':loadScores();break;
+  case'reload':loadAll();break;
+  case'site':{b.disabled=true;const on=onSite(id);b.textContent=on?'Removing…':'Adding…';
+    try{if(on)await unpublishSet(id);else await publishSet(id);toast(on?'Removed from the student site':'Added to the student site')}catch(e){toast(driveErr(e))}home();break}
+  case'sitesheet':pickSheet('site');break;
+  case'siteshset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
+    try{const v=await siteGet();v.sheet={id:f.id,title:f.title};await writeIndex(v);
+      try{const g=await sheets('get_values',{spreadsheetId:f.id,range:'A1:J1'});const p=g&&g.payload;if(!(p&&Array.isArray(p.values)&&p.values.length))await sheets('append_values',{spreadsheetId:f.id,range:'A1',values:[HDR]})}catch{}
+      $('#dlist').innerHTML='';const m=$('#dmsg');m.className='msg ok';m.textContent='Student-site and homework scores will be recorded to "'+f.title+'" (within about a minute).'}
+    catch(e){dlog(sheetErr(e))}dbusy(false);break}
+  case'shpick':openModal(`<h3 style="margin:0">Choose the score file</h3><p class="note" style="margin:0">New test scores are added to the bottom of this Google Sheet, one row each, in time order.</p><div class="prog" id="dpg" hidden><i></i></div><div class="msg" id="dmsg"></div><div id="dlist" class="ed"></div><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);pickSheet();break;
+  case'shset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
+    try{const j=await api('setSheet',{id:f.id});S.sheet=j.sheet;closeModal();toast('Scores will be recorded to "'+j.sheet.title+'"');loadScores()}catch(e){dbusy(false);dlog(apiErrMsg(e&&e.code))}break}
+  case'scxlsx':{if(!dl){toast('Saving files is not available in this view');break}try{toast('Preparing the Excel file…');const X=await loadXLSX();const wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(scoreTable()),'Scores');
+    await dl.save({filename:'Scores '+stamp()+'.xlsx',data:new Blob([X.write(wb,{type:'array',bookType:'xlsx'})])});toast('Excel file saved')}catch(e){toast(e&&e.code==='declined'?'Saving was cancelled':'Could not make the Excel file')}break}
+  case'scdrive':{b.disabled=true;try{const c=await driveCfg(),fo=await childFolder('Score logs',c.folderId);const csvCell=v=>{v=String(v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    await gd('create_file',{title:'Scores '+stamp(),textContent:scoreTable().map(r=>r.map(csvCell).join(',')).join('\n'),contentMimeType:'text/csv',parentId:fo.id});toast('Saved as a Google Sheet in "Score logs"')}catch(e){toast(driveErr(e))}b.disabled=false;break}
+  case'login':S.after=null;loginModal();break;
+  case'drive':driveModal();break;
+  case'dbackup':driveBackup();break;
+  case'dlist':driveList();break;
+  case'drestgo':openConfirm();break;
+  case'drestyes':driveRestore();break;
+  case'dsave':driveSaveSettings();break;
+  case'dsyncall':syncAll();break;
+  case'share':shareSet(id).catch(e=>toast(driveErr(e)));break;
+  case'openfile':$('#setf').click();break;
+  case'hwfile':{if(!dl)break;const it=setsList().find(x=>x.id===id);const t=it?it.title:'';
+    openModal(`<h3 style="margin:0">Share as a homework file</h3><p class="note" style="margin:0">One practice file for this set (pictures, audio, flashcards, spelling, test). Works without internet or login.</p><p class="note" style="margin:0">iPhone / iPad: send the saved file to a KakaoTalk chat. Students tap the file in the chat to practice. (Opening it from the Files app only shows a word list.)</p>
+    <label class="f">File name<div class="row" style="flex-wrap:nowrap;gap:6px"><input id="hwn" value="${esc(fname(t))}" autocomplete="off"><span class="note">.html</span></div></label>
+    <div class="msg" id="hwm"></div><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="hwsave" data-id="${esc(id)}">Save file</button></div>`);
+    const i=$('#hwn');i.focus();i.select();break}
+  case'hwsave':{const m=$('#hwm');const n=fname($('#hwn').value.replace(/\.html?$/i,''));b.disabled=true;b.textContent='Preparing…';m.className='msg';m.textContent='';
+    try{const x=await loadWords(id);const html=await buildPlayer(x);await dl.save({filename:n+'.html',data:new Blob([html])});closeModal();toast('Saved: '+n+'.html')}
+    catch(e){const c=e&&e.code;m.className='msg bad';m.textContent=c==='declined'?'Saving was cancelled.':c==='rate_limited'?'Another save is open. Try again in a moment.':c==='host_unavailable'?'This app cannot save files. Open it in a browser or on a computer.':'Could not make the file.';b.disabled=false;b.textContent='Save file'}
+    break}
+  case'lock':setUnlocked(false);toast('Locked');break;
+  case'pwchange':pwModal(false);break;
+  case'pwok':{const v=$('#pw1').value,m=$('#pwm');if(!v){m.textContent='Type the password';break}b.disabled=true;b.textContent='Checking…';S.pw=v;
+    try{await api('login');setUnlocked(true);toast('Teacher mode on');await loadAll()}catch(e){S.pw='';m.textContent=apiErrMsg(e&&e.code);b.disabled=false;b.textContent='Log in';$('#pw1').select()}break}
+  case'pwset':{const a=$('#pw1').value,c=$('#pw2').value,m=$('#pwm');if(a.length<4){m.textContent='Use at least 4 characters';break}if(a!==c){m.textContent='The two passwords do not match';break}
+    try{await api('changePw',{newPw:a});S.pw=a;setUnlocked(true);closeModal();toast('Password changed for all teachers')}catch(e){m.textContent=apiErrMsg(e&&e.code)}break}
+  case'root':S.folder=null;home();break;
+  case'upfolder':S.folder=parentOf(S.folder)||null;home();scrollTo(0,0);break;
+  case'openfolder':S.folder=id;home();scrollTo(0,0);break;
+  case'newfolder':case'renfolder':{const ren=a==='renfolder',f=ren?S.folders.get(S.folder):null;
+    openModal(`<h3 style="margin:0">${ren?'Rename folder':'New folder'}</h3><label class="f">Folder name<input id="mfn" value="${esc(f?f.name:'')}" placeholder="e.g. Grade 3 · Animals" autocomplete="off"></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="foldok" data-id="${ren?esc(S.folder):''}">${ren?'Rename':'Create'}</button></div>`);$('#mfn').focus();break}
+  case'foldok':{const name=$('#mfn').value.trim();if(!name){toast('Please enter a folder name');break}
+    const fid=id||rid();if(!id&&kidsOf(S.folder||'').some(k=>S.folders.get(k).name===name)){toast('A folder with that name already exists here');break}
+    closeModal();try{await saveFolder(fid,name,id?undefined:(S.folder||''));toast(id?'Folder renamed':'Folder created');home()}catch(e){dbFail(e)}break}
+  case'delfolder':{const f=S.folders.get(S.folder),t=treeOf(S.folder),n=setsList().filter(x=>t.includes(x.folder)).length;
+    openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}" to Trash?</h3><p class="note" style="margin:0">Everything inside goes with it (${n} ${n===1?'set':'sets'}, ${t.length-1} ${t.length===2?'folder':'folders'}). You can bring it all back from <b>Trash</b>.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="delfolderyes">Move to Trash</button></div>`);break}
+  case'delfolderyes':closeModal();try{const upf=parentOf(S.folder),tr=treeOf(S.folder);for(const x of setsList())if(tr.includes(x.folder))siteFollow(x.id,true);await deleteFolder(S.folder);S.folder=upf||null;toast('Folder moved to Trash');home()}catch(e){dbFail(e)}break;
+  case'movefolder':{const f=S.folders.get(S.folder);
+    openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}"</h3><label class="f">Move into<select id="mff"><option value="">Top level (no folder)</option>${folderOpts(parentOf(S.folder),treeOf(S.folder))}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="movefolderok">Move</button></div>`);break}
+  case'movefolderok':{const to=$('#mff').value;closeModal();try{await saveFolder(S.folder,S.folders.get(S.folder).name,to);toast('Folder moved');home()}catch(e){dbFail(e)}break}
+  case'move':{const cur=setsList().find(s=>s.id===id);
+    openModal(`<h3 style="margin:0">Move "${esc(cur?cur.title:'')}"</h3><label class="f">Move to${folderSelect('mfs',cur?folderOf(cur):'')}</label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="moveok" data-id="${esc(id)}">Move</button></div>`);break}
+  case'moveok':{const fid=$('#mfs').value;closeModal();try{await setFolder(id,fid);siteFollow(id);loadWords(id).then(x=>{x.folder=fid;syncLater(x)}).catch(()=>{});toast(fid?`Moved to "${S.folders.get(fid).name}"`:'Moved out of the folder');home()}catch(e){dbFail(e)}break}
+  case'open':openSet(id);break;
+  case'opentest':openSet(id,true);break;
+  case'mode':S.mode=b.dataset.m;study();break;
+  case'say':{const w=S.mode==='cards'?S.set.words[C.order[C.i]]:S.mode==='spell'?S.set.words[P.q[0]]:null;if(w)say(w.w);break}
+  case'next':C.i=(C.i+1)%C.order.length;C.flip=false;drawCard();break;
+  case'prev':C.i=(C.i-1+C.order.length)%C.order.length;C.flip=false;drawCard();break;
+  case'shuf':C.order=shuffle(C.order);C.i=0;C.flip=false;drawCard();toast('Cards shuffled');break;
+  case'side':C.meanFirst=!C.meanFirst;C.flip=false;drawCard();break;
+  case'check':spellCheck();break;
+  case'idk':if(P.phase!=='copy')wrong('',S.set.words[P.q[0]]);break;
+  case'tstart':tStart();break;
+  case'tidk':T.idk.add(T.i);T.ans[T.i]='';drawQ();say(S.set.words[T.order[T.i]].w);break;
+  case'tnext':{if(T.idk.has(T.i)||T.chk.has(T.i)){T.i++;drawQ();break}const v=$('#ans').value;if(!v.trim()){toast("Type your answer, or tap I don't know");break}T.ans[T.i]=v;T.chk.add(T.i);drawQ();say(S.set.words[T.order[T.i]].w);break}
+  case'tprev':if(!T.idk.has(T.i)&&!T.chk.has(T.i))T.ans[T.i]=$('#ans').value;T.i--;drawQ();break;
+  case'retrywrong':S.mode='spell';study();spell(T.miss);break;
+  case'testwrong':S.mode='test';study();test(T.miss);break;
+  case'new':if(!S.canEdit){S.after='new';loginModal();break}edit();break;
+  case'edit':edit(id);break;
+  case'import':openModal(`<h3 style="margin:0">Import a set</h3>
+    <p class="note" style="margin:0">Excel (.xlsx, .xls), CSV, or an NE Words file. Columns: <b>word | Korean meaning | English meaning</b> (optional). A header row is detected automatically. Each sheet in a workbook becomes its own set.</p>
+    <button class="pri" data-a="pickfile">Choose file</button>
+    <details><summary>Paste from Quizlet</summary>
+    <p class="note" style="margin:0 0 8px">In Quizlet, open the set → ⋯ → <b>Export</b> → keep "Tab" and "New line" → <b>Copy text</b>, then paste it here.</p>
+    <label class="f">Set name<input id="qn" placeholder="e.g. Unit 3 · Animals" autocomplete="off"></label>
+    <textarea id="qz" rows="6" placeholder="apple&#9;사과&#10;tiger&#9;호랑이" style="margin-top:8px"></textarea>
+    <button data-a="qzok" style="margin-top:8px">Create set from pasted text</button></details>
+    <div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);break;
+  case'pickfile':$('#imp').click();break;
+  case'qzok':{const txt=$('#qz').value;if(!txt.trim()){toast('Paste the exported text first');break}
+    const w=parseRows(splitText(txt));if(!w.length){toast('No words found in the pasted text');break}
+    closeModal();importSets([{title:$('#qn').value.trim()||'Quizlet set',words:w}]);break}
+  case'save':{try{const s=await loadWords(id);await keepLocal(s);home();openModal(`<h3 style="margin:0">"${esc(s.title)}" 저장 완료</h3><p style="margin:0">이제 인터넷 연결이 없어도 공부 및 테스트가 가능합니다.</p><p class="note" style="margin:0">저장 파일을 지우고 싶으면 세트 카드의 <b>Remove download</b> 버튼을 눌러 주세요.</p><div class="row" style="justify-content:flex-end"><button class="pri" data-a="close">OK</button></div>`)}catch{toast('Could not save')}break}
+  case'unsave':await local.del(id);S.local.delete(id);toast('Download removed');home();break;
+  case'addrow':pullEdit();E.words.push({id:rid(),w:'',ko:'',en:'',img:''});drawEdit();$('#rows').lastElementChild.querySelector('[data-k=w]').focus();break;
+  case'delrow':pullEdit();E.words.splice(+b.dataset.i,1);drawEdit();break;
+  case'bulk':{pullEdit();const lines=$('#bulk').value.split('\n').map(l=>l.trim()).filter(Boolean);
+    E.words=E.words.filter(w=>w.w||w.ko||w.img);
+    for(const l of lines){const p=l.includes('\t')?l.split('\t'):l.includes('/')?l.split('/'):l.split(',');E.words.push({id:rid(),w:(p[0]||'').trim(),ko:(p[1]||'').trim(),en:p.slice(2).join(', ').trim(),img:''})}
+    drawEdit();toast('Added '+lines.length+(lines.length===1?' word':' words'));break}
+  case'saveset':{pullEdit();if(!E.title.trim()){toast('Please enter a set name');$('#et').focus();break}
+    if(!E.words.some(w=>w.w.trim())){toast('Add at least one word');break}
+    if(E.words.some(w=>w.w.trim()&&!w.ko.trim()&&!w.en.trim())){toast('Some words are missing a meaning');break}
+    b.disabled=true;b.textContent='Saving…';
+    try{await saveSet(E);toast('Saved');syncLater(E);const sid=E.id;E=null;home();siteFollow(sid)}
+    catch(err){b.disabled=false;b.textContent='Save';
+      if(err&&err.code==='invalid_argument'){S.ro=true;toast('No edit access: saved on this device only');await keepLocal({...E,remote:false});E=null;home()}
+      else if(err&&err.code==='quota_exceeded')toast('Storage is full. Please delete old sets.');
+      else toast('Could not save. Please try again.')}
+    break}
+  case'delset':openModal(`<h3 style="margin:0">Move the set "${esc(E.title)}" to Trash?</h3><p class="note" style="margin:0">It will disappear from students' screens. You can bring it back from <b>Trash</b>.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="delyes">Move to Trash</button></div>`);break;
+  case'delyes':closeModal();try{siteFollow(E.id,true);await markSet(E.id,Date.now());toast('Moved to Trash');E=null;home()}catch{toast('Could not delete')}break;
+  case'close':closeModal();break;
+  case'export':{pullEdit();const data=JSON.stringify({format:'ne-words',version:1,set:{title:E.title,desc:E.desc,words:E.words.filter(w=>w.w).map(({w,ko,en,img})=>({w,ko,en,img}))}});
+    try{await dl.save({filename:(E.title||'words').replace(/[^\w가-힣 -]/g,'').trim()+'.json',data});}catch{toast('Could not save the file')}break}
+  }
+}
+const openConfirm=()=>{S.pick=+$('#dsel').value;const f=S.backups&&S.backups[S.pick];if(!f)return;$('#dlist').innerHTML=`<p class="note" style="margin:0">Restore <b>${esc(f.title)}</b>? Folders and sets from the backup are added back. A set that still exists in the app is replaced by its backup version. Other sets are not touched.</p><div class="row"><button data-a="dlist">Back</button><button class="pri" data-a="drestyes">Yes, restore</button></div>`};
+const openModal=h=>{$('#mbox').innerHTML=h;$('#modal').classList.add('on')};
+const closeModal=()=>$('#modal').classList.remove('on');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!S.driveBusy)closeModal()});
+
+/* ---------- start ---------- */
+async function start(){
+  S.mayEdit=true;S.loaded=false;
+  dl={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
+  restoreUnlock();roleBar();
+  if(S.unlocked)loadAll();else gate();
+}
+start();
+}
+</script>
+</body>
+</html>
