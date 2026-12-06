@@ -45,7 +45,8 @@ main{max-width:1100px;margin:auto;padding:24px max(4vw,14px) 60px}
 .hero h2{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.1}
 .note{color:var(--mute);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.set{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.ck{position:absolute;top:10px;left:10px;z-index:2;width:36px;height:36px;display:grid;place-items:center;background:rgba(255,255,255,.94);border-radius:10px;box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:pointer}.ck input{width:22px;height:22px;min-height:22px;margin:0;accent-color:var(--p);cursor:pointer}.fwrap{position:relative;display:flex}.fwrap .fold{flex:1;width:100%}.fwrap .ck{top:28px;left:auto;right:10px}.selbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 4px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 10px rgba(50,20,90,.1)}.selbar.on{border-color:var(--p);background:#f4eefc}.selbar button{white-space:nowrap}
+.set{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .cov{aspect-ratio:16/9;background:var(--p2);display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .cov img{width:100%;height:100%;object-fit:cover}.cov .no{grid-column:1/-1;display:grid;place-items:center;color:var(--p);font:900 30px Nunito}
 .set .b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -125,7 +126,7 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 </div></header>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so branch settings are not saved yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 C</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 D</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -517,7 +518,7 @@ async function importSets(sets){
 
 /* ---------- views ---------- */
 const folderOf=s=>s.folder&&S.folders.has(s.folder)?s.folder:'';
-const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class="set">
+const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class="set">${S.canEdit&&s.remote?ck('s:'+s.id):''}
     <div class="cov">${(s.cover||[]).length?s.cover.slice(0,3).map(c=>img(c)?`<img alt="" src="${esc(img(c))}">`:'').join(''):`<div class="no">${esc((s.title||'?').slice(0,1).toUpperCase())}</div>`}</div>
     <div class="b"><h3>${esc(s.title)}</h3>${s.desc?`<div class="note">${esc(s.desc)}</div>`:''}
     <div class="chips"><span class="chip">${Number(s.count)||0} words</span>${s.saved?'<span class="chip y">Downloaded</span>':''}${s.onlyLocal?'<span class="chip">This device only</span>':''}${bestOf(s.id)!=null?`<span class="chip">Best ${bestOf(s.id)}</span>`:''}</div>
@@ -533,7 +534,7 @@ function home(){
   const fl=kidsOf(fid||'').map(id=>{const t=treeOf(id);return{id,name:S.folders.get(id).name,count:L.filter(x=>t.includes(folderOf(x))).length,subs:t.length-1}}).sort((x,y)=>x.name.localeCompare(y.name,'ko'));
   const shown=L.filter(s=>folderOf(s)===(fid||''));
   const loading=!S.loaded?'Loading…':'';
-  const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<button class="fold" data-a="openfolder" data-id="${esc(f.id)}"><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}</span></button>`).join('')}</div>`:'';
+  const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<div class="fwrap"><button class="fold" data-a="openfolder" data-id="${esc(f.id)}"><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}</span></button>${S.canEdit?ck('f:'+f.id):''}</div>`).join('')}</div>`:'';
   if(!fid){
     app.innerHTML=`<div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
     <div class="row">${S.canEdit?'<button class="pri" data-a="newfolder">+ New folder</button>':''}${S.mayEdit?'<button data-a="new">+ New set</button>':''}${S.canEdit?'<button data-a="import">Import file</button><button data-a="scores">Score log</button><button data-a="trash">Trash'+(trashItems().length?' ('+trashItems().length+')':'')+'</button>':''}<button data-a="openfile">Open word set file</button></div></div>
@@ -547,6 +548,7 @@ function home(){
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
     ${fl.length&&!shown.length?'':setGrid(shown,S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}`;
   }
+  selMount();
 }
 const bestOf=id=>{const b=ls.get('best:'+id,null);return typeof b==='number'?b:null};
 
@@ -722,6 +724,18 @@ document.addEventListener('keydown',e=>{
     if(e.key==='ArrowRight')act('next');else if(e.key==='ArrowLeft')act('prev');else if(e.key===' '){e.preventDefault();$('#flip')?.click()}}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b)});
+/* select several sets / folders and act on them together */
+S.sel=new Set();
+const ck=k=>`<label class="ck" title="Select"><input type="checkbox" data-sel="${esc(k)}" ${S.sel.has(k)?'checked':''} aria-label="Select"></label>`;
+const selS=()=>[...S.sel].filter(k=>k[0]==='s').map(k=>k.slice(2)),selF=()=>[...S.sel].filter(k=>k[0]==='f').map(k=>k.slice(2));
+const selSets=()=>{const o=new Set(selS().filter(i=>S.remote.has(i)));for(const f of selF())for(const x of folderSets(f))o.add(x.id);return[...o]};
+function selBar(){const el=document.getElementById('selbar');if(!el)return;const all=[...document.querySelectorAll('[data-sel]')],n=S.sel.size;
+  el.className='selbar'+(n?' on':'');
+  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b style="color:var(--p)">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
+function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];const have=new Set(all.map(e=>e.dataset.sel));for(const k of [...S.sel])if(!have.has(k))S.sel.delete(k);
+  if(!all.length||!S.canEdit)return;const g=document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sel){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);selBar()}
+  else if(t.id==='selall'){document.querySelectorAll('#app [data-sel]').forEach(c=>{c.checked=t.checked;t.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel)});selBar()}});
 /* browser Back / Forward move between folders, sets, Score log and Trash */
 const viewKey=()=>E?'e:'+(E.isNew?'':E.id):S.set?(S.testOnly?'t:':'s:')+S.set.id:S.trashOpen?'trash':S.scoresOpen?'scores':'f:'+(S.folder||'');
 let navLock=false,navReady=false,navT=0;
@@ -743,6 +757,17 @@ addEventListener('popstate',async e=>{const k=e.state&&e.state.ne;if(typeof k!==
 async function act(a,b){
   const id=b?.dataset.id;
   switch(a){
+  case'selclear':S.sel.clear();document.querySelectorAll('#app [data-sel]').forEach(c=>c.checked=false);selBar();break;
+  case'selsite':{const ids=selSets();if(!ids.length){toast('The selected folders have no sets');break}const st=ids.map(i=>siteOf(i).join('|'));
+    siteAsk(S.sel.size+' selected ('+ids.length+(ids.length===1?' set)':' sets)'),st.every(v=>v===st[0])?siteOf(ids[0]):BR,'data-bulk="1"');break}
+  case'selmove':{let skip=[];for(const f of selF())skip.push(...treeOf(f));
+    openModal(`<h3 style="margin:0">Move ${S.sel.size} selected</h3><label class="f">Move to<select id="smf"><option value="">Top level (no folder)</option>${folderOpts(null,skip)}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="selmoveok">Move</button></div>`);break}
+  case'selmoveok':{const to=$('#smf').value,ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
+    try{for(const i of ss){b.textContent=`Moving ${++n}/${N}…`;await setFolder(i,to)}for(const f of fs){b.textContent=`Moving ${++n}/${N}…`;await saveFolder(f,S.folders.get(f).name,to)}S.sel.clear();closeModal();toast(N+(N===1?' item moved':' items moved'))}catch(e){closeModal();dbFail(e)}home();break}
+  case'seldel':{const ns=selS().length,nf=selF().length;
+    openModal(`<h3 style="margin:0">Move ${S.sel.size} selected to Trash?</h3><p class="note" style="margin:0">${ns} ${ns===1?'set':'sets'}${nf?` and ${nf} ${nf===1?'folder':'folders'} (with everything inside)`:''}. They disappear from students' screens. You can bring them back from Trash.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button data-a="seldelok" style="color:var(--bad)">Move to Trash</button></div>`);break}
+  case'seldelok':{const ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
+    try{for(const i of ss){b.textContent=`Deleting ${++n}/${N}…`;await markSet(i,Date.now())}for(const f of fs){b.textContent=`Deleting ${++n}/${N}…`;await deleteFolder(f)}S.sel.clear();closeModal();toast(N+(N===1?' item moved to Trash':' items moved to Trash'))}catch(e){closeModal();dbFail(e)}home();break}
   case'top':if(!S.unlocked)break;S.folder=null;S.set=null;E=null;S.scoresOpen=false;S.trashOpen=false;home();scrollTo(0,0);break;
   case'home':E=null;S.scoresOpen=false;S.trashOpen=false;home();break;
   case'trash':S.trashOpen=true;drawTrash();break;
@@ -757,8 +782,8 @@ async function act(a,b){
   case'screfresh':loadScores();break;
   case'reload':loadAll();break;
   case'site':{const cur=setsList().find(x=>x.id===id);siteAsk(cur?cur.title:'',onSite(id)?siteOf(id):BR,`data-id="${esc(id)}"`);break}
-  case'sitesave':{const L=BR.filter((x,i)=>$('#sb'+i).checked),T=id?[{id}]:folderSets(S.folder);b.disabled=true;b.textContent='Saving…';
-    try{for(const x of T)await patchSet(x.id,{site:L});closeModal();toast((id?'':T.length+(T.length===1?' set: ':' sets: '))+(L.length?(L.length===BR.length?'Shown to both branches':'Shown to '+L.join(', ')+' only'):'Hidden from the student site'))}catch(e){closeModal();dbFail(e)}home();break}
+  case'sitesave':{const bulk=!!b.dataset.bulk,L=BR.filter((x,i)=>$('#sb'+i).checked),T=bulk?selSets().map(i=>({id:i})):id?[{id}]:folderSets(S.folder);b.disabled=true;b.textContent='Saving…';let sn=0;
+    try{for(const x of T){if(T.length>1)b.textContent=`Saving ${++sn}/${T.length}…`;await patchSet(x.id,{site:L})}if(bulk)S.sel.clear();closeModal();toast((id&&!bulk?'':T.length+(T.length===1?' set: ':' sets: '))+(L.length?(L.length===BR.length?'Shown to both branches':'Shown to '+L.join(', ')+' only'):'Hidden from the student site'))}catch(e){closeModal();dbFail(e)}home();break}
   case'sitesheet':pickSheet('site');break;
   case'siteshset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
     try{const v=await siteGet();v.sheet={id:f.id,title:f.title};await writeIndex(v);

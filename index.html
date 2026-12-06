@@ -65,7 +65,7 @@ button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="tpl" href="teacher.html">Teacher page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 C</p>
+<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 D</p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -161,7 +161,7 @@ function list(){LISTDRAW=null;
   home.innerHTML='<div class="who"><span>'+esc([m.branch,m.stage,m.cls,m.name].join(' · '))+'</span><button id="chg">Change</button></div><div id="sl"><p class="note">Loading word sets…</p></div>';
   $('#chg').onclick=function(){entry(list)};
   load(SCRIPT_URL+'?branch='+encodeURIComponent(m.branch||'')).then(function(ix){
-    if(!(ix&&ix.v>=3)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-06 C · server not updated'}
+    if(!(ix&&ix.v>=3)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-06 D · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
