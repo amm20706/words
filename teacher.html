@@ -118,8 +118,8 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 </head>
 <body>
 <header class="top"><div class="bar">
-  <div class="logo">NE</div>
-  <div><h1>NE Words · Teacher</h1><small><a href="./" style="color:#fff">Student page →</a></small></div>
+  <div class="logo" data-a="top" role="button" tabindex="0" aria-label="Home" style="cursor:pointer">NE</div>
+  <div><h1 data-a="top" style="cursor:pointer">NE Words · Teacher</h1><small><a href="./" style="color:#fff">Student page →</a></small></div>
   <div class="sp"></div>
   <div class="row" id="role"><span class="role">Loading…</span></div>
 </div></header>
@@ -283,7 +283,7 @@ async function api(action,data){
   if(!j||j.error){const e={code:(j&&j.error)||'network',message:j&&j.message};if((e.code==='bad_password'||e.code==='locked')&&action!=='login'&&S.unlocked){toast(apiErrMsg(e.code));setUnlocked(false)}throw e}
   return j;
 }
-const metaOf=m=>({title:String(m.title||'Untitled'),desc:String(m.desc||''),folder:String(m.folder||''),count:Number(m.count)||0,cover:img(m.cover)?[m.cover]:[],updated:Number(m.updated)||0,deleted:Number(m.deleted)||0,onSite:!!m.onSite});
+const metaOf=m=>({title:String(m.title||'Untitled'),desc:String(m.desc||''),folder:String(m.folder||''),count:Number(m.count)||0,cover:img(m.cover)?[m.cover]:[],updated:Number(m.updated)||0,deleted:Number(m.deleted)||0,onSite:!!m.onSite,site:m.onSite?(Array.isArray(m.site)&&m.site.filter(b=>BR.includes(b)).length?m.site.filter(b=>BR.includes(b)):BR.slice()):[]});
 function allSets(){return[...S.remote].map(([id,x])=>Object.assign({},x,{id,remote:true})).sort((a,b)=>(b.updated||0)-(a.updated||0))}
 const wcache=new Map();
 async function loadWords(id){
@@ -387,9 +387,15 @@ const fmtT=t=>{const d=new Date(+t),p=n=>String(n).padStart(2,'0');return`${d.ge
 const driveErr=e=>apiErrMsg(e&&e.code);
 const syncLater=()=>{};
 const siteFollow=()=>{};
+const BR=['대치','압구정'];
 const onSite=id=>!!((S.remote.get(id)||{}).onSite);
+const siteOf=id=>((S.remote.get(id)||{}).site)||[];
+const siteTxt=L=>L.length===BR.length?'On student site':'Student site: '+L.join(', ');
+const siteOn='style="background:#e6f6ee;border-color:#9fd8b8;color:#0f5c37"';
+const siteAsk=(title,L,attr)=>openModal(`<h3 style="margin:0">Student site: ${esc(title)}</h3><p class="note" style="margin:0">Tick the branches whose students can see this. Untick both to hide it.</p>${BR.map((b,i)=>`<label class="row" style="font-weight:700"><input type="checkbox" id="sb${i}" ${L.includes(b)?'checked':''} style="width:24px;min-height:24px"> ${b}</label>`).join('')}<div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="sitesave" ${attr}>Save</button></div>`);
 const folderSets=fid=>{const t=treeOf(fid);return setsList().filter(x=>t.includes(x.folder))};
-const folderSiteBtn=()=>{const L=folderSets(S.folder);if(!L.length)return'';const all=L.every(x=>x.onSite);return`<button data-a="foldersite" ${all?'style="background:#e6f6ee;border-color:#9fd8b8;color:#0f5c37"':''}>${all?'✓ Folder on student site':'Add folder to student site'}</button>`};
+const folderSite=()=>{const L=folderSets(S.folder);if(!L.length)return null;const k=L.map(x=>(x.site||[]).join('|'));return k.every(v=>v===k[0])?(L[0].site||[]):null};
+const folderSiteBtn=()=>{if(!folderSets(S.folder).length)return'';const L=folderSite();return`<button data-a="foldersite" ${L&&L.length?siteOn:''}>${L&&L.length?'✓ Folder: '+(L.length===BR.length?'on student site':L.join(', ')):'Add folder to student site'}</button>`};
 async function publishSet(id){await patchSet(id,{onSite:true})}
 async function unpublishSet(id){await patchSet(id,{onSite:false})}
 function dlog(t,pct){const m=$('#dmsg');if(m&&t!=null){m.className='msg';m.textContent=t}const g=$('#dpg');if(g&&pct!=null){g.hidden=false;g.firstElementChild.style.width=Math.min(100,pct)+'%'}}
@@ -515,7 +521,7 @@ const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class=
     <div class="chips"><span class="chip">${Number(s.count)||0} words</span>${s.saved?'<span class="chip y">Downloaded</span>':''}${s.onlyLocal?'<span class="chip">This device only</span>':''}${bestOf(s.id)!=null?`<span class="chip">Best ${bestOf(s.id)}</span>`:''}</div>
     <div class="row" style="margin-top:auto"><button class="pri grow" data-a="open" data-id="${esc(s.id)}">Study</button><button class="acc" data-a="opentest" data-id="${esc(s.id)}">Test</button>${dl?`<button data-a="hwfile" data-id="${esc(s.id)}">Share</button>`:''}
     ${s.remote&&s.saved?`<button data-a="unsave" data-id="${esc(s.id)}">Remove download</button>`:''}
-    ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>${S.folders.size?`<button data-a="move" data-id="${esc(s.id)}">Move</button>`:''}`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?'style="background:#e6f6ee;border-color:#9fd8b8;color:#0f5c37"':''}>${onSite(s.id)?'✓ On student site':'Add to student site'}</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
+    ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>${S.folders.size?`<button data-a="move" data-id="${esc(s.id)}">Move</button>`:''}`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?siteOn:''}>${onSite(s.id)?'✓ '+siteTxt(siteOf(s.id)):'Add to student site'}</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
 function home(){
   if(S.scoresOpen&&S.canEdit)return drawScores();S.scoresOpen=false;
   if(S.trashOpen&&S.canEdit)return drawTrash();S.trashOpen=false;
@@ -717,6 +723,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 async function act(a,b){
   const id=b?.dataset.id;
   switch(a){
+  case'top':if(!S.unlocked)break;S.folder=null;S.set=null;E=null;S.scoresOpen=false;S.trashOpen=false;home();scrollTo(0,0);break;
   case'home':E=null;S.scoresOpen=false;S.trashOpen=false;home();break;
   case'trash':S.trashOpen=true;drawTrash();break;
   case'trrestore':b.disabled=true;try{if(b.dataset.k==='folder')await restoreFolder(id);else await restoreSet(id);toast('Restored');drawTrash()}catch(e){dbFail(e);b.disabled=false}break;
@@ -729,16 +736,16 @@ async function act(a,b){
   case'scores':S.scoresOpen=true;drawScores();loadScores();break;
   case'screfresh':loadScores();break;
   case'reload':loadAll();break;
-  case'site':{b.disabled=true;const on=onSite(id);b.textContent=on?'Removing…':'Adding…';
-    try{if(on)await unpublishSet(id);else await publishSet(id);toast(on?'Removed from the student site':'Added to the student site')}catch(e){toast(driveErr(e))}home();break}
+  case'site':{const cur=setsList().find(x=>x.id===id);siteAsk(cur?cur.title:'',onSite(id)?siteOf(id):BR,`data-id="${esc(id)}"`);break}
+  case'sitesave':{const L=BR.filter((x,i)=>$('#sb'+i).checked),T=id?[{id}]:folderSets(S.folder);b.disabled=true;b.textContent='Saving…';
+    try{for(const x of T)await patchSet(x.id,{site:L});closeModal();toast((id?'':T.length+(T.length===1?' set: ':' sets: '))+(L.length?(L.length===BR.length?'Shown to both branches':'Shown to '+L.join(', ')+' only'):'Hidden from the student site'))}catch(e){closeModal();dbFail(e)}home();break}
   case'sitesheet':pickSheet('site');break;
   case'siteshset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
     try{const v=await siteGet();v.sheet={id:f.id,title:f.title};await writeIndex(v);
       try{const g=await sheets('get_values',{spreadsheetId:f.id,range:'A1:J1'});const p=g&&g.payload;if(!(p&&Array.isArray(p.values)&&p.values.length))await sheets('append_values',{spreadsheetId:f.id,range:'A1',values:[HDR]})}catch{}
       $('#dlist').innerHTML='';const m=$('#dmsg');m.className='msg ok';m.textContent='Student-site and homework scores will be recorded to "'+f.title+'" (within about a minute).'}
     catch(e){dlog(sheetErr(e))}dbusy(false);break}
-  case'foldersite':{const L=folderSets(S.folder),all=L.every(x=>x.onSite);b.disabled=true;b.textContent=all?'Removing…':'Adding…';
-    try{for(const x of L){if(!!x.onSite===!all)continue;await patchSet(x.id,{onSite:!all})}toast(all?'Folder removed from the student site':`Folder added: ${L.length} ${L.length===1?'set':'sets'} on the student site`)}catch(e){dbFail(e)}home();break}
+  case'foldersite':{const L=folderSite(),f=S.folders.get(S.folder);siteAsk('folder "'+(f?f.name:'')+'"',L&&L.length?L:(L?BR:[...new Set(folderSets(S.folder).flatMap(x=>x.site||[]))]),'');break}
   case'shpick':S.pickBranch=(b&&b.dataset.b)||'';openModal(`<h3 style="margin:0">Choose the score file</h3><p class="note" style="margin:0">New test scores are added to the bottom of this Google Sheet, one row each, in time order.</p><div class="prog" id="dpg" hidden><i></i></div><div class="msg" id="dmsg"></div><div id="dlist" class="ed"></div><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);pickSheet();break;
   case'shset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
     try{const j=await api('setSheet',{id:f.id,branch:S.pickBranch||''});S.sheets=j.sheets||S.sheets;closeModal();toast((S.pickBranch||'')+' scores will be recorded to "'+j.sheet.title+'"');loadScores()}catch(e){dbusy(false);dlog(apiErrMsg(e&&e.code))}break}

@@ -60,7 +60,7 @@ button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
 </style>
 </head>
 <body>
-<header class="top"><div class="bar"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></div></header>
+<header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
 <p style="text-align:center;margin:30px 0"><a href="teacher.html" style="color:var(--mute);font-size:13px">Teacher</a></p>
@@ -154,7 +154,7 @@ function list(){
   var m=me();home.hidden=false;
   home.innerHTML='<div class="who"><span>'+esc([m.branch,m.stage,m.cls,m.name].join(' · '))+'</span><button id="chg">Change</button></div><div id="sl"><p class="note">Loading word sets…</p></div>';
   $('#chg').onclick=function(){entry(list)};
-  load(SCRIPT_URL).then(function(ix){
+  load(SCRIPT_URL+'?branch='+encodeURIComponent(m.branch||'')).then(function(ix){
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=[];try{cur=JSON.parse(sessionStorage.getItem('ne-path')||'[]')||[]}catch(e){cur=[]}
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
@@ -184,12 +184,13 @@ function route(){
   if(!ready()){entry(route);return}
   if(!m){list();return}
   home.hidden=false;home.innerHTML='<p class="note">Loading the word set…</p>';
-  load(SCRIPT_URL+'?set='+encodeURIComponent(m[2])).then(function(D){
+  load(SCRIPT_URL+'?set='+encodeURIComponent(m[2])+'&branch='+encodeURIComponent(get('ne-branch')||'')).then(function(D){
     if(!D||!Array.isArray(D.words)||!D.words.length){fail('This word set is not available any more.');return}
     D.hw=SCRIPT_URL;home.hidden=true;runSet(D,m[1]==='test'?'test':'cards',m[1]==='test');scrollTo(0,0);
   }).catch(function(){fail('Could not load the word set. Check your internet connection.')});
 }
 window.addEventListener('hashchange',function(){location.reload()});
+document.getElementById('gohome').addEventListener('click',function(e){e.preventDefault();try{sessionStorage.removeItem('ne-path')}catch(x){}if(location.hash)location.hash='';else location.reload()});
 route();
 })();
 </script>
