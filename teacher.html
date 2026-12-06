@@ -122,11 +122,12 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
   <div class="logo" data-a="top" role="button" tabindex="0" aria-label="Home" style="cursor:pointer">NE</div>
   <div><h1 data-a="top" style="cursor:pointer">NE Words · Teacher</h1><small>New Media English · Teacher page</small></div>
   <div class="sp"></div>
+  <span id="savst" hidden style="color:#fff;opacity:.85;font-size:14px;font-weight:700;white-space:nowrap">Saving…</span>
   <div class="row" id="role"><span class="role">Loading…</span></div>
 </div></header>
 <main id="app"><p class="note">Loading word sets…</p></main>
-<div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so branch settings are not saved yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 D</p>
+<div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 F</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -300,13 +301,24 @@ const shrinkFile=f=>new Promise(res=>{const u=URL.createObjectURL(f);thumb(u,520
 async function saveSet(set){
   set.words=set.words.filter(w=>String(w.w||'').trim()).map(w=>({id:w.id||rid(),w:String(w.w).trim(),ko:String(w.ko||'').trim(),en:String(w.en||'').trim(),img:w.img||''}));
   let cover='';for(const w of set.words){if(w.img){cover=await thumb(w.img,160);break}}
+  await wq;
   const j=await api('saveSet',{set:{id:set.id,title:set.title,desc:set.desc||'',folder:set.folder||'',words:set.words.map(x=>({w:x.w,ko:x.ko,en:x.en,img:x.img}))},cover});
   const m=metaOf(j.meta);S.remote.set(set.id,m);set.updated=m.updated;wcache.set(set.id,{updated:m.updated,words:clone(set.words)});
 }
 async function keepLocal(set){return saveSet(set)}
 const setsList=()=>allSets().filter(x=>!x.deleted&&!gone(x.folder));
-async function deleteSet(id){await api('purgeSet',{id});S.remote.delete(id);wcache.delete(id)}
-async function patchSet(id,patch){const j=await api('patchSet',{id,patch});S.remote.set(id,metaOf(j.meta))}
+async function deleteSet(id){await wq;await api('purgeSet',{id});S.remote.delete(id);wcache.delete(id)}
+let wq=Promise.resolve();S.pending=0;
+function saveBadge(){const e=document.getElementById('savst');if(e)e.hidden=!S.pending}
+function bg(run,undo){S.pending++;saveBadge();wq=wq.then(run).catch(e=>{try{undo&&undo()}catch{}if(S.unlocked){toast('Could not save, so the change was undone. Check your internet connection.');if(!E&&!S.set){if(S.trashOpen)drawTrash();else if(!S.scoresOpen)home()}}}).finally(()=>{S.pending--;saveBadge()})}
+addEventListener('beforeunload',e=>{if(S.pending){e.preventDefault();e.returnValue=''}});
+const localPatch=(m,p)=>{const x=Object.assign({},m);if('folder' in p)x.folder=p.folder||'';if('deleted' in p)x.deleted=Number(p.deleted)||0;if('onSite' in p){x.onSite=!!p.onSite;x.site=p.onSite?BR.slice():[]}if('site' in p){x.site=p.site.slice();x.onSite=x.site.length>0}return x};
+async function patchSet(id,patch){return patchSets([id],patch)}
+async function patchSets(ids,patch){const old=new Map();for(const id of ids){const m=S.remote.get(id);if(!m)continue;old.set(id,m);S.remote.set(id,localPatch(m,patch))}
+  const L=[...old.keys()];if(!L.length)return;
+  bg(async()=>{if(L.length===1){await api('patchSet',{id:L[0],patch});return}
+    try{await api('patchSets',{ids:L,patch})}catch(e){if(e&&e.code==='unknown_action'){for(const id of L)await api('patchSet',{id,patch})}else throw e}},
+    ()=>{for(const [id,m] of old)if(S.remote.has(id))S.remote.set(id,m)})}
 
 /* ---------- folders ---------- */
 const sharedFolders=()=>true;
@@ -320,8 +332,8 @@ const treeOf=(id,raw)=>{const out=[id];for(const k of (raw?kidsRaw:kidsOf)(id))i
 const gone=id=>!!id&&chainOf(id).some(k=>S.folders.get(k).deleted);
 async function saveFolder(id,name,parent,deleted){
   const old=S.folders.get(id),p=parent===undefined?(old&&old.parent)||'':parent||'',del=deleted===undefined?(old&&old.deleted)||0:deleted;
-  await api('saveFolder',{folder:{id,name,parent:p,deleted:del}});
   S.folders.set(id,{name,parent:p,deleted:del});
+  bg(()=>api('saveFolder',{folder:{id,name,parent:p,deleted:del}}),()=>{if(old)S.folders.set(id,old);else S.folders.delete(id)});
 }
 async function setFolder(sid,fid){await patchSet(sid,{folder:fid})}
 async function deleteFolder(fid){await saveFolder(fid,S.folders.get(fid).name,undefined,Date.now())}
@@ -367,18 +379,20 @@ function gate(){
 }
 function loginModal(){setUnlocked(false)}
 function pwModal(){
-  openModal(`<h3 style="margin:0">Change teacher password</h3><p class="note" style="margin:0">Enter a new password for all teachers.</p>
+  openModal(`<h3 style="margin:0">Change teacher password</h3><p class="note" style="margin:0">Type the current password first, then the new password for all teachers.</p>
+  <label class="f">Current password<input id="pw0" type="password" autocomplete="current-password"></label>
   <label class="f">New password (4+ characters)<input id="pw1" type="password" autocomplete="new-password"></label>
   <label class="f">Type it again<input id="pw2" type="password" autocomplete="new-password"></label><div class="msg bad" id="pwm"></div>
-  <div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="pwset">Save password</button></div>`);$('#pw1').focus();
+  <div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="pwset">Save password</button></div>`);$('#pw0').focus();
 }
 async function loadAll(){
   app.innerHTML='<p class="note">Loading word sets…</p>';
   try{
+    await wq;
     const j=await api('load');S.remote.clear();S.folders.clear();wcache.clear();
     for(const [id,m] of Object.entries((j.db&&j.db.sets)||{}))S.remote.set(id,metaOf(m));
     for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
-    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=3);home();
+    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);home();
   }catch(e){if(!S.unlocked)return;app.innerHTML=`<div class="empty">${esc(apiErrMsg(e.code))}${e.message?`<p class="note">Server message: ${esc(String(e.message).slice(0,300))}</p>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-a="reload">Try again</button></div></div>`}
 }
 
@@ -716,7 +730,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='imp'&&t.files[0]){const f=t.files[0];t.value='';closeModal();importFile(f)}
 });
 document.addEventListener('keydown',e=>{
-  if((e.target.id==='pw1'||e.target.id==='pw2')&&e.key==='Enter'){e.preventDefault();$('[data-a=pwok],[data-a=pwset]')?.click();return}
+  if((e.target.id==='pw0'||e.target.id==='pw1'||e.target.id==='pw2')&&e.key==='Enter'){e.preventDefault();$('[data-a=pwok],[data-a=pwset]')?.click();return}
   if(e.target.id==='hwn'&&e.key==='Enter'){e.preventDefault();$('[data-a=hwsave]').click();return}
   if(e.target.id==='mfn'&&e.key==='Enter'){e.preventDefault();$('[data-a=foldok]').click();return}
   if(e.target.id==='ans'&&e.key==='Enter'){e.preventDefault();if(S.mode==='spell')spellCheck();else if(S.mode==='test')act('tnext');return}
@@ -763,11 +777,11 @@ async function act(a,b){
   case'selmove':{let skip=[];for(const f of selF())skip.push(...treeOf(f));
     openModal(`<h3 style="margin:0">Move ${S.sel.size} selected</h3><label class="f">Move to<select id="smf"><option value="">Top level (no folder)</option>${folderOpts(null,skip)}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="selmoveok">Move</button></div>`);break}
   case'selmoveok':{const to=$('#smf').value,ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
-    try{for(const i of ss){b.textContent=`Moving ${++n}/${N}…`;await setFolder(i,to)}for(const f of fs){b.textContent=`Moving ${++n}/${N}…`;await saveFolder(f,S.folders.get(f).name,to)}S.sel.clear();closeModal();toast(N+(N===1?' item moved':' items moved'))}catch(e){closeModal();dbFail(e)}home();break}
+    try{await patchSets(ss,{folder:to});for(const f of fs){await saveFolder(f,S.folders.get(f).name,to)}S.sel.clear();closeModal();toast(N+(N===1?' item moved':' items moved'))}catch(e){closeModal();dbFail(e)}home();break}
   case'seldel':{const ns=selS().length,nf=selF().length;
     openModal(`<h3 style="margin:0">Move ${S.sel.size} selected to Trash?</h3><p class="note" style="margin:0">${ns} ${ns===1?'set':'sets'}${nf?` and ${nf} ${nf===1?'folder':'folders'} (with everything inside)`:''}. They disappear from students' screens. You can bring them back from Trash.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button data-a="seldelok" style="color:var(--bad)">Move to Trash</button></div>`);break}
   case'seldelok':{const ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
-    try{for(const i of ss){b.textContent=`Deleting ${++n}/${N}…`;await markSet(i,Date.now())}for(const f of fs){b.textContent=`Deleting ${++n}/${N}…`;await deleteFolder(f)}S.sel.clear();closeModal();toast(N+(N===1?' item moved to Trash':' items moved to Trash'))}catch(e){closeModal();dbFail(e)}home();break}
+    try{await patchSets(ss,{deleted:Date.now()});for(const f of fs){await deleteFolder(f)}S.sel.clear();closeModal();toast(N+(N===1?' item moved to Trash':' items moved to Trash'))}catch(e){closeModal();dbFail(e)}home();break}
   case'top':if(!S.unlocked)break;S.folder=null;S.set=null;E=null;S.scoresOpen=false;S.trashOpen=false;home();scrollTo(0,0);break;
   case'home':E=null;S.scoresOpen=false;S.trashOpen=false;home();break;
   case'trash':S.trashOpen=true;drawTrash();break;
@@ -783,7 +797,7 @@ async function act(a,b){
   case'reload':loadAll();break;
   case'site':{const cur=setsList().find(x=>x.id===id);siteAsk(cur?cur.title:'',onSite(id)?siteOf(id):BR,`data-id="${esc(id)}"`);break}
   case'sitesave':{const bulk=!!b.dataset.bulk,L=BR.filter((x,i)=>$('#sb'+i).checked),T=bulk?selSets().map(i=>({id:i})):id?[{id}]:folderSets(S.folder);b.disabled=true;b.textContent='Saving…';let sn=0;
-    try{for(const x of T){if(T.length>1)b.textContent=`Saving ${++sn}/${T.length}…`;await patchSet(x.id,{site:L})}if(bulk)S.sel.clear();closeModal();toast((id&&!bulk?'':T.length+(T.length===1?' set: ':' sets: '))+(L.length?(L.length===BR.length?'Shown to both branches':'Shown to '+L.join(', ')+' only'):'Hidden from the student site'))}catch(e){closeModal();dbFail(e)}home();break}
+    try{await patchSets(T.map(x=>x.id),{site:L});if(bulk)S.sel.clear();closeModal();toast((id&&!bulk?'':T.length+(T.length===1?' set: ':' sets: '))+(L.length?(L.length===BR.length?'Shown to both branches':'Shown to '+L.join(', ')+' only'):'Hidden from the student site'))}catch(e){closeModal();dbFail(e)}home();break}
   case'sitesheet':pickSheet('site');break;
   case'siteshset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
     try{const v=await siteGet();v.sheet={id:f.id,title:f.title};await writeIndex(v);
@@ -821,8 +835,11 @@ async function act(a,b){
   case'pwchange':pwModal(false);break;
   case'pwok':{const v=$('#pw1').value,m=$('#pwm');if(!v){m.textContent='Type the password';break}b.disabled=true;b.textContent='Checking…';S.pw=v;
     try{await api('login');setUnlocked(true);toast('Teacher mode on');await loadAll()}catch(e){S.pw='';m.textContent=apiErrMsg(e&&e.code);b.disabled=false;b.textContent='Log in';$('#pw1').select()}break}
-  case'pwset':{const a=$('#pw1').value,c=$('#pw2').value,m=$('#pwm');if(a.length<4){m.textContent='Use at least 4 characters';break}if(a!==c){m.textContent='The two passwords do not match';break}
-    try{await api('changePw',{newPw:a});S.pw=a;setUnlocked(true);closeModal();toast('Password changed for all teachers')}catch(e){m.textContent=apiErrMsg(e&&e.code)}break}
+  case'pwset':{const o=$('#pw0').value,a=$('#pw1').value,c=$('#pw2').value,m=$('#pwm');
+    if(!o){m.textContent='Type the current password';$('#pw0').focus();break}if(a.length<4){m.textContent='Use at least 4 characters for the new password';break}if(a!==c){m.textContent='The two new passwords do not match';break}if(a===o){m.textContent='The new password is the same as the current one';break}
+    b.disabled=true;m.textContent='';
+    try{await api('login',{pw:o})}catch(e){b.disabled=false;m.textContent=e&&e.code==='bad_password'?'The current password is wrong':apiErrMsg(e&&e.code);$('#pw0').value='';$('#pw0').focus();break}
+    try{await api('changePw',{newPw:a,pw:o});S.pw=a;setUnlocked(true);closeModal();toast('Password changed for all teachers')}catch(e){b.disabled=false;m.textContent=apiErrMsg(e&&e.code)}break}
   case'root':S.folder=null;home();break;
   case'upfolder':S.folder=parentOf(S.folder)||null;home();scrollTo(0,0);break;
   case'openfolder':S.folder=id;home();scrollTo(0,0);break;
