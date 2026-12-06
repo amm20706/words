@@ -115,6 +115,30 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 @media(max-width:700px){.wr{grid-template-columns:76px minmax(0,1fr) 44px}.wr .n{display:none}.ph{width:76px;height:76px;grid-row:span 3}.wr .del{grid-row:span 3}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}td img{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.fc,.prog i,.fold{transition:none}}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fold{min-height:82px;padding:24px 14px 10px;margin-top:12px}
+.fold::before{top:-10px;height:14px;width:42%}
+.fold i{top:-2px;height:20px;left:10px;right:12px}
+.fold::after{inset:10px 0 0}
+.fold b{font-size:16px}
+.fold span{font-size:12px}
+.fwrap .ck{top:20px;right:8px;width:30px;height:30px}
+.fwrap .ck input,.set .ck input{width:18px;height:18px;min-height:18px}
+.grid:has(>.set){grid-template-columns:1fr;gap:10px}
+.set{flex-direction:row;align-items:stretch;border-radius:14px}
+.set .cov{flex:none;width:92px;height:92px;align-self:center;aspect-ratio:auto;grid-template-columns:1fr;margin-left:0}
+.set{align-items:center}
+.set .cov img:nth-child(n+2){display:none}
+.set .cov .no{font-size:26px}
+.set .ck{top:6px;left:6px;width:30px;height:30px;border-radius:8px}
+.set .b{flex:1;min-width:0;display:grid;grid-template-columns:minmax(140px,1fr) auto;column-gap:16px;row-gap:3px;align-items:center;align-content:center;padding:10px 14px}
+.set .b>*{grid-column:1;margin:0}
+.set .b>.row{grid-column:2;grid-row:1/span 3;flex-wrap:nowrap;margin:0!important;gap:6px}
+.set h3{font-size:17px}
+.set .b>.note{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.set .chip{font-size:12px;padding:1px 8px}
+.set .row button,.set .row>.grow{flex:none;min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+@media (max-width:820px){.set{align-items:flex-start}.set .cov{width:72px;height:72px;margin:10px 0 10px 10px;border-radius:10px;overflow:hidden;align-self:flex-start}.set .ck{top:12px;left:12px;width:26px;height:26px}.set .b{grid-template-columns:1fr}.set .b>.row{grid-column:1;grid-row:auto;flex-wrap:wrap;margin-top:6px!important}}
 </style>
 </head>
 <body>
@@ -127,7 +151,7 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 </div></header>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 F</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 G</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
