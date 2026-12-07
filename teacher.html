@@ -159,7 +159,6 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 .backbtn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 20px 0 8px;border-radius:14px;background:var(--p);color:#fff!important;border:none;font-weight:800;font-size:16px;box-shadow:0 4px 0 #3a1763;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-decoration:none!important;flex:none}.backbtn i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--p);font-size:20px;line-height:1;flex:none}.backbtn:hover{filter:brightness(1.12)}.backbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #3a1763}
 #gbar .gr{background:linear-gradient(#ffeaea,#ffd6d6);color:#a11a2c;border-color:#f0a3ad;box-shadow:0 3px 0 #e48c97}#gbar .gr.on{outline:3px solid #c0283d;outline-offset:1px}
 .backbtn{background:linear-gradient(#c8f0d4,#a6e2b8)!important;color:#0f4f2c!important;box-shadow:0 4px 0 #6db585!important;border:1px solid #84c99b!important;text-shadow:none}.backbtn i{color:#1c7a45!important;background:#fff!important;box-shadow:none}.backbtn:active{box-shadow:0 2px 0 #6db585!important;transform:translateY(2px)}
-.mvbtn{display:inline-flex!important;align-items:center;gap:6px;min-height:42px!important;padding:0 18px!important;border-radius:12px!important;background:linear-gradient(#ffffff,#e8def7)!important;color:#4a2590!important;border:1px solid #fff!important;font-weight:800!important;text-decoration:none!important;white-space:nowrap;box-shadow:0 4px 0 #2c1052,0 7px 14px rgba(20,5,45,.35)}.mvbtn:hover{filter:brightness(1.04)}.mvbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #2c1052,0 3px 6px rgba(20,5,45,.3)}
 header.top{position:sticky;top:0;z-index:31}#gbar{top:var(--hh,0px)!important}#app>.head{position:sticky;top:calc(var(--hh,0px) + var(--gh,0px));z-index:19;background:var(--bg);margin-left:-12px;margin-right:-12px;padding:10px 12px;border-radius:0 0 14px 14px;box-shadow:0 6px 10px -8px rgba(40,20,80,.35)}@media (max-height:620px){header.top{position:static}}
 .pic video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}.ph video{width:100%;height:100%;object-fit:cover;pointer-events:none}td video{width:52px;height:52px;object-fit:cover;border-radius:8px;display:block}.pimg video{width:100%;aspect-ratio:1;flex:none;object-fit:cover;background:#f1edf8;pointer-events:none}.pimg{position:relative}.pmov{position:absolute;top:6px;left:6px;background:rgba(29,21,48,.78);color:#fff;font:800 11px/1 sans-serif;font-style:normal;padding:4px 6px;border-radius:6px;letter-spacing:.04em}
 #gbar .gy{background:var(--y);color:#2a1a00;border-color:#e3a900}#gbar .gy.on{outline:3px solid var(--p);outline-offset:1px}
@@ -177,7 +176,7 @@ header.top{position:sticky;top:0;z-index:31}#gbar{top:var(--hh,0px)!important}#a
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AU</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AW</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -407,10 +406,10 @@ async function mediaBlob(f,quiet){const t=f.type||'',n=f.name||'';
   if(t==='image/gif'||t==='image/webp'){if(f.size<=MAXG)return await readURL(f);if(t==='image/gif'){if(!quiet)toast(`This GIF is too big (${mb(f.size)} MB). Please use one under 3 MB, or find one with Find.`);return ''}}
   return await shrinkFile(f)}
 const shrinkFile=f=>new Promise(res=>{const u=URL.createObjectURL(f);thumb(u,520).then(d=>{URL.revokeObjectURL(u);res(d)})});
-async function saveSet(set){
+async function saveSet(set,inQ){
   set.words=set.words.filter(w=>String(w.w||'').trim()).map(w=>({id:w.id||rid(),w:String(w.w).trim(),ko:String(w.ko||'').trim(),en:String(w.en||'').trim(),img:w.img||''}));
   let cover='';for(const w of set.words){if(w.img){cover=await thumb(w.img,160);if(cover)break}}
-  await wq;
+  if(!inQ)await wq;
   const j=await api('saveSet',{set:{id:set.id,title:set.title,desc:set.desc||'',folder:set.folder||'',words:set.words.map(x=>({w:x.w,ko:x.ko,en:x.en,img:x.img}))},cover});
   const m=metaOf(j.meta);S.remote.set(set.id,m);set.updated=m.updated;wcache.set(set.id,{updated:m.updated,words:clone(set.words)});
 }
@@ -477,7 +476,7 @@ function setUnlocked(on){
   roleBar();
   if(!on){S.scoresOpen=false;S.trashOpen=false;E=null;S.set=null;S.remote.clear();S.folders.clear();S.loaded=false;wcache.clear();gate()}
 }
-function roleBar(){const r=$('#role');const sp='<a class="rb mvbtn" href="./">Move to Student Page</a>';r.innerHTML=S.unlocked?sp+'<button class="rb" data-a="pwchange">Change password</button><button class="rb on" data-a="lock">Lock</button>':sp;}
+function roleBar(){const r=$('#role');const sp='<a class="rb" href="./" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:700;white-space:nowrap">Move to Student Page</a>';r.innerHTML=S.unlocked?sp+'<button class="rb" data-a="pwchange">Change password</button><button class="rb on" data-a="lock">Lock</button>':sp;}
 const afterLogin=()=>{const a=S.after;S.after=null;if(a==='new')edit()};
 function gate(){
   closeModal();
@@ -1285,13 +1284,18 @@ async function act(a,b){
   case'saveset':{pullEdit();if(!E.title.trim()){toast('Please enter a set name');$('#et').focus();break}
     if(!E.words.some(w=>w.w.trim())){toast('Add at least one word');break}
     if(E.words.some(w=>w.w.trim()&&!w.ko.trim()&&!w.en.trim())){toast('Some words are missing a meaning');break}
-    b.disabled=true;b.textContent='Saving…';
-    try{await saveSet(E);toast('Saved');syncLater(E);const sid=E.id;E=null;home();siteFollow(sid)}
-    catch(err){b.disabled=false;b.textContent='Save';
-      if(err&&err.code==='invalid_argument'){S.ro=true;toast('No edit access: saved on this device only');await keepLocal({...E,remote:false});E=null;home()}
-      else if(err&&err.code==='quota_exceeded')toast('Storage is full. Please delete old sets.');
-      else toast('Could not save. Please try again.')}
+    {const draft=clone(E),sid=E.id,prev=S.remote.get(sid),wl=draft.words.filter(w=>String(w.w||'').trim());
+     S.remote.set(sid,Object.assign({},prev||{onSite:false,site:[],cover:[]},{title:draft.title,desc:draft.desc||'',folder:draft.folder||'',count:wl.length,updated:Date.now(),deleted:0}));
+     wcache.set(sid,{updated:S.remote.get(sid).updated,words:clone(draft.words)});
+     E=null;home();toast('Saved');
+     S.pending++;saveBadge();
+     wq=wq.then(()=>saveSet(draft,true)).then(()=>{if(!E&&!S.set&&!S.scoresOpen&&!S.trashOpen&&!$('#modal').classList.contains('on'))home()})
+       .catch(err=>{if(prev)S.remote.set(sid,prev);else S.remote.delete(sid);wcache.delete(sid);S.failedDraft=draft;
+         if(!E&&!S.set&&!S.scoresOpen&&!S.trashOpen)home();
+         openModal(`<h3 style="margin:0">Could not save "${esc(draft.title)}"</h3><p class="note" style="margin:0">${err&&err.code==='quota_exceeded'?'Storage is full. Please delete old sets, then try again.':'Check the internet connection, then open the set again and tap Save.'} Your changes are kept until you close this page.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Close</button><button class="pri" data-a="reopendraft">Open it again</button></div>`)})
+       .finally(()=>{S.pending--;saveBadge()})}
     break}
+  case'reopendraft':if(S.failedDraft){E=S.failedDraft;S.failedDraft=null;closeModal();drawEdit()}break;
   case'delset':openModal(`<h3 style="margin:0">Move the set "${esc(E.title)}" to Trash?</h3><p class="note" style="margin:0">It will disappear from students' screens. You can bring it back from <b>Trash</b>.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="delyes">Move to Trash</button></div>`);break;
   case'cardel':{const m=S.remote.get(id);openModal(`<h3 style="margin:0">Move the set "${esc(m?m.title:'')}" to Trash?</h3><p class="note" style="margin:0">It will disappear from students' screens. You can bring it back from <b>Trash</b>.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="cardelok" data-id="${esc(id)}">Move to Trash</button></div>`);break}
   case'cardelok':closeModal();try{siteFollow(id,true);await markSet(id,Date.now());toast('Moved to Trash')}catch{toast('Could not delete')}home();break;
