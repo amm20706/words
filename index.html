@@ -71,7 +71,7 @@ body.locked{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="tpl" href="teacher.html">Teacher page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AP</p>
+<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AR</p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -114,9 +114,9 @@ function dfh(v,word){var d='';for(var i=0;i<word.length;i++){var u=v.charAt(i);d
 function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
  $('#st').innerHTML='<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+mean(w,T.showEn)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row">'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?(last?'See score':'Next'):'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b></p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
-function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+(img(w.img)?med(w.img):'')+'</td><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
+function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
  T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();try{var b=+localStorage.getItem(key);if(!(b>=sc))localStorage.setItem(key,String(sc))}catch(e){}
- awStop();lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div><div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div><div class="row" style="margin-top:12px">'+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Picture</th><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';sendHW(sc,ok)}
+ awStop();lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div><div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div><div class="row" style="margin-top:12px">'+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';sendHW(sc,ok)}
 var LK={on:false,fs:false};
 function lkIsFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lkCanFs(){var e=document.documentElement;return !!(e.requestFullscreen||e.webkitRequestFullscreen)&&document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false}
@@ -208,7 +208,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-08 AP · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-08 AR · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}

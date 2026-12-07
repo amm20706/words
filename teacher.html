@@ -174,7 +174,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AP</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AR</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -267,9 +267,9 @@ function dfh(v,word){var d='';for(var i=0;i<word.length;i++){var u=v.charAt(i);d
 function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
  $('#st').innerHTML='<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+mean(w,T.showEn)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row">'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?(last?'See score':'Next'):'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b></p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
-function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+(img(w.img)?med(w.img):'')+'</td><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
+function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
  T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();try{var b=+localStorage.getItem(key);if(!(b>=sc))localStorage.setItem(key,String(sc))}catch(e){}
- awStop();lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div><div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div><div class="row" style="margin-top:12px">'+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Picture</th><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';sendHW(sc,ok)}
+ awStop();lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div><div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div><div class="row" style="margin-top:12px">'+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';sendHW(sc,ok)}
 var LK={on:false,fs:false};
 function lkIsFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lkCanFs(){var e=document.documentElement;return !!(e.requestFullscreen||e.webkitRequestFullscreen)&&document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false}
@@ -831,7 +831,7 @@ function result(){
   $('#stage').innerHTML=`<div class="score"><div>${esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))}${T.name?' · ':''}${esc(S.set.title)}</div><b><span class="y">${sc}</span></b><div>Score (out of 100)</div>
   <div>${ok.length} of ${rows.length} correct · ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div><div id="recmsg" style="opacity:.85;font-size:14px"></div></div>
   <div class="row" style="justify-content:center;margin-top:14px">${miss.length?(S.testOnly?'':'<button class="acc" data-a="retrywrong">Practice missed words</button>')+'<button data-a="testwrong">Retest missed words</button>':''}<button class="pri" data-a="mode" data-m="test">New test</button></div>
-  <table><thead><tr><th>Picture</th><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>${rows.map(r=>{const g=norm(r.a)===norm(r.w.w);return`<tr><td>${img(r.w.img)?`${med(r.w.img)}`:''}</td><td>${esc(r.w.ko||r.w.en)}</td><td class="en ${g?'right':(r.idk||!r.a?'wrong':'diff sm')}">${g||r.idk||!r.a?esc(r.idk?'(I don\'t know)':r.a||'(blank)'):diffHtml(r.a,r.w.w)}</td><td class="en"><b>${esc(r.w.w)}</b></td></tr>`}).join('')}</tbody></table>`;
+  <table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>${rows.map(r=>{const g=norm(r.a)===norm(r.w.w);return`<tr><td>${esc(r.w.ko||r.w.en)}</td><td class="en ${g?'right':(r.idk||!r.a?'wrong':'diff sm')}">${g||r.idk||!r.a?esc(r.idk?'(I don\'t know)':r.a||'(blank)'):diffHtml(r.a,r.w.w)}</td><td class="en"><b>${esc(r.w.w)}</b></td></tr>`}).join('')}</tbody></table>`;
 }
 
 /* editor */
@@ -974,7 +974,7 @@ function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button cl
   const mb=$('#mbox');mb.style.maxWidth='920px';mb.style.maxHeight='92vh';mb.style.overflow='auto';
 }
 const gImg=(q,t,sm)=>{q=String(q||'').trim();if(!q)return '';const u='https://www.google.com/search?udm=2&q='+encodeURIComponent(q);
-  if(sm)return `<div class="gsm"><a class="gbtn" href="${u}" target="_blank" rel="noopener"><img alt="" width="28" height="28" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" onerror="this.remove()"><b>Google Images</b></a><span>Right-click a picture on Google → <b>Copy image address</b> (or <b>Copy image</b>) → paste it here.</span><div class="row" style="flex-wrap:nowrap;width:100%"><input id="plink" placeholder="Paste a picture link or a copied picture (Cmd+V / Ctrl+V)" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="pri" data-a="plinkok">Add</button></div><p class="note" id="plm" style="margin:0;width:100%;font-size:13px"></p></div>`;
+  if(sm)return `<div class="gsm"><a class="gbtn" href="${u}" target="_blank" rel="noopener"><img alt="" width="28" height="28" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" onerror="this.remove()"><b>Google Images</b></a><span>Right-click a picture on Google → <b>Copy image address</b> (or <b>Copy image</b>) → paste it here.</span><div class="row" style="flex-wrap:nowrap;width:100%"><input id="plink" placeholder="Paste a picture / GIF link, a Pinterest or GIPHY page link, or a copied picture (Cmd+V)" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="pri" data-a="plinkok">Add</button></div><p class="note" id="plm" style="margin:0;width:100%;font-size:13px"></p></div>`;
   return `<div class="dlinks"><span>${t||'Search on Google Images:'}</span><a class="dlink" href="${u}" target="_blank" rel="noopener"><img alt="" width="20" height="20" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" onerror="this.remove()"><b>Google<br>Images</b></a><p class="note" style="margin:0;flex:1;min-width:200px;font-size:13px;line-height:1.5">Right-click a picture → <b>Copy image address</b>, then paste it in the picture window. Pictures on Google can be copyrighted: Pixabay / Pexels pictures are safer for anything shared outside class.</p></div>`};
 const pgk=r=>r.icon?'i':r.anim?'a':'p';
 async function iconSearch(q){if(/[가-힣]/.test(q))return [];
@@ -1013,13 +1013,22 @@ function linkUrl(u){u=String(u||'').trim();if(/^data:image\//.test(u))return u;
   try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))return '';
     const g=x.searchParams.get('imgurl')||x.searchParams.get('mediaurl')||x.searchParams.get('url');if(g&&/^https?:\/\//.test(g)&&/(google|bing|naver|daum)\./.test(x.hostname))return g;
     if(x.protocol==='http:')x.protocol='https:';return x.href}catch{return ''}}
+const isMediaUrl=u=>/\.(gif|webp|png|jpe?g|svg|mp4|webm)(\?|#|$)/i.test(u)||/^https:\/\/((i|v1)\.pinimg\.com|media\d*\.giphy\.com|i\.giphy\.com|media\d*\.tenor\.com|static\.klipy\.com)\//i.test(u);
+const imgLoads=u=>new Promise(r=>{const i=new Image();let done=false;const f=x=>{if(!done){done=true;r(x)}};i.onload=()=>f(i.naturalWidth>0);i.onerror=()=>f(false);setTimeout(()=>f(false),12000);i.referrerPolicy='no-referrer';i.src=u});
+/* a GIF or video on the web is kept as a link (so big files do not make the set slow) */
+async function linkMedia(u){if(isVid(u))return await canPlay(u)?u:'';if(/\.gif(\?|#|$)/i.test(u)||/(giphy|tenor)\.com\/.*\.(gif|webp)/i.test(u))return await imgLoads(u)?u:'';return ''}
 async function linkPic(raw){const i=PS.i,m=$('#plm'),u=linkUrl(raw);if(!E||!E.words[i])return;
   if(!u){if(m)m.textContent='Paste a link that starts with https://';return}
   if(m)m.textContent='Adding the picture…';const ok=$('[data-a=plinkok]');if(ok)ok.disabled=true;let d='';
-  try{d=/^data:/.test(u)?await thumb(u,520):await picData(u)}catch(e){d='';if(e&&e.code==='unknown_action'&&m){m.textContent='Picture links need the new Apps Script code.';if(ok)ok.disabled=false;return}}
+  try{if(/^data:/.test(u))d=await thumb(u,520);
+    else if(isMediaUrl(u)){d=await linkMedia(u);if(!d)d=await picData(u)}
+    else{if(m)m.textContent='Looking for the picture on this page…';let j=null;try{j=await api('pageMedia',{url:u})}catch(e){if(e&&e.code==='unknown_action')throw e}
+      for(const x of (j&&j.media)||[]){d=await linkMedia(x);if(!d){try{d=await picData(x)}catch{}}if(d)break}
+      if(!d)d=await picData(u)}
+  }catch(e){d='';if(e&&e.code==='unknown_action'&&m){m.textContent='Picture links need the new Apps Script code.';if(ok)ok.disabled=false;return}}
   if(!E||!E.words[i])return;
-  if(!d){if(ok)ok.disabled=false;if(m)m.innerHTML='Could not get a picture from this link. It may be a web page, not a picture: right-click the picture → <b>Copy image address</b>.';return}
-  E.words[i].img=d;closeModal();drawEdit();toast('Picture added. Tap Save when you are done.')}
+  if(!d){if(ok)ok.disabled=false;if(m)m.innerHTML='Could not get a picture from this link. On the page, right-click the picture (or GIF) → <b>Copy image address</b>, then paste it here.';return}
+  E.words[i].img=d;closeModal();drawEdit();toast(isVid(d)?'Video added. Tap Save when you are done.':/\.gif(\?|#|$)|^data:image\/gif/i.test(d)?'GIF added. Tap Save when you are done.':'Picture added. Tap Save when you are done.')}
 document.addEventListener('paste',async e=>{if(!E||!$('#plink')||!$('#modal').classList.contains('on'))return;const cd=e.clipboardData;if(!cd)return;
   const f=[...(cd.files||[])].find(x=>/^image\//.test(x.type));
   if(f){e.preventDefault();const i=PS.i,m=$('#plm');if(m)m.textContent='Adding the picture…';const d=await shrinkFile(f);if(!d){if(m)m.textContent='Could not read this picture.';return}if(E&&E.words[i]){E.words[i].img=d;closeModal();drawEdit();toast('Picture added. Tap Save when you are done.')}return}
