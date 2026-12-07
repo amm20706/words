@@ -153,6 +153,8 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 @keyframes scp{50%{opacity:.25}}@keyframes scn{from{box-shadow:inset 6px 0 0 var(--p);filter:brightness(.93)}to{box-shadow:inset 6px 0 0 transparent;filter:none}}tr.scnew{animation:scn 4s ease-out}
 #gbar{position:sticky;top:0;z-index:20;background:rgba(243,240,250,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}#gbar .in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#gbar button{min-height:40px;padding:0 14px;font-size:15px}#gbar .on{outline:3px solid var(--p);outline-offset:1px}#gbar .loc{font-size:13px;color:var(--mute);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
 @media(max-width:700px){#gbar .in{padding:8px 12px;gap:6px}#gbar button{min-height:36px;padding:0 10px;font-size:13px}#gbar .loc{width:100%;max-width:none;margin:0}}
+.pgh{grid-column:1/-1;font-weight:800;font-size:15px;color:var(--p);margin:6px 2px 0}.pgh span{font-weight:500;font-size:13px;color:var(--mute);margin-left:6px}.picon img{object-fit:contain;padding:16px;background:#fff}
+.modal{z-index:40}.gsm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:#f4eefc;border:1px solid #e2d6f5}.gsm span{flex:1;min-width:220px;font-size:13px;color:var(--mute);line-height:1.45}.gbtn{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:12px;background:#fff;border:1.5px solid #cdb8ee;box-shadow:0 3px 0 #d6c8ee;color:var(--ink)!important;text-decoration:none!important;font-size:15px;white-space:nowrap}.gbtn img{width:28px;height:28px;flex:none}.gbtn:hover{border-color:var(--p)}
 </style>
 </head>
 <body>
@@ -166,7 +168,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AD</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AF</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -450,7 +452,7 @@ async function loadAll(){
     const j=await api('load');S.remote.clear();S.folders.clear();wcache.clear();
     for(const [id,m] of Object.entries((j.db&&j.db.sets)||{}))S.remote.set(id,metaOf(m));
     for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
-    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;S.mw=!!j.mw;S.px=!!j.px;S.pxs=j.px===undefined?'old':j.px?'on':'nokey';home();
+    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;S.mw=!!j.mw;S.px=!!j.px;S.pe=!!j.pe;S.sv=+j.v||0;S.pxs=j.px===undefined?'old':j.px?'on':'nokey';home();
   }catch(e){if(!S.unlocked)return;app.innerHTML=`<div class="empty">${esc(apiErrMsg(e.code))}${e.message?`<p class="note">Server message: ${esc(String(e.message).slice(0,300))}</p>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-a="reload">Try again</button></div></div>`}
 }
 
@@ -911,11 +913,11 @@ const STY={cartoon:"cute simple flat cartoon illustration for a children's Engli
 const STYN={cartoon:'Cartoon',photo:'Photo',watercolor:'Watercolor',icon:'Simple icon'};
 function picOpen(i,tab){const w=E.words[i];if(!w)return;PS.i=i;PS.tab=tab||'search';PS.q=w.w||w.en||w.ko||'';PS.res=[];PS.msg=PS.q?'':'Type a word to search.';PS.ai='';PS.prompt=(w.w||'')+(w.en?' ('+w.en+')':'');PS.kind='';picDraw();if(PS.q&&PS.tab==='search')picSearch()}
 function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button class="${PS.tab===k?'pri':''}" data-a="pictab" data-t="${k}">${l}</button>`;let body='';
-  if(PS.tab==='search')body=`${S.px?'':`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:12px 16px;line-height:1.55;font-size:14px"><b>Pixabay is not connected yet, so these pictures come from Openverse.</b><br>${S.pxs==='old'?'The Apps Script code on the server is an old version. Paste the newest <b>NE Words Apps Script.txt</b> into Code.gs, then Deploy → Manage deployments → New version → Deploy.':'The server is up to date, but it has no Pixabay key. In Apps Script: Project Settings → Script Properties → add <b>PIXABAY_KEY</b>, then reload this page.'}</div>`}<div class="row"><input id="psq" value="${esc(PS.q)}" placeholder="Search (English works best)" style="flex:1;min-width:160px"><button class="pri" data-a="picsearch">Search</button></div>
+  if(PS.tab==='search')body=`${(S.px||S.pe)&&S.sv>=7?'':`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:12px 16px;line-height:1.55;font-size:14px"><b>Pixabay is not connected yet, so these pictures come from Openverse.</b><br>${S.pxs==='old'||S.sv<7?'The Apps Script code on the server is an old version. Paste the newest <b>NE Words Apps Script.txt</b> into Code.gs, then Deploy → Manage deployments → New version → Deploy.':'The server is up to date, but it has no Pixabay key. In Apps Script: Project Settings → Script Properties → add <b>PIXABAY_KEY</b>, then reload this page.'}</div>`}<div class="row"><input id="psq" value="${esc(PS.q)}" placeholder="Search (English works best)" style="flex:1;min-width:160px"><button class="pri" data-a="picsearch">Search</button></div>
   <div class="row" style="gap:6px">${[w.w,w.en,w.ko].filter(Boolean).map(x=>`<button class="ghost" data-a="picq" data-q="${esc(x)}" style="min-height:32px;font-size:13px">${esc(x.length>36?x.slice(0,36)+'…':x)}</button>`).join('')}</div>
-  <p class="note" id="psm" style="margin:0">${esc(PS.msg)}</p>
-  <div class="pgrid">${PS.res.map((r,k)=>`<button class="pimg" data-a="picuse" data-k="${k}" title="${esc(r.title||'')}"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.thumb)}"><span>${esc(r.license||'')}${r.source?' · '+esc(r.source):''}</span></button>`).join('')}</div>
-  <p class="note" style="margin:0;font-size:12px">${String(PS.src||'').startsWith('px')?'Pictures from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a> (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).'}</p>`;
+  ${gImg(PS.q,'',1)}<p class="note" id="psm" style="margin:0">${esc(PS.msg)}</p>
+  <div class="pgrid">${PS.res.map((r,k)=>(k===0||!!r.icon!==!!PS.res[k-1].icon?`<div class="pgh">${r.icon?'Emoji icons <span>good for actions, feelings and ideas</span>':'Photos and illustrations'}</div>`:'')+`<button class="pimg${r.icon?' picon':''}" data-a="picuse" data-k="${k}" title="${esc(r.title||'')}"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.thumb)}"><span>${esc(r.license||'')}${r.source?' · '+esc(r.source):''}</span></button>`).join('')}</div>
+  <p class="note" style="margin:0;font-size:12px">${PS.src==='multi'?'Pictures from '+[S.px?'<a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a>':'',S.pe?'<a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a>':''].filter(Boolean).join(' and ')+' (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).'}${PS.res.some(r=>r.icon)?' Emoji icons: Microsoft Fluent Emoji (MIT) and Google Noto Emoji (Apache 2.0), via Iconify.':''}${S.px&&!S.pe&&S.sv>=7?' For more photos, the director can also add a free Pexels key (PEXELS_KEY).':''}</p>`;
   else if(!S.ai)body=`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:14px 16px;line-height:1.6"><b>AI pictures are not set up yet.</b><br>They use Google Gemini (about US$0.04 per picture). The director adds a Gemini API key in Apps Script: Project Settings → Script properties → <b>GEMINI_KEY</b>.</div>`;
   else body=`<label class="f">What to draw (English works best)<input id="pap" value="${esc(PS.prompt)}"></label>
   <div class="row"><select id="pas" style="flex:1;min-width:140px">${Object.keys(STY).map(k=>`<option value="${k}" ${PS.style===k?'selected':''}>${STYN[k]}</option>`).join('')}</select><button class="pri" data-a="picgen" ${PS.busy?'disabled':''}>${PS.busy?'Creating…':PS.ai?'Make another':'Create picture'}</button>${PS.ai&&!PS.busy?'<button class="acc" data-a="picaiuse">Use this picture</button>':''}</div>
@@ -924,15 +926,23 @@ function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button cl
   openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Picture for “${esc(w.w||'word '+(PS.i+1))}”</h3><button data-a="close">Close</button></div><div class="row" style="gap:6px"><button data-a="picup">Upload from computer instead</button>${img(w.img)?'<button data-a="picclear" style="color:var(--bad);margin-left:auto">Remove picture</button>':''}</div>${body}`);
   const mb=$('#mbox');mb.style.maxWidth='920px';mb.style.maxHeight='92vh';mb.style.overflow='auto';
 }
-async function picSearch(){const qi=$('#psq');if(qi)PS.q=qi.value.trim();PS.src=S.px?'px:all':'ov:';PS.kind=PS.src.split(':')[1]||'';if(!PS.q)return;
-  const my=++PS.n;PS.res=[];PS.msg='Searching…';picDraw();let res=null;
-  let fb='';
-  if(PS.src.startsWith('px')){let pe=null;try{res=(await api('imgSearch',{q:PS.q,src:'pixabay',kind:PS.kind})).results||[]}catch(e){res=null;pe=e}
-    if(my!==PS.n)return;if(!res||!res.length){fb=pe?' (Pixabay did not answer: '+(pe.code||'error')+(pe.status?' '+pe.status:'')+'. These pictures are from Openverse.)':' (Pixabay had no pictures for this word. These are from Openverse.)';res=null;PS.src='ov:'}}   /* Pixabay has nothing (or is not set up): use Openverse */
-  if(!res)try{const r=await fetch('https://api.openverse.org/v1/images/?page_size=20&mature=false&license_type=commercial&q='+encodeURIComponent(PS.q)+(PS.kind?'&category=illustration,digitized_artwork':''));if(!r.ok)throw 0;const j=await r.json();
+const gImg=(q,t,sm)=>{q=String(q||'').trim();if(!q)return '';const u='https://www.google.com/search?udm=2&q='+encodeURIComponent(q);
+  if(sm)return `<div class="gsm"><a class="gbtn" href="${u}" target="_blank" rel="noopener"><img alt="" width="28" height="28" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" onerror="this.remove()"><b>Google Images</b></a><span>Right-click a picture on Google → <b>Copy image address</b> (or <b>Copy image</b>) → paste it here.</span><div class="row" style="flex-wrap:nowrap;width:100%"><input id="plink" placeholder="Paste a picture link or a copied picture (Cmd+V / Ctrl+V)" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="pri" data-a="plinkok">Add</button></div><p class="note" id="plm" style="margin:0;width:100%;font-size:13px"></p></div>`;
+  return `<div class="dlinks"><span>${t||'Search on Google Images:'}</span><a class="dlink" href="${u}" target="_blank" rel="noopener"><img alt="" width="20" height="20" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" onerror="this.remove()"><b>Google<br>Images</b></a><p class="note" style="margin:0;flex:1;min-width:200px;font-size:13px;line-height:1.5">Right-click a picture → <b>Copy image address</b>, then paste it in the picture window. Pictures on Google can be copyrighted: Pixabay / Pexels pictures are safer for anything shared outside class.</p></div>`};
+async function iconSearch(q){if(/[가-힣]/.test(q))return [];
+  const r=await fetch('https://api.iconify.design/search?limit=48&prefixes=fluent-emoji,fluent-emoji-flat,noto&query='+encodeURIComponent(q.toLowerCase()));if(!r.ok)return [];const j=await r.json();
+  const N={'fluent-emoji':'Fluent Emoji 3D','fluent-emoji-flat':'Fluent Emoji','noto':'Noto Emoji'};
+  return (j.icons||[]).slice(0,15).map(x=>{const [p,n]=String(x).split(':');const u='https://api.iconify.design/'+p+'/'+n+'.svg';return {icon:1,thumb:u+'?height=160',url:u+'?height=512',title:n.replace(/-/g,' '),license:'Emoji',source:N[p]||p}})}
+async function picSearch(){const qi=$('#psq');if(qi)PS.q=qi.value.trim();if(!PS.q)return;
+  const my=++PS.n;PS.res=[];PS.msg='Searching…';PS.src=(S.px||S.pe)&&S.sv>=7?'multi':'ov';picDraw();
+  const iconP=iconSearch(PS.q).catch(()=>[]);let res=null,fb='';
+  if(PS.src==='multi'){let pe=null;try{res=(await api('imgSearch',{q:PS.q,src:'multi'})).results||[]}catch(e){res=null;pe=e}
+    if(my!==PS.n)return;if(!res||!res.length){fb=pe?' (Pixabay / Pexels did not answer: '+(pe.code||'error')+'. The photos are from Openverse.)':' (Pixabay / Pexels had no pictures for this word. The photos are from Openverse.)';res=null;PS.src='ov'}}
+  if(!res)try{const r=await fetch('https://api.openverse.org/v1/images/?page_size=20&mature=false&license_type=commercial&q='+encodeURIComponent(PS.q));if(!r.ok)throw 0;const j=await r.json();
     res=(j.results||[]).map(x=>({thumb:x.thumbnail||x.url,url:x.url,title:x.title||'',license:(String(x.license||'').toUpperCase()+' '+(x.license_version||'')).trim(),source:x.source||x.provider||''}))}catch{}
-  if(!res){try{res=(await api('imgSearch',{q:PS.q,kind:PS.kind})).results||[]}catch(e){if(my!==PS.n)return;PS.msg=e&&e.code==='unknown_action'?'Picture search needs the new Apps Script code. Ask the director to update it.':'Could not search right now. Wait a minute and try again.';if(E&&$('#psm'))picDraw();return}}
-  if(my!==PS.n||!E||!$('#psm'))return;PS.res=res;PS.msg=res.length?'Tap a picture to use it.'+fb:'No pictures found. Try another word (English works best).';picDraw()}
+  if(!res){try{res=(await api('imgSearch',{q:PS.q})).results||[]}catch{res=[]}}
+  const icons=await iconP;if(my!==PS.n||!E||!$('#psm'))return;
+  PS.res=res.concat(icons);PS.msg=PS.res.length?'Tap a picture to use it.'+fb:'No pictures found. Try another word (English works best).';picDraw()}
 async function picData(url){
   try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();if(!/^image\//.test(b.type))throw 0;const d=await shrinkFile(b);if(d)return d}catch{}
   const j=await api('fetchImage',{url});const d=await thumb(j.data,520);if(!d)throw{code:'web'};return d}
@@ -1041,7 +1051,7 @@ async function act(a,b){
   case'dictown':{closeModal();const f=document.querySelector(`[data-k=en][data-i="${DI.i}"]`);if(f)f.focus();break}
   case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){pullEdit();E.words[DI.i].en=d.def;closeModal();drawEdit();koNext(DI.i)}break}
   case'picmenu':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;PS.i=i;
-    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures on the web</span></button></div>
+    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures on the web</span></button></div>${gImg(w.w||w.en,'Search “'+esc(w.w||w.en||'')+'” on Google Images:')}
     <div class="f" style="margin:0"><span style="font-weight:700">Or paste a picture link (URL) or a copied picture</span><div class="row" style="flex-wrap:nowrap"><input id="plink" placeholder="https://… (Cmd+V / Ctrl+V)" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="pri" data-a="plinkok">Add</button></div><p class="note" id="plm" style="margin:4px 0 0">On a web page: right-click the picture → <b>Copy image address</b> (or <b>Copy image</b>), then paste here.</p></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
   case'picgo':picOpen(PS.i,b.dataset.t);break;
   case'plinkok':linkPic($('#plink').value);break;
@@ -1050,7 +1060,7 @@ async function act(a,b){
     PS.tab=b.dataset.t;PS.msg='';picDraw();if(PS.tab==='search'&&!PS.res.length&&PS.q)picSearch();break}
   case'picq':{const q=$('#psq');if(q)q.value=b.dataset.q;picSearch();break}
   case'picsearch':picSearch();break;
-  case'picuse':{const r=PS.res[+b.dataset.k];if(r)await picSet([r.thumb,r.url],b);break}
+  case'picuse':{const r=PS.res[+b.dataset.k];if(r)await picSet(r.icon?[r.url,r.thumb]:[r.thumb,r.url],b);break}
   case'picgen':{PS.prompt=($('#pap').value||'').trim();PS.style=$('#pas').value;if(!PS.prompt){$('#psm').textContent='Type what to draw';break}
     const my=++PS.n,i=PS.i;PS.busy=true;PS.msg='Creating the picture… (about 10–20 seconds)';picDraw();
     try{const j=await api('genImage',{prompt:STY[PS.style]+': '+PS.prompt+'. One subject, centered, plain white background, no text, no letters, no words, friendly for young children.'});const d=await thumb(j.data,520);if(!d)throw{code:'ai_failed'};
