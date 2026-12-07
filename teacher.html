@@ -166,7 +166,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AC</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AD</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -450,7 +450,7 @@ async function loadAll(){
     const j=await api('load');S.remote.clear();S.folders.clear();wcache.clear();
     for(const [id,m] of Object.entries((j.db&&j.db.sets)||{}))S.remote.set(id,metaOf(m));
     for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
-    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;S.mw=!!j.mw;S.px=!!j.px;home();
+    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;S.mw=!!j.mw;S.px=!!j.px;S.pxs=j.px===undefined?'old':j.px?'on':'nokey';home();
   }catch(e){if(!S.unlocked)return;app.innerHTML=`<div class="empty">${esc(apiErrMsg(e.code))}${e.message?`<p class="note">Server message: ${esc(String(e.message).slice(0,300))}</p>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-a="reload">Try again</button></div></div>`}
 }
 
@@ -911,11 +911,11 @@ const STY={cartoon:"cute simple flat cartoon illustration for a children's Engli
 const STYN={cartoon:'Cartoon',photo:'Photo',watercolor:'Watercolor',icon:'Simple icon'};
 function picOpen(i,tab){const w=E.words[i];if(!w)return;PS.i=i;PS.tab=tab||'search';PS.q=w.w||w.en||w.ko||'';PS.res=[];PS.msg=PS.q?'':'Type a word to search.';PS.ai='';PS.prompt=(w.w||'')+(w.en?' ('+w.en+')':'');PS.kind='';picDraw();if(PS.q&&PS.tab==='search')picSearch()}
 function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button class="${PS.tab===k?'pri':''}" data-a="pictab" data-t="${k}">${l}</button>`;let body='';
-  if(PS.tab==='search')body=`<div class="row"><input id="psq" value="${esc(PS.q)}" placeholder="Search (English works best)" style="flex:1;min-width:160px"><button class="pri" data-a="picsearch">Search</button></div>
+  if(PS.tab==='search')body=`${S.px?'':`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:12px 16px;line-height:1.55;font-size:14px"><b>Pixabay is not connected yet, so these pictures come from Openverse.</b><br>${S.pxs==='old'?'The Apps Script code on the server is an old version. Paste the newest <b>NE Words Apps Script.txt</b> into Code.gs, then Deploy → Manage deployments → New version → Deploy.':'The server is up to date, but it has no Pixabay key. In Apps Script: Project Settings → Script Properties → add <b>PIXABAY_KEY</b>, then reload this page.'}</div>`}<div class="row"><input id="psq" value="${esc(PS.q)}" placeholder="Search (English works best)" style="flex:1;min-width:160px"><button class="pri" data-a="picsearch">Search</button></div>
   <div class="row" style="gap:6px">${[w.w,w.en,w.ko].filter(Boolean).map(x=>`<button class="ghost" data-a="picq" data-q="${esc(x)}" style="min-height:32px;font-size:13px">${esc(x.length>36?x.slice(0,36)+'…':x)}</button>`).join('')}</div>
   <p class="note" id="psm" style="margin:0">${esc(PS.msg)}</p>
   <div class="pgrid">${PS.res.map((r,k)=>`<button class="pimg" data-a="picuse" data-k="${k}" title="${esc(r.title||'')}"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.thumb)}"><span>${esc(r.license||'')}${r.source?' · '+esc(r.source):''}</span></button>`).join('')}</div>
-  <p class="note" style="margin:0;font-size:12px">${String(PS.src||'').startsWith('px')?'Pictures from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a> (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).'+(S.px?'':' <b>Pixabay is not connected yet:</b> the director adds the free key PIXABAY_KEY in Apps Script.')}</p>`;
+  <p class="note" style="margin:0;font-size:12px">${String(PS.src||'').startsWith('px')?'Pictures from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a> (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).'}</p>`;
   else if(!S.ai)body=`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:14px 16px;line-height:1.6"><b>AI pictures are not set up yet.</b><br>They use Google Gemini (about US$0.04 per picture). The director adds a Gemini API key in Apps Script: Project Settings → Script properties → <b>GEMINI_KEY</b>.</div>`;
   else body=`<label class="f">What to draw (English works best)<input id="pap" value="${esc(PS.prompt)}"></label>
   <div class="row"><select id="pas" style="flex:1;min-width:140px">${Object.keys(STY).map(k=>`<option value="${k}" ${PS.style===k?'selected':''}>${STYN[k]}</option>`).join('')}</select><button class="pri" data-a="picgen" ${PS.busy?'disabled':''}>${PS.busy?'Creating…':PS.ai?'Make another':'Create picture'}</button>${PS.ai&&!PS.busy?'<button class="acc" data-a="picaiuse">Use this picture</button>':''}</div>
@@ -926,12 +926,13 @@ function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button cl
 }
 async function picSearch(){const qi=$('#psq');if(qi)PS.q=qi.value.trim();PS.src=S.px?'px:all':'ov:';PS.kind=PS.src.split(':')[1]||'';if(!PS.q)return;
   const my=++PS.n;PS.res=[];PS.msg='Searching…';picDraw();let res=null;
-  if(PS.src.startsWith('px')){try{res=(await api('imgSearch',{q:PS.q,src:'pixabay',kind:PS.kind})).results||[]}catch(e){res=null}
-    if(my!==PS.n)return;if(!res||!res.length){res=null;PS.src='ov:'}}   /* Pixabay has nothing (or is not set up): use Openverse */
+  let fb='';
+  if(PS.src.startsWith('px')){let pe=null;try{res=(await api('imgSearch',{q:PS.q,src:'pixabay',kind:PS.kind})).results||[]}catch(e){res=null;pe=e}
+    if(my!==PS.n)return;if(!res||!res.length){fb=pe?' (Pixabay did not answer: '+(pe.code||'error')+(pe.status?' '+pe.status:'')+'. These pictures are from Openverse.)':' (Pixabay had no pictures for this word. These are from Openverse.)';res=null;PS.src='ov:'}}   /* Pixabay has nothing (or is not set up): use Openverse */
   if(!res)try{const r=await fetch('https://api.openverse.org/v1/images/?page_size=20&mature=false&license_type=commercial&q='+encodeURIComponent(PS.q)+(PS.kind?'&category=illustration,digitized_artwork':''));if(!r.ok)throw 0;const j=await r.json();
     res=(j.results||[]).map(x=>({thumb:x.thumbnail||x.url,url:x.url,title:x.title||'',license:(String(x.license||'').toUpperCase()+' '+(x.license_version||'')).trim(),source:x.source||x.provider||''}))}catch{}
   if(!res){try{res=(await api('imgSearch',{q:PS.q,kind:PS.kind})).results||[]}catch(e){if(my!==PS.n)return;PS.msg=e&&e.code==='unknown_action'?'Picture search needs the new Apps Script code. Ask the director to update it.':'Could not search right now. Wait a minute and try again.';if(E&&$('#psm'))picDraw();return}}
-  if(my!==PS.n||!E||!$('#psm'))return;PS.res=res;PS.msg=res.length?'Tap a picture to use it.':'No pictures found. Try another word (English works best).';picDraw()}
+  if(my!==PS.n||!E||!$('#psm'))return;PS.res=res;PS.msg=res.length?'Tap a picture to use it.'+fb:'No pictures found. Try another word (English works best).';picDraw()}
 async function picData(url){
   try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();if(!/^image\//.test(b.type))throw 0;const d=await shrinkFile(b);if(d)return d}catch{}
   const j=await api('fetchImage',{url});const d=await thumb(j.data,520);if(!d)throw{code:'web'};return d}
