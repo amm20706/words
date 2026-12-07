@@ -149,6 +149,7 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 button.ph{padding:0!important;min-height:0!important;font-weight:500;background:#fff;line-height:1.3}button.ph:hover{border-color:var(--p);color:var(--p)}
 .pmenu{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.pmenu button{min-height:120px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px!important;border-radius:14px;text-align:center}.pmenu button:hover{outline:3px solid var(--p)}.pmenu i{font-style:normal;font-size:30px;line-height:1}.pmenu b{font-size:17px}.pmenu span{font-size:12px;font-weight:500;color:var(--mute)}
 @media(max-width:520px){.pmenu{grid-template-columns:1fr}.pmenu button{min-height:72px!important;flex-direction:row;justify-content:flex-start;gap:12px}.pmenu span{text-align:left}}
+.dlinks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#f4eefc;border:1px solid #e2d6f5}.dlinks span{font-size:13px;font-weight:700;color:var(--p);margin-right:2px}.dlink{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:10px;background:#fff;border:1.5px solid var(--p);color:var(--p)!important;font-weight:800;font-size:14px;text-decoration:none!important;box-shadow:0 3px 0 #d6c8ee}.dlink:hover{background:var(--p);color:#fff!important}.dlink:active{transform:translateY(2px);box-shadow:0 1px 0 #d6c8ee}
 @keyframes scp{50%{opacity:.25}}@keyframes scn{from{box-shadow:inset 6px 0 0 var(--p);filter:brightness(.93)}to{box-shadow:inset 6px 0 0 transparent;filter:none}}tr.scnew{animation:scn 4s ease-out}
 #gbar{position:sticky;top:0;z-index:20;background:rgba(243,240,250,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}#gbar .in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#gbar button{min-height:40px;padding:0 14px;font-size:15px}#gbar .on{outline:3px solid var(--p);outline-offset:1px}#gbar .loc{font-size:13px;color:var(--mute);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
 @media(max-width:700px){#gbar .in{padding:8px 12px;gap:6px}#gbar button{min-height:36px;padding:0 10px;font-size:13px}#gbar .loc{width:100%;max-width:none;margin:0}}
@@ -165,7 +166,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 V</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 W</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -813,7 +814,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 /* English-English meanings: Free Dictionary API, then Wiktionary, then the server */
 const DI={i:0,word:'',defs:[],msg:'',n:0};
 const dictLinks=(w,ko)=>{w=encodeURIComponent(String(w||'').trim().toLowerCase());if(!w)return '';const L=ko?[['Naver','https://en.dict.naver.com/#/search?query='+w],['Daum','https://dic.daum.net/search.do?dic=eng&q='+w]]:[['Merriam-Webster','https://www.merriam-webster.com/dictionary/'+w],["Oxford Learner's",'https://www.oxfordlearnersdictionaries.com/search/english/?q='+w],['Cambridge','https://dictionary.cambridge.org/dictionary/english/'+w]];
-  return L.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(' · ')};
+  return `<div class="dlinks"><span>Open in ${ko?'Korean':'English'} dictionary:</span>${L.map(([n,u])=>`<a class="dlink" href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div>`};
 const KO={i:0,word:'',en:'',opts:[],msg:'',n:0};
 function koWiki(txt){const out=[],seen=new Set();let gloss='';
   for(const line of String(txt||'').split('\n')){const m=line.match(/\{\{trans-top(?:-also)?\|([^}]*)\}\}/);
@@ -833,7 +834,7 @@ async function koFetch(word,en){const out=[],seen=new Set();const add=(k,from)=>
   return out}
 function koDraw(){const w=E.words[KO.i];if(!w)return;
   openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">Korean meaning of “${esc(KO.word)}”</h3><button data-a="koown">Type my own</button></div>
-  ${KO.en?`<p class="note" style="margin:0">English meaning: ${esc(KO.en)}</p>`:''}<p class="note" style="margin:0;font-size:13px">See it in: ${dictLinks(KO.word,1)}</p><p class="note" id="km" style="margin:0">${esc(KO.msg)}</p>
+  ${dictLinks(KO.word,1)}${KO.en?`<p class="note" style="margin:0">English meaning: ${esc(KO.en)}</p>`:''}<p class="note" id="km" style="margin:0">${esc(KO.msg)}</p>
   <div class="dlist" style="max-height:min(50vh,420px);overflow-y:auto;padding:3px">${KO.opts.map((o,k)=>`<button class="dopt" data-a="kouse" data-k="${k}">${esc(o.ko)}${o.from?`<i>${esc(o.from)}</i>`:''}</button>`).join('')}</div>
   <div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically</label><button data-a="koown">Type my own</button></div>`);
   const mb=$('#mbox');mb.style.maxWidth='620px';mb.style.maxHeight='92vh';mb.style.overflow='auto'}
@@ -858,8 +859,8 @@ async function dictFetch(w){const out=[],seen=new Set();const add=(p,d,e,src)=>{
   return out}
 function dictDraw(){const w=E.words[DI.i];if(!w)return;
   openModal(`<h3 style="margin:0">English meaning of “${esc(DI.word)}”</h3><div class="row"><input id="dq" value="${esc(DI.word)}" placeholder="English word" style="flex:1;min-width:140px" autocapitalize="off" spellcheck="false"><button class="pri" data-a="dictgo">Look up</button></div>
-  <p class="note" id="dm" style="margin:0">${esc(DI.msg)}</p><div class="dlist">${DI.defs.map((d,k)=>`<button class="dopt" data-a="dictuse" data-k="${k}">${d.pos?`<b>${esc(d.pos)}</b>`:''}${esc(d.def)}${d.ex?`<i>e.g. ${esc(d.ex)}</i>`:''}${d.src?`<i style="font-style:normal;font-weight:700;color:var(--p)">${esc(d.src)}</i>`:''}</button>`).join('')}</div>
-  <p class="note" style="margin:0;font-size:12px">${S.mw?'Meanings from Merriam-Webster (Elementary / Learner\'s).':'Meanings from the Free Dictionary API and Wiktionary.'} After choosing, you can still edit the text.<br>See it in: ${dictLinks(DI.word,0)}</p><div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically after I type a word</label><button data-a="dictown">Type my own</button></div>`);
+  ${dictLinks(DI.word,0)}<p class="note" id="dm" style="margin:0">${esc(DI.msg)}</p><div class="dlist">${DI.defs.map((d,k)=>`<button class="dopt" data-a="dictuse" data-k="${k}">${d.pos?`<b>${esc(d.pos)}</b>`:''}${esc(d.def)}${d.ex?`<i>e.g. ${esc(d.ex)}</i>`:''}${d.src?`<i style="font-style:normal;font-weight:700;color:var(--p)">${esc(d.src)}</i>`:''}</button>`).join('')}</div>
+  <p class="note" style="margin:0;font-size:12px">${S.mw?'Meanings from Merriam-Webster (Elementary / Learner\'s).':'Meanings from the Free Dictionary API and Wiktionary.'} After choosing, you can still edit the text.</p><div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically after I type a word</label><button data-a="dictown">Type my own</button></div>`);
   const mb=$('#mbox');mb.style.maxWidth='680px';mb.style.maxHeight='92vh';mb.style.overflow='auto'}
 async function dictLook(){const q=$('#dq');if(q)DI.word=q.value.trim();if(!DI.word){DI.msg='Type the English word first.';dictDraw();return}
   const my=++DI.n;DI.defs=[];DI.msg='Looking up…';dictDraw();const defs=await dictFetch(DI.word.toLowerCase());if(my!==DI.n||!$('#dm'))return;
