@@ -150,6 +150,8 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 .pmenu{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.pmenu button{min-height:120px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px!important;border-radius:14px;text-align:center}.pmenu button:hover{outline:3px solid var(--p)}.pmenu i{font-style:normal;font-size:30px;line-height:1}.pmenu b{font-size:17px}.pmenu span{font-size:12px;font-weight:500;color:var(--mute)}
 @media(max-width:520px){.pmenu{grid-template-columns:1fr}.pmenu button{min-height:72px!important;flex-direction:row;justify-content:flex-start;gap:12px}.pmenu span{text-align:left}}
 @keyframes scp{50%{opacity:.25}}@keyframes scn{from{box-shadow:inset 6px 0 0 var(--p);filter:brightness(.93)}to{box-shadow:inset 6px 0 0 transparent;filter:none}}tr.scnew{animation:scn 4s ease-out}
+#gbar{position:sticky;top:0;z-index:20;background:rgba(243,240,250,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}#gbar .in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#gbar button{min-height:40px;padding:0 14px;font-size:15px}#gbar .on{outline:3px solid var(--p);outline-offset:1px}#gbar .loc{font-size:13px;color:var(--mute);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+@media(max-width:700px){#gbar .in{padding:8px 12px;gap:6px}#gbar button{min-height:36px;padding:0 10px;font-size:13px}#gbar .loc{width:100%;max-width:none;margin:0}}
 </style>
 </head>
 <body>
@@ -160,9 +162,10 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
   <span id="savst" hidden style="color:#fff;opacity:.85;font-size:14px;font-weight:700;white-space:nowrap">Saving…</span>
   <div class="row" id="role"><span class="role">Loading…</span></div>
 </div></header>
+<nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 Q</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 V</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -245,7 +248,7 @@ function checkS(){var w=W[P.q[0]],a=$('#ans'),v=a.value,m=$('#msg');
  if(!v.trim())return;if(norm(v)===norm(w.w)){a.className='ans ok';m.className='msg ok';m.textContent='Correct!';say(w.w);P.q.shift();P.done++;a.disabled=true;setTimeout(drawS,900)}else wrongS(v,w)}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
 function test(sub){T={pool:sub||range(W.length)};var n=T.pool.length,opts=[5,10,20,n].filter(function(x,i,a){return x<=n&&a.indexOf(x)===i});var nm='',br='',sg='',cl='';try{nm=localStorage.getItem('ne-name')||'';br=localStorage.getItem('ne-branch')||'';sg=localStorage.getItem('ne-stage')||'';cl=localStorage.getItem('ne-cls')||''}catch(e){}
- $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label><label class="note">Questions<select id="tc">'+opts.map(function(x){return'<option value="'+x+'"'+(x===n?' selected':'')+'>'+(x===n?'All ('+x+')':x+' questions')+'</option>'}).join('')+'</select></label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="te" style="width:22px;min-height:22px"> Also show the English meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>'}
+ $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="te" style="width:22px;min-height:22px"> Also show the English meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>'}
 function dfh(v,word){var d='';for(var i=0;i<word.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(word.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>word.length)d+='<span class="x">'+esc(v.slice(word.length))+'</span>';return d}
 function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
@@ -264,7 +267,7 @@ function act(a,b){
  case'check':checkS();break;case'idk':if(!P.copy)wrongS('',W[P.q[0]]);break;
  case'sp':mode='spell';shell();break;case'spmiss':var m=Object.keys(P.miss).map(Number);mode='spell';shell();spell(m);break;
  case'gotest':mode='test';shell();break;
- case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showEn=$('#te').checked||T.noPic;T.o=shuffle(T.pool).slice(0,+$('#tc').value);T.i=0;T.a=[];T.idk={};T.chk={};drawQ();break;
+ case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showEn=$('#te').checked||T.noPic;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};drawQ();break;
  case'tidk':T.idk[T.i]=1;T.a[T.i]='';drawQ();say(W[T.o[T.i]].w);break;
  case'tnext':if(T.idk[T.i]||T.chk[T.i]){T.i++;drawQ();break}var tv=$('#ans').value;if(!tv.trim()){var qm=document.getElementById('qm');if(qm)qm.textContent="Type your answer, or tap I don't know";break}T.a[T.i]=tv;T.chk[T.i]=1;drawQ();say(W[T.o[T.i]].w);break;
  case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=$('#ans').value;T.i--;drawQ();break;
@@ -428,7 +431,7 @@ async function loadAll(){
     const j=await api('load');S.remote.clear();S.folders.clear();wcache.clear();
     for(const [id,m] of Object.entries((j.db&&j.db.sets)||{}))S.remote.set(id,metaOf(m));
     for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
-    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;home();
+    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;S.mw=!!j.mw;home();
   }catch(e){if(!S.unlocked)return;app.innerHTML=`<div class="empty">${esc(apiErrMsg(e.code))}${e.message?`<p class="note">Server message: ${esc(String(e.message).slice(0,300))}</p>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-a="reload">Try again</button></div></div>`}
 }
 
@@ -606,7 +609,7 @@ const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class=
     <div class="chips"><span class="chip">${Number(s.count)||0} words</span>${s.saved?'<span class="chip y">Downloaded</span>':''}${s.onlyLocal?'<span class="chip">This device only</span>':''}${bestOf(s.id)!=null?`<span class="chip">Best ${bestOf(s.id)}</span>`:''}</div>
     <div class="row" style="margin-top:auto"><button class="pri grow" data-a="open" data-id="${esc(s.id)}">Study</button><button class="acc" data-a="opentest" data-id="${esc(s.id)}">Test</button>${dl?`<button data-a="hwfile" data-id="${esc(s.id)}">Share</button>`:''}
     ${s.remote&&s.saved?`<button data-a="unsave" data-id="${esc(s.id)}">Remove download</button>`:''}
-    ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>${S.folders.size?`<button data-a="move" data-id="${esc(s.id)}">Move</button>`:''}`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?siteOn:''}>${onSite(s.id)?'✓ '+siteTxt(siteOf(s.id)):'Add to student site'}</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
+    ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>${S.folders.size?`<button data-a="move" data-id="${esc(s.id)}">Move</button>`:''}`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?siteOn:''}>${onSite(s.id)?'✓ '+siteTxt(siteOf(s.id)):'Add to student site'}</button>`:''}${S.canEdit&&s.remote?`<button data-a="cardel" data-id="${esc(s.id)}" style="color:var(--bad)">Delete</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
 function home(){
   if(S.scoresOpen&&S.canEdit)return drawScores();S.scoresOpen=false;
   if(S.trashOpen&&S.canEdit)return drawTrash();S.trashOpen=false;
@@ -619,13 +622,13 @@ function home(){
   const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<div class="fwrap"><button class="fold" data-a="openfolder" data-id="${esc(f.id)}"><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}</span></button>${S.canEdit?ck('f:'+f.id):''}</div>`).join('')}</div>`:'';
   if(!fid){
     app.innerHTML=`<div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
-    <div class="row">${S.canEdit?'<button class="pri" data-a="newfolder">+ New folder</button>':''}${S.mayEdit?'<button data-a="new">+ New set</button>':''}${S.canEdit?'<button data-a="import">Import file</button><button data-a="scores">Score log</button><button data-a="trash">Trash'+(trashItems().length?' ('+trashItems().length+')':'')+'</button>':''}<button data-a="openfile">Open word set file</button></div></div>
+    ${S.canEdit?'':'<div class="row"><button data-a="openfile">Open word set file</button></div>'}</div>
     ${fl.length?`<h3 class="sec">Folders</h3>${fgrid}`:''}
     ${fl.length&&!shown.length?'':`${fl.length?'<h3 class="sec">Unfiled sets</h3>':''}${setGrid(shown,loading||(S.canEdit?'No word sets yet. Use <b>+ New folder</b> to create a topic folder, then add sets.':'Your teacher has not posted any word sets yet.'))}`}`;
   }else{
     const f=S.folders.get(fid),up=parentOf(fid),path=pathOf(fid);
     app.innerHTML=`<div class="head"><button class="ghost" data-a="upfolder">← ${up?esc(S.folders.get(up).name):'All folders'}</button><h2>${esc(f.name)}</h2>
-    ${S.canEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button><button class="acc" data-a="newfolder">+ New folder here</button>'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
+    ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
     ${path.length>1?`<p class="note" style="margin:-6px 0 10px">${esc(path.join(' / '))}</p>`:''}
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
     ${fl.length&&!shown.length?'':setGrid(shown,S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}`;
@@ -720,7 +723,7 @@ function test(sub){
   <label class="f" style="flex:1;min-width:104px">Class time${sel('tcl',['M3','M5','M7','T3','T5','T7'],ls.get('cls',''))}</label>
   </div>
   <label class="f">Name<input id="tn" value="${esc(ls.get('name',''))}" placeholder="e.g. Minjun Kim" autocomplete="off"></label>
-  <label class="f">Questions<select id="tc">${[...new Set([5,10,20,n].filter(x=>x<=n))].map(x=>`<option value="${x}" ${x===n?'selected':''}>${x===n?'All ('+x+')':x+' questions'}</option>`).join('')}</select></label>
+  <p class="note" style="margin:0">All ${n} words will be tested.</p>
   <label class="row note"><input type="checkbox" id="te" style="width:22px;min-height:22px"> Also show the English meaning</label>
   <label class="row note"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label>
   <button class="pri" data-a="tstart">Start test</button></div>`;
@@ -731,7 +734,7 @@ function tStart(){
   if(!T.branch||!T.stage||!T.cls){toast('Please choose your branch, stage and class time');return}
   if(!T.name){toast('Please type your name');$('#tn').focus();return}
   ls.set('branch',T.branch);ls.set('stage',T.stage);ls.set('cls',T.cls);ls.set('name',T.name);T.noPic=!$('#tp').checked;T.showEn=$('#te').checked||T.noPic;
-  T.order=shuffle(T.pool).slice(0,+$('#tc').value);T.i=0;T.ans=[];T.idk=new Set();T.chk=new Set();drawQ();
+  T.order=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.ans=[];T.idk=new Set();T.chk=new Set();drawQ();
 }
 const diffHtml=(v,word)=>[...word].map((c,i)=>{const u=v[i]??'';return`<span class="${norm(u)===norm(c)?'o':'x'}">${esc(u||'_')}</span>`}).join('')+(v.length>word.length?`<span class="x">${esc(v.slice(word.length))}</span>`:'');
 function drawQ(){
@@ -809,6 +812,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b)});
 /* English-English meanings: Free Dictionary API, then Wiktionary, then the server */
 const DI={i:0,word:'',defs:[],msg:'',n:0};
+const dictLinks=(w,ko)=>{w=encodeURIComponent(String(w||'').trim().toLowerCase());if(!w)return '';const L=ko?[['Naver','https://en.dict.naver.com/#/search?query='+w],['Daum','https://dic.daum.net/search.do?dic=eng&q='+w]]:[['Merriam-Webster','https://www.merriam-webster.com/dictionary/'+w],["Oxford Learner's",'https://www.oxfordlearnersdictionaries.com/search/english/?q='+w],['Cambridge','https://dictionary.cambridge.org/dictionary/english/'+w]];
+  return L.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(' · ')};
 const KO={i:0,word:'',en:'',opts:[],msg:'',n:0};
 function koWiki(txt){const out=[],seen=new Set();let gloss='';
   for(const line of String(txt||'').split('\n')){const m=line.match(/\{\{trans-top(?:-also)?\|([^}]*)\}\}/);
@@ -828,7 +833,7 @@ async function koFetch(word,en){const out=[],seen=new Set();const add=(k,from)=>
   return out}
 function koDraw(){const w=E.words[KO.i];if(!w)return;
   openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">Korean meaning of “${esc(KO.word)}”</h3><button data-a="koown">Type my own</button></div>
-  ${KO.en?`<p class="note" style="margin:0">English meaning: ${esc(KO.en)}</p>`:''}<p class="note" id="km" style="margin:0">${esc(KO.msg)}</p>
+  ${KO.en?`<p class="note" style="margin:0">English meaning: ${esc(KO.en)}</p>`:''}<p class="note" style="margin:0;font-size:13px">See it in: ${dictLinks(KO.word,1)}</p><p class="note" id="km" style="margin:0">${esc(KO.msg)}</p>
   <div class="dlist" style="max-height:min(50vh,420px);overflow-y:auto;padding:3px">${KO.opts.map((o,k)=>`<button class="dopt" data-a="kouse" data-k="${k}">${esc(o.ko)}${o.from?`<i>${esc(o.from)}</i>`:''}</button>`).join('')}</div>
   <div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically</label><button data-a="koown">Type my own</button></div>`);
   const mb=$('#mbox');mb.style.maxWidth='620px';mb.style.maxHeight='92vh';mb.style.overflow='auto'}
@@ -845,15 +850,16 @@ document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset||t.dat
   setTimeout(()=>{const w=E&&E.words[i];if(!w||!document.contains(t)||S.actAt>=at)return;const v=String(w.w||'').trim();
     if(!v||String(w.en||'').trim()||!dictAuto()||$('#modal').classList.contains('on'))return;pullEdit();DI.i=i;DI.word=v;DI.defs=[];DI.msg='';dictLook()},250)});
 const dclean=x=>String(x||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
-async function dictFetch(w){const out=[],seen=new Set();const add=(p,d,e)=>{d=dclean(d);e=dclean(e);if(!d||seen.has(d)||out.length>=16)return;seen.add(d);out.push({pos:p||'',def:d,ex:e})};
+async function dictFetch(w){const out=[],seen=new Set();const add=(p,d,e,src)=>{d=dclean(d);e=dclean(e);if(!d||seen.has(d)||out.length>=16)return;seen.add(d);out.push({pos:p||'',def:d,ex:e,src:src||''})};
+  if(S.mw){try{const j=await api('dict',{word:w});for(const x of j.defs||[])add(x.pos,x.def,x.ex,x.src)}catch{}if(out.some(x=>x.src))return out;out.length=0;seen.clear()}
   try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));if(r.ok){const j=await r.json();for(const e of j)for(const m of e.meanings||[])for(const x of m.definitions||[])add(m.partOfSpeech,x.definition,x.example)}else if(r.status!==404)throw 0}catch{}
   if(!out.length){try{const r=await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(w));if(r.ok){const j=await r.json();for(const m of j.en||[])for(const x of m.definitions||[])add(m.partOfSpeech,x.definition,(x.examples||[])[0])}}catch{}}
   if(!out.length){try{const j=await api('dict',{word:w});for(const x of j.defs||[])add(x.pos,x.def,x.ex)}catch{}}
   return out}
 function dictDraw(){const w=E.words[DI.i];if(!w)return;
   openModal(`<h3 style="margin:0">English meaning of “${esc(DI.word)}”</h3><div class="row"><input id="dq" value="${esc(DI.word)}" placeholder="English word" style="flex:1;min-width:140px" autocapitalize="off" spellcheck="false"><button class="pri" data-a="dictgo">Look up</button></div>
-  <p class="note" id="dm" style="margin:0">${esc(DI.msg)}</p><div class="dlist">${DI.defs.map((d,k)=>`<button class="dopt" data-a="dictuse" data-k="${k}">${d.pos?`<b>${esc(d.pos)}</b>`:''}${esc(d.def)}${d.ex?`<i>e.g. ${esc(d.ex)}</i>`:''}</button>`).join('')}</div>
-  <p class="note" style="margin:0;font-size:12px">Meanings from the Free Dictionary API and Wiktionary. After choosing, you can still edit the text.</p><div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically after I type a word</label><button data-a="dictown">Type my own</button></div>`);
+  <p class="note" id="dm" style="margin:0">${esc(DI.msg)}</p><div class="dlist">${DI.defs.map((d,k)=>`<button class="dopt" data-a="dictuse" data-k="${k}">${d.pos?`<b>${esc(d.pos)}</b>`:''}${esc(d.def)}${d.ex?`<i>e.g. ${esc(d.ex)}</i>`:''}${d.src?`<i style="font-style:normal;font-weight:700;color:var(--p)">${esc(d.src)}</i>`:''}</button>`).join('')}</div>
+  <p class="note" style="margin:0;font-size:12px">${S.mw?'Meanings from Merriam-Webster (Elementary / Learner\'s).':'Meanings from the Free Dictionary API and Wiktionary.'} After choosing, you can still edit the text.<br>See it in: ${dictLinks(DI.word,0)}</p><div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically after I type a word</label><button data-a="dictown">Type my own</button></div>`);
   const mb=$('#mbox');mb.style.maxWidth='680px';mb.style.maxHeight='92vh';mb.style.overflow='auto'}
 async function dictLook(){const q=$('#dq');if(q)DI.word=q.value.trim();if(!DI.word){DI.msg='Type the English word first.';dictDraw();return}
   const my=++DI.n;DI.defs=[];DI.msg='Looking up…';dictDraw();const defs=await dictFetch(DI.word.toLowerCase());if(my!==DI.n||!$('#dm'))return;
@@ -892,7 +898,12 @@ async function picSet(urls,b){const i=PS.i;b.disabled=true;const m=$('#psm');if(
   for(const u of urls.filter(Boolean)){try{d=await picData(u);break}catch(e){err=e}}
   if(!E||!E.words[i])return;
   if(!d){b.disabled=false;if($('#psm'))$('#psm').textContent=err&&err.code==='unknown_action'?'Saving web pictures needs the new Apps Script code. Ask the director to update it.':'Could not get this picture. Try another one.';return}
-  E.words[i].img=d;closeModal();drawEdit();toast('Picture added. Tap Save when you are done.')}
+  pullEdit();const w=E.words[i];w.img=d;
+  // the search words fill an empty English word (or an empty Korean meaning, when they are Korean)
+  const q=String(PS.q||'').trim();let filled=false;
+  if(q&&q.length<=60){if(/[가-힣]/.test(q)){if(!String(w.ko||'').trim()&&!/[a-z]/i.test(q))w.ko=q}else if(!String(w.w||'').trim()){w.w=q;filled=true}}
+  closeModal();drawEdit();toast(filled?`Picture added, and "${q}" was put in as the English word.`:'Picture added. Tap Save when you are done.');
+  if(filled&&!String(w.en||'').trim()&&typeof dictAuto==='function'&&dictAuto()){DI.i=i;DI.word=q;DI.defs=[];DI.msg='';dictLook()}}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='psq'||e.target.id==='pap')){e.preventDefault();$(e.target.id==='psq'?'[data-a=picsearch]':'[data-a=picgen]')?.click()}});
 /* a picture from a pasted link or a copied picture */
 function linkUrl(u){u=String(u||'').trim();if(/^data:image\//.test(u))return u;
@@ -922,6 +933,12 @@ function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];
   if(!all.length||!S.canEdit)return;const g=document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sel){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);selBar()}
   else if(t.id==='selall'){document.querySelectorAll('#app [data-sel]').forEach(c=>{c.checked=t.checked;t.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel)});selBar()}});
+function gbarDraw(){const g=document.getElementById('gbar');if(!g)return;if(!S.unlocked||!S.canEdit||!S.loaded){g.hidden=true;return}g.hidden=false;
+  const view=E?'edit':S.set?'study':S.trashOpen?'trash':S.scoresOpen?'scores':'home',n=trashItems().length,path=S.folder&&S.folders.get(S.folder)?pathOf(S.folder).join(' / '):'';
+  const b=(to,label,cls)=>`<button class="${cls||''}${view===to?' on':''}" data-a="gnav" data-to="${to}">${label}</button>`;
+  const html=`<div class="in">${b('home','Word Sets')}${b('newfolder','+ New folder','pri')}${b('new','+ New set')}${b('import','Import file')}${b('scores','Score log')}${b('trash','Trash'+(n?' ('+n+')':''))}${b('openfile','Open word set file')}<span class="loc">${view==='home'&&path?'New items go into: <b>'+esc(path)+'</b>':''}</span></div>`;
+  if(g.innerHTML!==html)g.innerHTML=html}
+new MutationObserver(()=>gbarDraw()).observe(document.getElementById('app'),{childList:true});
 /* browser Back / Forward move between folders, sets, Score log and Trash */
 const viewKey=()=>E?'e:'+(E.isNew?'':E.id):S.set?(S.testOnly?'t:':'s:')+S.set.id:S.trashOpen?'trash':S.scoresOpen?'scores':'f:'+(S.folder||'');
 let navLock=false,navReady=false,navT=0;
@@ -981,6 +998,15 @@ async function act(a,b){
     openModal(`<h3 style="margin:0">Move ${S.sel.size} selected to Trash?</h3><p class="note" style="margin:0">${ns} ${ns===1?'set':'sets'}${nf?` and ${nf} ${nf===1?'folder':'folders'} (with everything inside)`:''}. They disappear from students' screens. You can bring them back from Trash.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button data-a="seldelok" style="color:var(--bad)">Move to Trash</button></div>`);break}
   case'seldelok':{const ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
     try{await patchSets(ss,{deleted:Date.now()});for(const f of fs){await deleteFolder(f)}S.sel.clear();closeModal();toast(N+(N===1?' item moved to Trash':' items moved to Trash'))}catch(e){closeModal();dbFail(e)}home();break}
+  case'gnav':{const to=b.dataset.to;
+    if(E&&to!=='openfile'&&to!=='import'&&!confirm('Leave this page? Changes you have not saved will be lost.'))break;
+    if(to==='openfile'){$('#setf').click();break}
+    const goHome=()=>{E=null;S.set=null;S.scoresOpen=false;S.trashOpen=false;home()};
+    if(to==='home'){S.folder=null;goHome();scrollTo(0,0);break}
+    if(to==='scores'){E=null;S.set=null;S.trashOpen=false;S.scoresOpen=true;drawScores();loadScores();scrollTo(0,0);break}
+    if(to==='trash'){E=null;S.set=null;S.scoresOpen=false;S.trashOpen=true;drawTrash();scrollTo(0,0);break}
+    if(E||S.set||S.scoresOpen||S.trashOpen)goHome();
+    await act(to,b);break}
   case'top':if(!S.unlocked)break;S.folder=null;S.set=null;E=null;S.scoresOpen=false;S.trashOpen=false;home();scrollTo(0,0);break;
   case'home':E=null;S.scoresOpen=false;S.trashOpen=false;home();break;
   case'trash':S.trashOpen=true;drawTrash();break;
@@ -1117,6 +1143,8 @@ async function act(a,b){
       else toast('Could not save. Please try again.')}
     break}
   case'delset':openModal(`<h3 style="margin:0">Move the set "${esc(E.title)}" to Trash?</h3><p class="note" style="margin:0">It will disappear from students' screens. You can bring it back from <b>Trash</b>.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="delyes">Move to Trash</button></div>`);break;
+  case'cardel':{const m=S.remote.get(id);openModal(`<h3 style="margin:0">Move the set "${esc(m?m.title:'')}" to Trash?</h3><p class="note" style="margin:0">It will disappear from students' screens. You can bring it back from <b>Trash</b>.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="cardelok" data-id="${esc(id)}">Move to Trash</button></div>`);break}
+  case'cardelok':closeModal();try{siteFollow(id,true);await markSet(id,Date.now());toast('Moved to Trash')}catch{toast('Could not delete')}home();break;
   case'delyes':closeModal();try{siteFollow(E.id,true);await markSet(E.id,Date.now());toast('Moved to Trash');E=null;home()}catch{toast('Could not delete')}break;
   case'close':closeModal();break;
   case'export':{pullEdit();const data=JSON.stringify({format:'ne-words',version:1,set:{title:E.title,desc:E.desc,words:E.words.filter(w=>w.w).map(({w,ko,en,img})=>({w,ko,en,img}))}});
