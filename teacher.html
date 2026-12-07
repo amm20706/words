@@ -168,7 +168,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AG</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AH</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -1051,8 +1051,7 @@ async function act(a,b){
   case'dictown':{closeModal();const f=document.querySelector(`[data-k=en][data-i="${DI.i}"]`);if(f)f.focus();break}
   case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){pullEdit();E.words[DI.i].en=d.def;closeModal();drawEdit();koNext(DI.i)}break}
   case'picmenu':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;PS.i=i;
-    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures on the web</span></button></div>${gImg(w.w||w.en,'Search “'+esc(w.w||w.en||'')+'” on Google Images:')}
-    <div class="f" style="margin:0"><span style="font-weight:700">Or paste a picture link (URL) or a copied picture</span><div class="row" style="flex-wrap:nowrap"><input id="plink" placeholder="https://… (Cmd+V / Ctrl+V)" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="pri" data-a="plinkok">Add</button></div><p class="note" id="plm" style="margin:4px 0 0">On a web page: right-click the picture → <b>Copy image address</b> (or <b>Copy image</b>), then paste here.</p></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
+    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures, emoji icons and Google Images</span></button></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
   case'picgo':picOpen(PS.i,b.dataset.t);break;
   case'plinkok':linkPic($('#plink').value);break;
   case'picfind':pullEdit();picOpen(+b.dataset.i);break;
