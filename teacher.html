@@ -156,6 +156,9 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 .pgh{grid-column:1/-1;font-weight:800;font-size:15px;color:var(--p);margin:6px 2px 0}.pgh span{font-weight:500;font-size:13px;color:var(--mute);margin-left:6px}.picon img{object-fit:contain;padding:16px;background:#fff}
 .modal{z-index:40}.gsm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:#f4eefc;border:1px solid #e2d6f5}.gsm span{flex:1;min-width:220px;font-size:13px;color:var(--mute);line-height:1.45}.gbtn{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:12px;background:#fff;border:1.5px solid #cdb8ee;box-shadow:0 3px 0 #d6c8ee;color:var(--ink)!important;text-decoration:none!important;font-size:15px;white-space:nowrap}.gbtn img{width:28px;height:28px;flex:none}.gbtn:hover{border-color:var(--p)}
 .scroll table td,.scroll table th{white-space:nowrap}
+.backbtn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 20px 0 8px;border-radius:14px;background:var(--p);color:#fff!important;border:none;font-weight:800;font-size:16px;box-shadow:0 4px 0 #3a1763;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-decoration:none!important;flex:none}.backbtn i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--p);font-size:20px;line-height:1;flex:none}.backbtn:hover{filter:brightness(1.12)}.backbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #3a1763}
+.pic video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}.ph video{width:100%;height:100%;object-fit:cover;pointer-events:none}td video{width:52px;height:52px;object-fit:cover;border-radius:8px;display:block}.pimg video{width:100%;aspect-ratio:1;flex:none;object-fit:cover;background:#f1edf8;pointer-events:none}.pimg{position:relative}.pmov{position:absolute;top:6px;left:6px;background:rgba(29,21,48,.78);color:#fff;font:800 11px/1 sans-serif;font-style:normal;padding:4px 6px;border-radius:6px;letter-spacing:.04em}
+#gbar .gy{background:var(--y);color:#2a1a00;border-color:#e3a900}#gbar .gy.on{outline:3px solid var(--p);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -169,7 +172,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AJ</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AN</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -214,6 +217,7 @@ td img{width:46px;height:46px;object-fit:cover;border-radius:8px;display:block}
 .flip{cursor:pointer;user-select:none}
 .kbh{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#fff6c4;border:1px solid #f3d27a;font-size:15px;color:#5b4a00}.kbh b{font-size:18px;color:#3a2f00}
 body.locked{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.locked input{-webkit-user-select:text;user-select:text}body.locked .back,body.locked .tabs,body.locked header a,body.locked header button,body.locked #gohome{pointer-events:none;opacity:.35}:fullscreen{background:var(--bg);overflow:auto}:-webkit-full-screen{background:var(--bg);overflow:auto}::backdrop{background:var(--bg)}#lkov{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(20,10,40,.88);padding:20px}#lkov .lkbox{background:var(--card);color:var(--ink);border-radius:20px;padding:26px 24px;max-width:400px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;line-height:1.5}#lkov .lkbox button{min-width:220px}#lknote{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:101;display:none;background:#1d1530;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;max-width:92vw;text-align:center}.lkinfo{font-size:14px;line-height:1.5;background:#fff6dc;border:1px solid #f1d78a;color:#5b4a00;border-radius:12px;padding:10px 12px;text-align:left}
+.pic video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}td video{width:46px;height:46px;object-fit:cover;border-radius:8px;display:block}
 </style></head>
 <body>
 <header class="top"><div class="bar"><div class="logo">NE</div><div><h1>__TITLE__</h1><small>NE Words · __COUNT__ words</small></div></div></header>
@@ -230,12 +234,14 @@ var W=(D.words||[]).filter(function(w){return w&&w.w});if(!W.length)return;
 document.getElementById('static').hidden=true;var app=document.getElementById('app');app.hidden=false;
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function img(s){return typeof s==='string'&&/^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/.test(s)?s:''}
+function img(s){return typeof s==='string'&&(/^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/.test(s)||/^data:video\/(mp4|webm)[;,]/.test(s)||/^https:\/\/[^\s"'<>]+$/.test(s))?s:''}
+function isVid(s){return /^data:video\/|\.(mp4|webm)(\?|#|$)/i.test(String(s||''))}
+function med(s){return isVid(s)?'<video src="'+esc(s)+'" autoplay muted loop playsinline preload="auto"></video>':'<img alt="" src="'+esc(s)+'">'}
 function norm(s){return String(s||'').trim().toLowerCase().replace(/[‘’`]/g,"'").replace(/\s+/g,' ')}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function range(n){var a=[];for(var i=0;i<n;i++)a.push(i);return a}
 function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;var v=speechSynthesis.getVoices().filter(function(x){return/^en/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-function pic(w){return img(w.img)?'<div class="pic"><img alt="" src="'+esc(w.img)+'"></div>':''}
+function pic(w){return img(w.img)?'<div class="pic">'+med(w.img)+'</div>':''}
 function mean(w,en){return w.ko?'<div class="ko">'+esc(w.ko)+'</div>'+(en&&w.en?'<div class="en">'+esc(w.en)+'</div>':''):'<div class="ko">'+esc(w.en)+'</div>'}
 var key='ne-best:'+(D.id||D.title);
 var mode='cards',C,P,T;
@@ -258,8 +264,8 @@ function test(sub){T={pool:sub||range(W.length)};var n=T.pool.length,opts=[5,10,
 function dfh(v,word){var d='';for(var i=0;i<word.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(word.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>word.length)d+='<span class="x">'+esc(v.slice(word.length))+'</span>';return d}
 function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
- $('#st').innerHTML='<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+mean(w,T.showEn)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row"><button data-a="tprev"'+(T.i?'':' disabled')+'>Previous</button>'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?(last?'See score':'Next'):'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b></p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
-function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+(img(w.img)?'<img alt="" src="'+esc(w.img)+'">':'')+'</td><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
+ $('#st').innerHTML='<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+mean(w,T.showEn)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row">'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?(last?'See score':'Next'):'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b></p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
+function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+(img(w.img)?med(w.img):'')+'</td><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
  T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();try{var b=+localStorage.getItem(key);if(!(b>=sc))localStorage.setItem(key,String(sc))}catch(e){}
  awStop();lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div><div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div><div class="row" style="margin-top:12px">'+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Picture</th><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';sendHW(sc,ok)}
 var LK={on:false,fs:false};
@@ -331,7 +337,9 @@ shell();
 const $=s=>document.querySelector(s), app=$('#app');
 const clone=v=>typeof structuredClone==='function'?structuredClone(v):JSON.parse(JSON.stringify(v));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const img=s=>typeof s==='string'&&/^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/.test(s)?s:'';
+const img=s=>typeof s==='string'&&(/^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/.test(s)||/^data:video\/(mp4|webm)[;,]/.test(s)||/^https:\/\/[^\s"'<>]+$/.test(s))?s:'';
+const isVid=s=>/^data:video\/|\.(mp4|webm)(\?|#|$)/i.test(String(s||''));
+const med=s=>isVid(s)?`<video src="${esc(s)}" autoplay muted loop playsinline preload="auto"></video>`:`<img alt="" src="${esc(s)}">`;
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const norm=s=>String(s||'').trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -378,11 +386,25 @@ async function loadWords(id){
   if(!w||w.updated!==meta.updated){const j=await api('getSet',{id});w={updated:meta.updated,words:((j.set&&j.set.words)||[]).map(x=>({id:rid(),w:String(x.w||''),ko:String(x.ko||''),en:String(x.en||''),img:img(x.img)}))};wcache.set(id,w)}
   return{id,folder:meta.folder,title:meta.title,desc:meta.desc,updated:meta.updated,remote:true,words:clone(w.words)};
 }
-const thumb=(src,max=160)=>new Promise(res=>{if(!src)return res('');const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};i.onerror=()=>res('');i.src=src});
+const thumb=(src,max=160)=>new Promise(res=>{if(!src)return res('');
+  const draw=(el,w,h)=>{try{const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(el,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))}catch{res('')}};
+  if(isVid(src)){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';if(/^https?:/.test(src))v.crossOrigin='anonymous';const tm=setTimeout(()=>res(''),8000);
+    v.onloadeddata=()=>{try{v.currentTime=Math.min(.2,(v.duration||1)/2)}catch{clearTimeout(tm);draw(v,v.videoWidth,v.videoHeight)}};v.onseeked=()=>{clearTimeout(tm);draw(v,v.videoWidth,v.videoHeight)};v.onerror=()=>{clearTimeout(tm);res('')};v.src=src;return}
+  const i=new Image();if(/^https?:/.test(src))i.crossOrigin='anonymous';i.onload=()=>draw(i,i.width,i.height);i.onerror=()=>res('');i.src=src});
+/* GIFs and short videos keep moving: they are kept as they are (size limits), other pictures are made smaller */
+const MAXG=3e6,MAXV=6e6,mb=n=>(n/1e6).toFixed(1);
+const readURL=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result||''));fr.onerror=()=>r('');fr.readAsDataURL(f)});
+const canPlay=src=>new Promise(r=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';let done=false;const fin=x=>{if(!done){done=true;r(x)}};v.onloadeddata=()=>fin(true);v.onerror=()=>fin(false);setTimeout(()=>fin(false),9000);v.src=src});
+async function mediaBlob(f,quiet){const t=f.type||'',n=f.name||'';
+  if(/^video\//.test(t)||/\.(mp4|webm|mov|m4v)$/i.test(n)){if(f.size>MAXV){if(!quiet)toast(`This video is too big (${mb(f.size)} MB). Please use a short clip under 6 MB.`);return ''}
+    let d=await readURL(f);d=d.replace(/^data:[^;,]*/,/webm/i.test(t)||/\.webm$/i.test(n)?'data:video/webm':'data:video/mp4');
+    if(!await canPlay(d)){if(!quiet)toast('This video cannot be played in the browser. Please use an MP4 file.');return ''}return d}
+  if(t==='image/gif'||t==='image/webp'){if(f.size<=MAXG)return await readURL(f);if(t==='image/gif'){if(!quiet)toast(`This GIF is too big (${mb(f.size)} MB). Please use one under 3 MB, or find one with Find.`);return ''}}
+  return await shrinkFile(f)}
 const shrinkFile=f=>new Promise(res=>{const u=URL.createObjectURL(f);thumb(u,520).then(d=>{URL.revokeObjectURL(u);res(d)})});
 async function saveSet(set){
   set.words=set.words.filter(w=>String(w.w||'').trim()).map(w=>({id:w.id||rid(),w:String(w.w).trim(),ko:String(w.ko||'').trim(),en:String(w.en||'').trim(),img:w.img||''}));
-  let cover='';for(const w of set.words){if(w.img){cover=await thumb(w.img,160);break}}
+  let cover='';for(const w of set.words){if(w.img){cover=await thumb(w.img,160);if(cover)break}}
   await wq;
   const j=await api('saveSet',{set:{id:set.id,title:set.title,desc:set.desc||'',folder:set.folder||'',words:set.words.map(x=>({w:x.w,ko:x.ko,en:x.en,img:x.img}))},cover});
   const m=metaOf(j.meta);S.remote.set(set.id,m);set.updated=m.updated;wcache.set(set.id,{updated:m.updated,words:clone(set.words)});
@@ -430,9 +452,10 @@ async function purgeFolder(fid){
 }
 const trashItems=()=>[...[...S.folders].filter(([,f])=>f.deleted).map(([id,f])=>{const t=treeOf(id,true);return{kind:'folder',id,name:f.name,t:f.deleted,info:`${allSets().filter(x=>t.includes(x.folder)).length} sets · ${t.length-1} folders inside`}}),
   ...allSets().filter(x=>x.deleted).map(x=>({kind:'set',id:x.id,name:x.title,t:x.deleted,info:`${Number(x.count)||0} words`}))].sort((a,b)=>b.t-a.t);
+const backName=()=>{const f=S.folder&&S.folders.get(S.folder);return f&&!gone(S.folder)?esc(f.name):'Word Sets Home'};
 function drawTrash(){
   const L=trashItems();
-  app.innerHTML=`<div class="head"><button class="ghost" data-a="home">← Back</button><h2>Trash</h2>${L.length?'<button data-a="trempty" style="color:var(--bad)">Empty trash</button>':''}</div>
+  app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>Trash</h2>${L.length?'<button data-a="trempty" style="color:var(--bad)">Empty trash</button>':''}</div>
   <p class="note" style="margin:-4px 0 12px">Deleted sets and folders stay here until you delete them forever. Students cannot see them.</p>
   ${L.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Type</th><th>Name</th><th>Contents</th><th>Deleted</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.kind==='folder'?'Folder':'Set'}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.info)}</td><td style="white-space:nowrap">${esc(fmtT(x.t))}</td><td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="pri" data-a="trrestore" data-k="${x.kind}" data-id="${esc(x.id)}">Restore</button><button data-a="trpurge" data-k="${x.kind}" data-id="${esc(x.id)}" style="color:var(--bad)">Delete forever</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Trash is empty.</div>'}`;
 }
@@ -474,7 +497,7 @@ async function loadAll(){
     const j=await api('load');S.remote.clear();S.folders.clear();wcache.clear();
     for(const [id,m] of Object.entries((j.db&&j.db.sets)||{}))S.remote.set(id,metaOf(m));
     for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
-    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;S.mw=!!j.mw;S.px=!!j.px;S.pe=!!j.pe;S.sv=+j.v||0;S.pxs=j.px===undefined?'old':j.px?'on':'nokey';home();
+    S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;S.mw=!!j.mw;S.px=!!j.px;S.pe=!!j.pe;S.kl=!!j.kl;S.sv=+j.v||0;S.pxs=j.px===undefined?'old':j.px?'on':'nokey';home();
   }catch(e){if(!S.unlocked)return;app.innerHTML=`<div class="empty">${esc(apiErrMsg(e.code))}${e.message?`<p class="note">Server message: ${esc(String(e.message).slice(0,300))}</p>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-a="reload">Try again</button></div></div>`}
 }
 
@@ -503,7 +526,7 @@ function dbusy(on){for(const b of document.querySelectorAll('#mbox button'))b.di
 async function buildPlayer(set){
   const words=[];for(const w of set.words){if(!String(w.w||'').trim())continue;words.push({w:w.w.trim(),ko:w.ko||'',en:w.en||'',img:img(w.img)?await thumb(w.img,360):''})}
   const data=JSON.stringify({format:'ne-words-set',version:1,id:set.id,title:set.title,desc:set.desc||'',hw:SCRIPT_URL,words}).replace(/</g,'\\u003c');
-  const list=words.map(w=>`<tr><td>${w.img?`<img alt="" src="${esc(w.img)}">`:''}</td><td><b>${esc(w.w)}</b></td><td>${esc(w.ko||w.en)}</td></tr>`).join('');
+  const list=words.map(w=>`<tr><td>${w.img?`${med(w.img)}`:''}</td><td><b>${esc(w.w)}</b></td><td>${esc(w.ko||w.en)}</td></tr>`).join('');
   return $('#tpl').textContent.replace(/<\\\/script/g,'</script').split('__TITLE__').join(esc(set.title)).replace('__COUNT__',()=>String(words.length)).replace('__LIST__',()=>list).replace('__DATA__',()=>data);
 }
 function parseSetFile(text){
@@ -546,7 +569,7 @@ function drawScores(){
   const all=scoreCache||[],sets=[...new Set(all.map(r=>r.set))].sort(),f=S.scoreFilter&&sets.includes(S.scoreFilter)?S.scoreFilter:'';
   const bf=S.scoreBranch||'';
   const rows=all.filter(r=>(!f||r.set===f)&&(!bf||r.branch===bf)).reverse();
-  app.innerHTML=`<div class="head"><button class="ghost" data-a="home">← Back</button><h2>Score log</h2>
+  app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>Score log</h2>
   <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button></div></div>
   <div class="row" style="margin-bottom:10px"><label class="f" style="width:150px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="flex:1;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><span class="note"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-right:4px;animation:scp 2s infinite"></span><b>Live</b> · updated <span id="scupd">${S.scoreAt?S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'…'}</span> · ${rows.length} ${rows.length===1?'record':'records'} · newest first · <span style="background:#d9f7d6;padding:1px 6px;border-radius:6px">100</span> <span style="background:#fff6c4;padding:1px 6px;border-radius:6px">90–99</span></span></div>
   ${['대치','압구정'].map(b=>{const x=(S.sheets||{})[b];return`<p class="note" style="margin:2px 0">${b} scores are recorded to <b>${x?esc(x.title):'a new file (made at the first score)'}</b>${x?` · <a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit" target="_blank" rel="noopener">Open</a>`:''} · <button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick" data-b="${b}">Change file</button></p>`}).join('')}
@@ -670,7 +693,7 @@ function home(){
     ${fl.length&&!shown.length?'':`${fl.length?'<h3 class="sec">Unfiled sets</h3>':''}${setGrid(shown,loading||(S.canEdit?'No word sets yet. Use <b>+ New folder</b> to create a topic folder, then add sets.':'Your teacher has not posted any word sets yet.'))}`}`;
   }else{
     const f=S.folders.get(fid),up=parentOf(fid),path=pathOf(fid);
-    app.innerHTML=`<div class="head"><button class="ghost" data-a="upfolder">← ${up?esc(S.folders.get(up).name):'All folders'}</button><h2>${esc(f.name)}</h2>
+    app.innerHTML=`<div class="head"><button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>
     ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
     ${path.length>1?`<p class="note" style="margin:-6px 0 10px">${esc(path.join(' / '))}</p>`:''}
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
@@ -687,7 +710,7 @@ async function openSet(id,testOnly){
 }
 function study(){
   const s=S.set;
-  app.innerHTML=`<div class="head"><button class="ghost" data-a="home">← Back</button><h2>${esc(s.title)}</h2>
+  app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>${esc(s.title)}</h2>
   <label class="row note" style="gap:6px"><input type="checkbox" id="slow" style="width:22px;min-height:22px" ${S.slow?'checked':''}> Slow audio</label></div>
   <div class="tabs" role="group" ${S.testOnly?'hidden':''}>${[['cards','Flashcards'],['spell','Spell'],['test','Test']].map(([k,t])=>`<button data-a="mode" data-m="${k}" aria-pressed="${S.mode===k}">${t}</button>`).join('')}</div>
   <div class="stage" id="stage"></div>`;
@@ -700,7 +723,7 @@ let C={};
 function cards(){C={order:S.set.words.map((_,i)=>i),i:0,flip:false,meanFirst:false};drawCard()}
 function drawCard(){
   const w=S.set.words[C.order[C.i]];
-  const pic=img(w.img)?`<div class="pic"><img alt="" src="${esc(w.img)}"></div>`:'';
+  const pic=img(w.img)?`<div class="pic">${med(w.img)}</div>`:'';
   const front=`<div class="word en" style="font-size:clamp(40px,7vw,64px)">${esc(w.w)}</div><button class="spk" data-a="say" aria-label="Listen">${SPK}</button>`;
   const back=`${pic}${meanHtml(w,true)}`;
   $('#stage').innerHTML=`<div class="prog"><i style="width:${(C.i+1)/C.order.length*100}%"></i></div>
@@ -723,7 +746,7 @@ function drawSpell(){
     <div class="row" style="justify-content:center">${P.miss.size?'<button class="acc" data-a="retrywrong">Practice missed words</button>':''}<button data-a="mode" data-m="spell">Start over</button><button data-a="mode" data-m="test">Take the test</button></div></div>`;return}
   const w=S.set.words[P.q[0]];
   st.innerHTML=`<div class="prog"><i style="width:${P.done/P.total*100}%"></i></div>
-  <div class="q">${img(w.img)?`<div class="pic"><img alt="" src="${esc(w.img)}"></div>`:''}
+  <div class="q">${img(w.img)?`<div class="pic">${med(w.img)}</div>`:''}
   ${meanHtml(w,true)}
   <button class="spk" data-a="say" aria-label="Listen">${SPK}</button>
   <div id="diff" class="diff"></div>
@@ -787,11 +810,11 @@ function drawQ(){
     :c?(g?'<div class="msg ok">Correct!</div>':`<div class="diff"><div class="note">Your answer</div>${diffHtml(a,w.w)}</div><div class="msg bad">Answer: <span class="en" style="font-size:24px">${esc(w.w)}</span></div>`)
     :'<div class="msg"></div>';
   $('#stage').innerHTML=`<div class="prog"><i style="width:${T.i/T.order.length*100}%"></i></div>
-  <div class="q">${!T.noPic&&img(w.img)?`<div class="pic"><img alt="" src="${esc(w.img)}"></div>`:''}
+  <div class="q">${!T.noPic&&img(w.img)?`<div class="pic">${med(w.img)}</div>`:''}
   ${meanHtml(w,T.showEn)}
   <input class="ans${lock?(c&&g?' ok':' bad'):''}" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling" enterkeyhint="done" ${lock?'disabled':''}>
   ${fb}
-  <div class="row" style="justify-content:center"><button data-a="tprev" ${T.i?'':'disabled'}>Previous</button>${lock?'':'<button data-a="tidk">I don\'t know</button>'}<button class="pri" data-a="tnext">${lock?(last?'See score':'Next'):'Check'}</button></div></div>
+  <div class="row" style="justify-content:center">${lock?'':'<button data-a="tidk">I don\'t know</button>'}<button class="pri" data-a="tnext">${lock?(last?'See score':'Next'):'Check'}</button></div></div>
   <p class="cnt" style="text-align:center">${T.i+1} / ${T.order.length}</p>`;
   const el=$('#ans');el.value=k?'':a;if(lock)$('[data-a=tnext]').focus();else el.focus();
 }
@@ -806,7 +829,7 @@ function result(){
   $('#stage').innerHTML=`<div class="score"><div>${esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))}${T.name?' · ':''}${esc(S.set.title)}</div><b><span class="y">${sc}</span></b><div>Score (out of 100)</div>
   <div>${ok.length} of ${rows.length} correct · ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div><div id="recmsg" style="opacity:.85;font-size:14px"></div></div>
   <div class="row" style="justify-content:center;margin-top:14px">${miss.length?(S.testOnly?'':'<button class="acc" data-a="retrywrong">Practice missed words</button>')+'<button data-a="testwrong">Retest missed words</button>':''}<button class="pri" data-a="mode" data-m="test">New test</button></div>
-  <table><thead><tr><th>Picture</th><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>${rows.map(r=>{const g=norm(r.a)===norm(r.w.w);return`<tr><td>${img(r.w.img)?`<img alt="" src="${esc(r.w.img)}">`:''}</td><td>${esc(r.w.ko||r.w.en)}</td><td class="en ${g?'right':(r.idk||!r.a?'wrong':'diff sm')}">${g||r.idk||!r.a?esc(r.idk?'(I don\'t know)':r.a||'(blank)'):diffHtml(r.a,r.w.w)}</td><td class="en"><b>${esc(r.w.w)}</b></td></tr>`}).join('')}</tbody></table>`;
+  <table><thead><tr><th>Picture</th><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>${rows.map(r=>{const g=norm(r.a)===norm(r.w.w);return`<tr><td>${img(r.w.img)?`${med(r.w.img)}`:''}</td><td>${esc(r.w.ko||r.w.en)}</td><td class="en ${g?'right':(r.idk||!r.a?'wrong':'diff sm')}">${g||r.idk||!r.a?esc(r.idk?'(I don\'t know)':r.a||'(blank)'):diffHtml(r.a,r.w.w)}</td><td class="en"><b>${esc(r.w.w)}</b></td></tr>`}).join('')}</tbody></table>`;
 }
 
 /* editor */
@@ -817,13 +840,13 @@ async function edit(id){
   drawEdit();
 }
 function drawEdit(){
-  app.innerHTML=`<div class="head"><button class="ghost" data-a="home">← Back</button><h2>${E.isNew?'New Word Set':'Edit Set'}</h2>
+  app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>${E.isNew?'New Word Set':'Edit Set'}</h2>
   ${E.isNew?'':'<button data-a="delset" style="color:var(--bad)">Delete set</button>'}<button data-a="edimp">Import</button>${dl?'<button data-a="export">Export file</button>':''}<button class="pri" data-a="saveset">Save</button></div>
   <div class="ed" style="margin-bottom:16px"><label class="f">Set name<input id="et" value="${esc(E.title)}" placeholder="e.g. Unit 3 · Animals"></label>
   <label class="f">Description (optional)<input id="ed" value="${esc(E.desc)}" placeholder="e.g. Grade 3 · Week 2 of December"></label>
   <label class="f">Folder${folderSelect('ef',E.folder||'')}</label></div>
   <div class="ed" id="rows">${E.words.map((w,i)=>`<div class="wr" data-i="${i}"><span class="n">${i+1}</span>
-   <div class="phw"><button class="ph" data-a="picmenu" data-i="${i}" aria-label="Picture">${img(w.img)?`<img alt="" src="${esc(w.img)}">`:'Add<br>picture'}</button><input type="file" accept="image/*" data-i="${i}" hidden></div>
+   <div class="phw"><button class="ph" data-a="picmenu" data-i="${i}" aria-label="Picture">${img(w.img)?`${med(w.img)}`:'Add<br>picture'}</button><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" data-i="${i}" hidden></div>
    <input data-k="w" data-i="${i}" value="${esc(w.w)}" placeholder="English word" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
    <div class="enw"><input data-k="en" data-i="${i}" value="${esc(w.en)}" placeholder="English meaning" lang="en" autocomplete="off"><button class="dicb" data-a="dict" data-i="${i}" title="Choose a meaning from an English dictionary">Dictionary</button></div>
    <div class="enw"><input data-k="ko" data-i="${i}" value="${esc(w.ko)}" placeholder="Korean meaning" lang="ko" autocomplete="off" autocorrect="off" spellcheck="false"><button class="dicb" data-a="kodict" data-i="${i}" title="Choose a Korean meaning">Dictionary</button></div>
@@ -839,7 +862,7 @@ const pullEdit=()=>{if(!E||!$('#et'))return;E.title=$('#et').value;E.desc=$('#ed
 /* ---------- events ---------- */
 document.addEventListener('input',e=>{const t=e.target;if(E&&t.dataset.k){E.words[+t.dataset.i][t.dataset.k]=t.value}if(t.id==='ans'){t.classList.remove('ok','bad')}});
 document.addEventListener('change',async e=>{const t=e.target;
-  if(E&&t.type==='file'&&t.dataset.i!=null&&t.files[0]){pullEdit();const d=await shrinkFile(t.files[0]);if(!d){toast('Could not read the picture');return}E.words[+t.dataset.i].img=d;drawEdit()}
+  if(E&&t.type==='file'&&t.dataset.i!=null&&t.files[0]){pullEdit();const f=t.files[0];t.value='';toast(/^video\//.test(f.type)?'Adding the video…':'Adding the picture…');const d=await mediaBlob(f);if(!d){if(!/^(video|image\/gif)/.test(f.type))toast('Could not read the picture');return}E.words[+t.dataset.i].img=d;drawEdit();toast(isVid(d)?'Video added. Tap Save when you are done.':'Picture added. Tap Save when you are done.')}
   if(t.id==='setf'&&t.files[0]){const f=t.files[0];t.value='';try{const x=parseSetFile(await readText(f));if(!x.words.length)throw 0;S.set={...x,id:'file-'+(x.id||rid()),fromFile:true};S.mode='cards';study()}catch{toast('This is not an NE Words set file')}}
   if(t.id==='edimpf'&&t.files[0]&&E){const f=t.files[0];t.value='';try{addWords(await wordsFromFile(f))}catch(e){toast(e&&e.message==='xlsx'?'Could not load the Excel reader. Check your internet connection.':'Could not read this file')}}
   if(t.id==='imp'&&t.files[0]){const f=t.files[0];t.value='';closeModal();importFile(f)}
@@ -938,8 +961,8 @@ function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button cl
   if(PS.tab==='search')body=`${(S.px||S.pe)&&S.sv>=7?'':`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:12px 16px;line-height:1.55;font-size:14px"><b>Pixabay is not connected yet, so these pictures come from Openverse.</b><br>${S.pxs==='old'||S.sv<7?'The Apps Script code on the server is an old version. Paste the newest <b>NE Words Apps Script.txt</b> into Code.gs, then Deploy → Manage deployments → New version → Deploy.':'The server is up to date, but it has no Pixabay key. In Apps Script: Project Settings → Script Properties → add <b>PIXABAY_KEY</b>, then reload this page.'}</div>`}<div class="row"><input id="psq" value="${esc(PS.q)}" placeholder="Search (English works best)" style="flex:1;min-width:160px"><button class="pri" data-a="picsearch">Search</button></div>
   <div class="row" style="gap:6px">${[w.w,w.en,w.ko].filter(Boolean).map(x=>`<button class="ghost" data-a="picq" data-q="${esc(x)}" style="min-height:32px;font-size:13px">${esc(x.length>36?x.slice(0,36)+'…':x)}</button>`).join('')}</div>
   ${gImg(PS.q,'',1)}<p class="note" id="psm" style="margin:0">${esc(PS.msg)}</p>
-  <div class="pgrid">${PS.res.map((r,k)=>(k===0||!!r.icon!==!!PS.res[k-1].icon?`<div class="pgh">${r.icon?'Emoji icons <span>good for actions, feelings and ideas</span>':'Photos and illustrations'}</div>`:'')+`<button class="pimg${r.icon?' picon':''}" data-a="picuse" data-k="${k}" title="${esc(r.title||'')}"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.thumb)}"><span>${esc(r.license||'')}${r.source?' · '+esc(r.source):''}</span></button>`).join('')}</div>
-  <p class="note" style="margin:0;font-size:12px">${PS.src==='multi'?'Pictures from '+[S.px?'<a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a>':'',S.pe?'<a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a>':''].filter(Boolean).join(' and ')+' (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).'}${PS.res.some(r=>r.icon)?' Emoji icons: Microsoft Fluent Emoji (MIT) and Google Noto Emoji (Apache 2.0), via Iconify.':''}</p>`;
+  <div class="pgrid">${PS.res.map((r,k)=>(k===0||pgk(r)!==pgk(PS.res[k-1])?`<div class="pgh">${r.icon?'Emoji icons <span>good for actions, feelings and ideas</span>':r.anim?'GIFs and short clips <span>moving pictures · powered by KLIPY</span>':'Photos and illustrations'}</div>`:'')+`<button class="pimg${r.icon?' picon':''}" data-a="picuse" data-k="${k}" title="${esc(r.title||'')}">${isVid(r.thumb)?`<video src="${esc(r.thumb)}" autoplay muted loop playsinline preload="metadata"></video>`:`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.thumb)}">`}${r.anim?'<em class="pmov">GIF</em>':''}<span>${esc(r.license||'')}${r.source?' · '+esc(r.source):''}</span></button>`).join('')}</div>
+  <p class="note" style="margin:0;font-size:12px">${PS.src==='multi'?'Pictures from '+[S.px?'<a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a>':'',S.pe?'<a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a>':''].filter(Boolean).join(' and ')+' (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).'}${PS.res.some(r=>r.anim)?' GIFs and clips: powered by <a href="https://klipy.com/" target="_blank" rel="noopener">KLIPY</a>.':''}${PS.res.some(r=>r.icon)?' Emoji icons: Microsoft Fluent Emoji (MIT) and Google Noto Emoji (Apache 2.0), via Iconify.':''}</p>`;
   else if(!S.ai)body=`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:14px 16px;line-height:1.6"><b>AI pictures are not set up yet.</b><br>They use Google Gemini (about US$0.04 per picture). The director adds a Gemini API key in Apps Script: Project Settings → Script properties → <b>GEMINI_KEY</b>.</div>`;
   else body=`<label class="f">What to draw (English works best)<input id="pap" value="${esc(PS.prompt)}"></label>
   <div class="row"><select id="pas" style="flex:1;min-width:140px">${Object.keys(STY).map(k=>`<option value="${k}" ${PS.style===k?'selected':''}>${STYN[k]}</option>`).join('')}</select><button class="pri" data-a="picgen" ${PS.busy?'disabled':''}>${PS.busy?'Creating…':PS.ai?'Make another':'Create picture'}</button>${PS.ai&&!PS.busy?'<button class="acc" data-a="picaiuse">Use this picture</button>':''}</div>
@@ -951,23 +974,27 @@ function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button cl
 const gImg=(q,t,sm)=>{q=String(q||'').trim();if(!q)return '';const u='https://www.google.com/search?udm=2&q='+encodeURIComponent(q);
   if(sm)return `<div class="gsm"><a class="gbtn" href="${u}" target="_blank" rel="noopener"><img alt="" width="28" height="28" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" onerror="this.remove()"><b>Google Images</b></a><span>Right-click a picture on Google → <b>Copy image address</b> (or <b>Copy image</b>) → paste it here.</span><div class="row" style="flex-wrap:nowrap;width:100%"><input id="plink" placeholder="Paste a picture link or a copied picture (Cmd+V / Ctrl+V)" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="pri" data-a="plinkok">Add</button></div><p class="note" id="plm" style="margin:0;width:100%;font-size:13px"></p></div>`;
   return `<div class="dlinks"><span>${t||'Search on Google Images:'}</span><a class="dlink" href="${u}" target="_blank" rel="noopener"><img alt="" width="20" height="20" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" onerror="this.remove()"><b>Google<br>Images</b></a><p class="note" style="margin:0;flex:1;min-width:200px;font-size:13px;line-height:1.5">Right-click a picture → <b>Copy image address</b>, then paste it in the picture window. Pictures on Google can be copyrighted: Pixabay / Pexels pictures are safer for anything shared outside class.</p></div>`};
+const pgk=r=>r.icon?'i':r.anim?'a':'p';
 async function iconSearch(q){if(/[가-힣]/.test(q))return [];
   const r=await fetch('https://api.iconify.design/search?limit=48&prefixes=fluent-emoji,fluent-emoji-flat,noto&query='+encodeURIComponent(q.toLowerCase()));if(!r.ok)return [];const j=await r.json();
   const N={'fluent-emoji':'Fluent Emoji 3D','fluent-emoji-flat':'Fluent Emoji','noto':'Noto Emoji'};
   return (j.icons||[]).slice(0,15).map(x=>{const [p,n]=String(x).split(':');const u='https://api.iconify.design/'+p+'/'+n+'.svg';return {icon:1,thumb:u+'?height=160',url:u+'?height=512',title:n.replace(/-/g,' '),license:'Emoji',source:N[p]||p}})}
 async function picSearch(){const qi=$('#psq');if(qi)PS.q=qi.value.trim();if(!PS.q)return;
   const my=++PS.n;PS.res=[];PS.msg='Searching…';PS.src=(S.px||S.pe)&&S.sv>=7?'multi':'ov';picDraw();
-  const iconP=iconSearch(PS.q).catch(()=>[]);let res=null,fb='';
+  const iconP=iconSearch(PS.q).catch(()=>[]);const animP=S.kl&&S.sv>=8?api('imgSearch',{q:PS.q,src:'klipy'}).then(j=>(j.results||[]).map(x=>Object.assign(x,{anim:1}))).catch(()=>[]):Promise.resolve([]);let res=null,fb='';
   if(PS.src==='multi'){let pe=null;try{res=(await api('imgSearch',{q:PS.q,src:'multi'})).results||[]}catch(e){res=null;pe=e}
     if(my!==PS.n)return;if(!res||!res.length){fb=pe?' (Pixabay / Pexels did not answer: '+(pe.code||'error')+'. The photos are from Openverse.)':' (Pixabay / Pexels had no pictures for this word. The photos are from Openverse.)';res=null;PS.src='ov'}}
   if(!res)try{const r=await fetch('https://api.openverse.org/v1/images/?page_size=20&mature=false&license_type=commercial&q='+encodeURIComponent(PS.q));if(!r.ok)throw 0;const j=await r.json();
     res=(j.results||[]).map(x=>({thumb:x.thumbnail||x.url,url:x.url,title:x.title||'',license:(String(x.license||'').toUpperCase()+' '+(x.license_version||'')).trim(),source:x.source||x.provider||''}))}catch{}
   if(!res){try{res=(await api('imgSearch',{q:PS.q})).results||[]}catch{res=[]}}
   const icons=await iconP;if(my!==PS.n||!E||!$('#psm'))return;
-  PS.res=res.concat(icons);PS.msg=PS.res.length?'Tap a picture to use it.'+fb:'No pictures found. Try another word (English works best).';picDraw()}
+  const anim=await animP;if(my!==PS.n||!E||!$('#psm'))return;PS.res=(anim.length?res.slice(0,15):res).concat(anim.slice(0,15),icons);PS.msg=PS.res.length?'Tap a picture to use it.'+fb:'No pictures found. Try another word (English works best).';picDraw()}
 async function picData(url){
-  try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();if(!/^image\//.test(b.type))throw 0;const d=await shrinkFile(b);if(d)return d}catch{}
-  const j=await api('fetchImage',{url});const d=await thumb(j.data,520);if(!d)throw{code:'web'};return d}
+  if(url.startsWith('direct:'))return url.slice(7);
+  try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();if(!/^(image|video)\//.test(b.type))throw 0;const d=await mediaBlob(b,true);if(d)return d}catch{}
+  const j=await api('fetchImage',{url});const dd=String(j.data||'');
+  if(/^data:(image\/(gif|webp)|video\/(mp4|webm))/.test(dd)&&dd.length<=MAXV*1.4){if(!/^data:video/.test(dd)||await canPlay(dd))return dd}
+  const d=await thumb(dd,520);if(!d)throw{code:'web'};return d}
 async function picSet(urls,b){const i=PS.i;b.disabled=true;const m=$('#psm');if(m)m.textContent='Adding the picture…';let d='',err=null;
   for(const u of urls.filter(Boolean)){try{d=await picData(u);break}catch(e){err=e}}
   if(!E||!E.words[i])return;
@@ -1010,7 +1037,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 function gbarDraw(){const g=document.getElementById('gbar');if(!g)return;if(!S.unlocked||!S.canEdit||!S.loaded){g.hidden=true;return}g.hidden=false;
   const view=E?'edit':S.set?'study':S.trashOpen?'trash':S.scoresOpen?'scores':'home',n=trashItems().length,path=S.folder&&S.folders.get(S.folder)?pathOf(S.folder).join(' / '):'';
   const b=(to,label,cls)=>`<button class="${cls||''}${view===to?' on':''}" data-a="gnav" data-to="${to}">${label}</button>`;
-  const html=`<div class="in">${b('home','Word Sets')}${b('newfolder','+ New folder','pri')}${b('new','+ New set')}${b('import','Import file')}${b('scores','Score log')}${b('trash','Trash'+(n?' ('+n+')':''))}${b('openfile','Open word set file')}<span class="loc">${view==='home'&&path?'New items go into: <b>'+esc(path)+'</b>':''}</span></div>`;
+  const html=`<div class="in">${b('home','🏠 Word Sets Home')}${b('newfolder','+ New folder','pri')}${b('new','+ New set')}${b('import','Import file')}${b('scores','Score log','gy')}${b('trash','Trash'+(n?' ('+n+')':''))}${b('openfile','Open word set file')}<span class="loc">${view==='home'&&path?'New items go into: <b>'+esc(path)+'</b>':''}</span></div>`;
   if(g.innerHTML!==html)g.innerHTML=html}
 new MutationObserver(()=>gbarDraw()).observe(document.getElementById('app'),{childList:true});
 /* keyboard help: 2-beolsik Korean <-> QWERTY */
@@ -1073,7 +1100,7 @@ async function act(a,b){
   case'dictown':{closeModal();const f=document.querySelector(`[data-k=en][data-i="${DI.i}"]`);if(f)f.focus();break}
   case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){pullEdit();E.words[DI.i].en=d.def;closeModal();drawEdit();koNext(DI.i)}break}
   case'picmenu':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;PS.i=i;
-    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures, emoji icons and Google Images</span></button></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
+    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>Pictures, GIFs or short videos (MP4) from this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures, GIFs, short clips, emoji icons and Google Images</span></button></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
   case'picgo':picOpen(PS.i,b.dataset.t);break;
   case'plinkok':linkPic($('#plink').value);break;
   case'picfind':pullEdit();picOpen(+b.dataset.i);break;
@@ -1081,7 +1108,7 @@ async function act(a,b){
     PS.tab=b.dataset.t;PS.msg='';picDraw();if(PS.tab==='search'&&!PS.res.length&&PS.q)picSearch();break}
   case'picq':{const q=$('#psq');if(q)q.value=b.dataset.q;picSearch();break}
   case'picsearch':picSearch();break;
-  case'picuse':{const r=PS.res[+b.dataset.k];if(r)await picSet(r.icon?[r.url,r.thumb]:[r.thumb,r.url],b);break}
+  case'picuse':{const r=PS.res[+b.dataset.k];if(r)await picSet(r.anim?['direct:'+r.url]:r.icon?[r.url,r.thumb]:[r.thumb,r.url],b);break}
   case'picgen':{PS.prompt=($('#pap').value||'').trim();PS.style=$('#pas').value;if(!PS.prompt){$('#psm').textContent='Type what to draw';break}
     const my=++PS.n,i=PS.i;PS.busy=true;PS.msg='Creating the picture… (about 10–20 seconds)';picDraw();
     try{const j=await api('genImage',{prompt:STY[PS.style]+': '+PS.prompt+'. One subject, centered, plain white background, no text, no letters, no words, friendly for young children.'});const d=await thumb(j.data,520);if(!d)throw{code:'ai_failed'};
