@@ -161,7 +161,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 </div></header>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 M</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 P</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -232,7 +232,7 @@ var mode='cards',C,P,T;
 function shell(){app.innerHTML='<div class="tabs">'+[['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({cards:cards,spell:spell,test:test})[mode]()}
 function cards(){C={o:range(W.length),i:0,f:false};drawC()}
 function drawC(){var w=W[C.o[C.i]];
- $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+pic(w)+(C.f?mean(w,true):'<div class="word">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row" style="margin-top:10px"><button data-a="shuf">Shuffle</button></div>'}
+ $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f?pic(w)+mean(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row" style="margin-top:10px"><button data-a="shuf">Shuffle</button></div>'}
 function spell(sub){var ix=sub||range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
 function missN(){return Object.keys(P.miss).length}
 function drawS(){var st=$('#st');
@@ -493,10 +493,10 @@ function drawScores(){
   const rows=all.filter(r=>(!f||r.set===f)&&(!bf||r.branch===bf)).reverse();
   app.innerHTML=`<div class="head"><button class="ghost" data-a="home">← Back</button><h2>Score log</h2>
   <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button></div></div>
-  <div class="row" style="margin-bottom:10px"><label class="f" style="width:150px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="flex:1;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><span class="note">${rows.length} ${rows.length===1?'record':'records'} · newest first</span></div>
+  <div class="row" style="margin-bottom:10px"><label class="f" style="width:150px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="flex:1;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><span class="note">${rows.length} ${rows.length===1?'record':'records'} · newest first · <span style="background:#d9f7d6;padding:1px 6px;border-radius:6px">100</span> <span style="background:#fff6c4;padding:1px 6px;border-radius:6px">90–99</span></span></div>
   ${['대치','압구정'].map(b=>{const x=(S.sheets||{})[b];return`<p class="note" style="margin:2px 0">${b} scores are recorded to <b>${x?esc(x.title):'a new file (made at the first score)'}</b>${x?` · <a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit" target="_blank" rel="noopener">Open</a>`:''} · <button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick" data-b="${b}">Change file</button></p>`}).join('')}
   ${S.scoreErr?`<p class="note" style="color:var(--bad)">${esc(S.scoreErr)}</p>`:''}<div style="height:10px"></div>
-  ${rows.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Time</th><th>Branch</th><th>Stage</th><th>Class time</th><th>Name</th><th>Set</th><th style="text-align:right">Score</th><th style="text-align:right">Correct</th><th>Mode</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="white-space:nowrap">${esc(r.time)}</td><td>${esc(r.branch)}</td><td>${esc(r.stage)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${esc(r.set)}</td><td style="text-align:right"><b>${r.score}</b></td><td style="text-align:right;white-space:nowrap">${r.ok} / ${r.total}</td><td>${esc(r.mode)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${scoreCache?'No test scores yet.':'Loading scores…'}</div>`}`;
+  ${rows.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Time</th><th>Branch</th><th>Stage</th><th>Class time</th><th>Name</th><th>Set</th><th style="text-align:right">Score</th><th style="text-align:right">Correct</th><th>Mode</th></tr></thead><tbody>${rows.map(r=>`<tr${+r.score>=100?' style="background:#d9f7d6"':+r.score>=90?' style="background:#fff6c4"':''}><td style="white-space:nowrap">${esc(r.time)}</td><td>${esc(r.branch)}</td><td>${esc(r.stage)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${esc(r.set)}</td><td style="text-align:right"><b>${r.score}</b></td><td style="text-align:right;white-space:nowrap">${r.ok} / ${r.total}</td><td>${esc(r.mode)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${scoreCache?'No test scores yet.':'Loading scores…'}</div>`}`;
   $('#scf').onchange=e=>{S.scoreFilter=e.target.value;drawScores()};$('#scb').onchange=e=>{S.scoreBranch=e.target.value;drawScores()};
 }
 const scoreTable=()=>{const f=S.scoreFilter;return[['Time','Branch','Stage','Class time','Name','Set','Score','Correct','Total','Mode'],...(scoreCache||[]).filter(r=>(!f||r.set===f)&&(!S.scoreBranch||r.branch===S.scoreBranch)).map(r=>[r.time,r.branch,r.stage,r.cls,r.name,r.set,r.score,r.ok,r.total,r.mode])]};
@@ -646,7 +646,7 @@ function cards(){C={order:S.set.words.map((_,i)=>i),i:0,flip:false,meanFirst:fal
 function drawCard(){
   const w=S.set.words[C.order[C.i]];
   const pic=img(w.img)?`<div class="pic"><img alt="" src="${esc(w.img)}"></div>`:'';
-  const front=`${pic}<div class="word en">${esc(w.w)}</div><button class="spk" data-a="say" aria-label="Listen">${SPK}</button>`;
+  const front=`<div class="word en" style="font-size:clamp(40px,7vw,64px)">${esc(w.w)}</div><button class="spk" data-a="say" aria-label="Listen">${SPK}</button>`;
   const back=`${pic}${meanHtml(w,true)}`;
   $('#stage').innerHTML=`<div class="prog"><i style="width:${(C.i+1)/C.order.length*100}%"></i></div>
   <div class="flip ${C.flip?'on':''}" id="flip" tabindex="0" aria-label="Flip card"><div class="fc">
@@ -885,6 +885,22 @@ async function picSet(urls,b){const i=PS.i;b.disabled=true;const m=$('#psm');if(
   if(!d){b.disabled=false;if($('#psm'))$('#psm').textContent=err&&err.code==='unknown_action'?'Saving web pictures needs the new Apps Script code. Ask the director to update it.':'Could not get this picture. Try another one.';return}
   E.words[i].img=d;closeModal();drawEdit();toast('Picture added. Tap Save when you are done.')}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='psq'||e.target.id==='pap')){e.preventDefault();$(e.target.id==='psq'?'[data-a=picsearch]':'[data-a=picgen]')?.click()}});
+/* a picture from a pasted link or a copied picture */
+function linkUrl(u){u=String(u||'').trim();if(/^data:image\//.test(u))return u;
+  try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))return '';
+    const g=x.searchParams.get('imgurl')||x.searchParams.get('mediaurl')||x.searchParams.get('url');if(g&&/^https?:\/\//.test(g)&&/(google|bing|naver|daum)\./.test(x.hostname))return g;
+    if(x.protocol==='http:')x.protocol='https:';return x.href}catch{return ''}}
+async function linkPic(raw){const i=PS.i,m=$('#plm'),u=linkUrl(raw);if(!E||!E.words[i])return;
+  if(!u){if(m)m.textContent='Paste a link that starts with https://';return}
+  if(m)m.textContent='Adding the picture…';const ok=$('[data-a=plinkok]');if(ok)ok.disabled=true;let d='';
+  try{d=/^data:/.test(u)?await thumb(u,520):await picData(u)}catch(e){d='';if(e&&e.code==='unknown_action'&&m){m.textContent='Picture links need the new Apps Script code.';if(ok)ok.disabled=false;return}}
+  if(!E||!E.words[i])return;
+  if(!d){if(ok)ok.disabled=false;if(m)m.innerHTML='Could not get a picture from this link. It may be a web page, not a picture: right-click the picture → <b>Copy image address</b>.';return}
+  E.words[i].img=d;closeModal();drawEdit();toast('Picture added. Tap Save when you are done.')}
+document.addEventListener('paste',async e=>{if(!E||!$('#plink')||!$('#modal').classList.contains('on'))return;const cd=e.clipboardData;if(!cd)return;
+  const f=[...(cd.files||[])].find(x=>/^image\//.test(x.type));
+  if(f){e.preventDefault();const i=PS.i,m=$('#plm');if(m)m.textContent='Adding the picture…';const d=await shrinkFile(f);if(!d){if(m)m.textContent='Could not read this picture.';return}if(E&&E.words[i]){E.words[i].img=d;closeModal();drawEdit();toast('Picture added. Tap Save when you are done.')}return}
+  const t=(cd.getData('text/plain')||'').trim();if(/^(https?:\/\/|data:image\/)\S+$/.test(t)){e.preventDefault();$('#plink').value=t.length>300?t.slice(0,300)+'…':t;linkPic(t)}});
 /* select several sets / folders and act on them together */
 S.sel=new Set();
 const ck=k=>`<label class="ck" title="Select"><input type="checkbox" data-sel="${esc(k)}" ${S.sel.has(k)?'checked':''} aria-label="Select"></label>`;
@@ -926,8 +942,10 @@ async function act(a,b){
   case'dictown':{closeModal();const f=document.querySelector(`[data-k=en][data-i="${DI.i}"]`);if(f)f.focus();break}
   case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){pullEdit();E.words[DI.i].en=d.def;closeModal();drawEdit();koNext(DI.i)}break}
   case'picmenu':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;PS.i=i;
-    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures on the web</span></button></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
+    openModal(`<h3 style="margin:0">Picture for “${esc(w.w||'word '+(i+1))}”</h3><div class="pmenu"><button data-a="picup"><i>📁</i><b>Upload</b><span>From this computer or tablet</span></button><button data-a="picgo" data-t="search"><i>🔍</i><b>Find</b><span>Search free pictures on the web</span></button></div>
+    <div class="f" style="margin:0"><span style="font-weight:700">Or paste a picture link (URL) or a copied picture</span><div class="row" style="flex-wrap:nowrap"><input id="plink" placeholder="https://… (Cmd+V / Ctrl+V)" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="pri" data-a="plinkok">Add</button></div><p class="note" id="plm" style="margin:4px 0 0">On a web page: right-click the picture → <b>Copy image address</b> (or <b>Copy image</b>), then paste here.</p></div><div class="row" style="justify-content:flex-end">${img(w.img)?'<button data-a="picclear" style="color:var(--bad)">Remove picture</button>':''}<button data-a="close">Cancel</button></div>`);break}
   case'picgo':picOpen(PS.i,b.dataset.t);break;
+  case'plinkok':linkPic($('#plink').value);break;
   case'picfind':pullEdit();picOpen(+b.dataset.i);break;
   case'pictab':{if(PS.tab==='ai'){const p=$('#pap');if(p)PS.prompt=p.value;const st=$('#pas');if(st)PS.style=st.value}else{const q=$('#psq');if(q)PS.q=q.value}
     PS.tab=b.dataset.t;PS.msg='';picDraw();if(PS.tab==='search'&&!PS.res.length&&PS.q)picSearch();break}

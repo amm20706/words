@@ -66,7 +66,7 @@ button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="tpl" href="teacher.html">Teacher page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-06 M</p>
+<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 P</p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -89,7 +89,7 @@ var mode=startMode||'cards',C,P,T;
 function shell(){app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px"><a class="back" href="#">\u2190 All sets</a><b>'+esc(D.title)+'</b></div><div class="tabs"'+(testOnly?' hidden':'')+'>'+[['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({cards:cards,spell:spell,test:test})[mode]()}
 function cards(){C={o:range(W.length),i:0,f:false};drawC()}
 function drawC(){var w=W[C.o[C.i]];
- $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+pic(w)+(C.f?mean(w,true):'<div class="word">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row" style="margin-top:10px"><button data-a="shuf">Shuffle</button></div>'}
+ $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f?pic(w)+mean(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row" style="margin-top:10px"><button data-a="shuf">Shuffle</button></div>'}
 function spell(sub){var ix=sub||range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
 function missN(){return Object.keys(P.miss).length}
 function drawS(){var st=$('#st');
@@ -163,7 +163,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-06 M · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-07 P · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
