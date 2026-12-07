@@ -166,7 +166,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AB</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AC</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -209,6 +209,7 @@ td img{width:46px;height:46px;object-fit:cover;border-radius:8px;display:block}
 .note{color:var(--mute);font-size:14px}
 #static{max-width:760px;margin:auto;padding:16px}
 .flip{cursor:pointer;user-select:none}
+.kbh{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#fff6c4;border:1px solid #f3d27a;font-size:15px;color:#5b4a00}.kbh b{font-size:18px;color:#3a2f00}
 </style></head>
 <body>
 <header class="top"><div class="bar"><div class="logo">NE</div><div><h1>__TITLE__</h1><small>NE Words · __COUNT__ words</small></div></div></header>
@@ -244,7 +245,7 @@ function drawS(){var st=$('#st');
  if(!P.q.length){var sc=Math.round((P.n-missN())/P.n*100);st.innerHTML='<div class="score"><div>Spelling practice complete</div><b>'+sc+'</b><div>Score (out of 100) · first try '+(P.n-missN())+' / '+P.n+'</div></div><div class="row" style="margin-top:12px">'+(missN()?'<button class="acc" data-a="spmiss">Practice missed words</button>':'')+'<button data-a="sp">Start over</button><button class="pri" data-a="gotest">Take the test</button></div>';return}
  var w=W[P.q[0]];st.innerHTML='<div class="prog"><i style="width:'+(P.done/P.n*100)+'%"></i></div><div class="card">'+pic(w)+mean(w,true)+'<button class="spk" data-a="sayq">&#128264;</button><div id="df" class="diff"></div><input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word"><div class="msg" id="msg"></div><div class="row"><button data-a="idk">I don\'t know</button><button class="pri" data-a="check">Check</button></div></div><p class="note" style="text-align:center">Correct '+P.done+' / '+P.n+(missN()?' · Missed '+missN():'')+'</p>';$('#ans').focus()}
 function wrongS(v,w){P.copy=true;P.miss[P.q[0]]=1;var d='';if(v.trim()){d='<div class="note">Your answer</div>';for(var i=0;i<w.w.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(w.w.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>w.w.length)d+='<span class="x">'+esc(v.slice(w.w.length))+'</span>'}$('#df').innerHTML=d;var m=$('#msg');m.className='msg bad';m.innerHTML='Answer: <span style="font-size:24px">'+esc(w.w)+'</span> — type it to continue';var a=$('#ans');a.value='';a.className='ans bad';a.focus();say(w.w)}
-function checkS(){var w=W[P.q[0]],a=$('#ans'),v=a.value,m=$('#msg');
+function checkS(){var w=W[P.q[0]],a=$('#ans'),v=fixAns(),m=$('#msg');
  if(P.copy){if(norm(v)===norm(w.w)){P.q.push(P.q.shift());P.copy=false;drawS()}else{m.className='msg bad';m.textContent='Type it exactly as shown to continue'}return}
  if(!v.trim())return;if(norm(v)===norm(w.w)){a.className='ans ok';m.className='msg ok';m.textContent='Correct!';say(w.w);P.q.shift();P.done++;a.disabled=true;setTimeout(drawS,900)}else wrongS(v,w)}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
@@ -277,11 +278,21 @@ function act(a,b){
  case'gotest':mode='test';shell();break;
  case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showEn=$('#te').checked||T.noPic;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};awStart();drawQ();break;
  case'tidk':T.idk[T.i]=1;T.a[T.i]='';drawQ();say(W[T.o[T.i]].w);break;
- case'tnext':if(T.idk[T.i]||T.chk[T.i]){T.i++;drawQ();break}var tv=$('#ans').value;if(!tv.trim()){var qm=document.getElementById('qm');if(qm)qm.textContent="Type your answer, or tap I don't know";break}T.a[T.i]=tv;T.chk[T.i]=1;drawQ();say(W[T.o[T.i]].w);break;
- case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=$('#ans').value;T.i--;drawQ();break;
+ case'tnext':if(T.idk[T.i]||T.chk[T.i]){T.i++;drawQ();break}var tv=fixAns();if(!tv.trim()){var qm=document.getElementById('qm');if(qm)qm.textContent="Type your answer, or tap I don't know";break}T.a[T.i]=tv;T.chk[T.i]=1;drawQ();say(W[T.o[T.i]].w);break;
+ case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=fixAns();T.i--;drawQ();break;
  case'tmissp':var mm=T.miss;mode='spell';shell();spell(mm);break;case'tmisst':var mt=T.miss;mode='test';shell();test(mt);break;
  }}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled){act(b.getAttribute('data-a'),b);return}var f=e.target.closest('#fc');if(f){C.f=!C.f;drawC()}});
+var KB_T={},KB_C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',KB_V='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',KB_F='-ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ',KB_S={'ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ','ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
+'rㄱ Rㄲ sㄴ eㄷ Eㄸ fㄹ aㅁ qㅂ Qㅃ tㅅ Tㅆ dㅇ wㅈ Wㅉ cㅊ zㅋ xㅌ vㅍ gㅎ kㅏ oㅐ Oㅒ iㅑ jㅓ pㅔ Pㅖ uㅕ hㅗ yㅛ nㅜ bㅠ mㅡ lㅣ'.split(' ').forEach(function(p){KB_T[p.charAt(1)]=p.charAt(0)});
+function kbJ(j){var s=KB_S[j];return s?KB_T[s.charAt(0)]+KB_T[s.charAt(1)]:(KB_T[j]||j)}
+function kbEn(t){var o='';for(var i=0;i<t.length;i++){var c=t.charAt(i),n=t.charCodeAt(i)-0xAC00;if(n>=0&&n<11172){o+=kbJ(KB_C.charAt(Math.floor(n/588)))+kbJ(KB_V.charAt(Math.floor(n%588/28)));if(n%28)o+=kbJ(KB_F.charAt(n%28))}else o+=kbJ(c)}return o}
+var KB_HAN=/[ㄱ-ㆎ가-힣]/;
+function fixAns(){var a=$('#ans');if(!a)return '';var v=a.value;if(KB_HAN.test(v)&&!/[A-Za-z]/.test(v)){v=kbEn(v);a.value=v}var h=document.getElementById('kbh');if(h)h.parentNode.removeChild(h);return v}
+document.addEventListener('input',function(e){var t=e.target;if(t.id!=='ans')return;var h=document.getElementById('kbh'),on=KB_HAN.test(t.value)&&!/[A-Za-z]/.test(t.value);
+ if(!on){if(h)h.parentNode.removeChild(h);return}
+ if(!h){h=document.createElement('div');h.id='kbh';h.className='kbh';t.parentNode.insertBefore(h,t.nextSibling)}
+ h.innerHTML='&#9000; Korean keyboard is on (한/영). Your answer will be read as: <b>'+esc(kbEn(t.value))+'</b>'});
 document.addEventListener('keydown',function(e){if(e.target.id==='ans'&&e.key==='Enter'){e.preventDefault();if(mode==='spell')checkS();else if(mode==='test')act('tnext')}else if(mode==='cards'&&e.target.tagName!=='INPUT'){if(e.key==='ArrowRight')act('next');if(e.key==='ArrowLeft')act('prev');if(e.key===' '){e.preventDefault();C.f=!C.f;drawC()}}});
 shell();
 })();
