@@ -166,7 +166,7 @@ button.ph{padding:0!important;min-height:0!important;font-weight:500;background:
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AA</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-07 AB</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -819,6 +819,14 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b)});
 /* English-English meanings: Free Dictionary API, then Wiktionary, then the server */
+/* remembered look-ups: in this tab, and for 7 days in this browser */
+const LK=new Map();
+function lk(k,f){if(LK.has(k))return LK.get(k);
+  try{const v=JSON.parse(localStorage.getItem('ne-lk:'+k)||'null');if(v&&Date.now()-v.t<7*864e5){const p=Promise.resolve(v.d);LK.set(k,p);return p}}catch{}
+  const p=f();LK.set(k,p);
+  p.then(d=>{if(d&&(!Array.isArray(d)||d.length)){try{localStorage.setItem('ne-lk:'+k,JSON.stringify({t:Date.now(),d}))}catch{try{Object.keys(localStorage).filter(x=>x.startsWith('ne-lk:')).forEach(x=>localStorage.removeItem(x))}catch{}}}else LK.delete(k)},()=>LK.delete(k));
+  return p}
+const dictFetch=w=>{w=String(w||'').trim().toLowerCase();return lk('d'+(S.mw?1:0)+':'+w,()=>dictFetch0(w))};
 const DI={i:0,word:'',defs:[],msg:'',n:0};
 const dictLinks=(w,ko)=>{w=encodeURIComponent(String(w||'').trim().toLowerCase());if(!w)return '';const L=ko?[['Naver','https://en.dict.naver.com/#/search?query='+w,'dict.naver.com'],['Daum','https://dic.daum.net/search.do?dic=eng&q='+w,'dic.daum.net']]:[['Merriam-Webster','https://www.merriam-webster.com/dictionary/'+w,'merriam-webster.com'],["Oxford Learner's",'https://www.oxfordlearnersdictionaries.com/search/english/?q='+w,'oxfordlearnersdictionaries.com'],['Cambridge','https://dictionary.cambridge.org/dictionary/english/'+w,'dictionary.cambridge.org']];
   return `<div class="dlinks"><span>Open in ${ko?'Korean':'English'} dictionary:</span>${L.map(([n,u,d])=>`<a class="dlink" href="${u}" target="_blank" rel="noopener"><img alt="" width="20" height="20" src="https://www.google.com/s2/favicons?domain=${d}&sz=64" onerror="this.remove()"><b>${n}</b></a>`).join('')}</div>`};
@@ -829,16 +837,23 @@ function koWiki(txt){const out=[],seen=new Set();let gloss='';
     if(/\{\{(checktrans-top|trans-see)/.test(line))gloss='';
     if(/^\*:?\s*Korean\s*:/.test(line))for(const x of line.matchAll(/\{\{tt?\+?\|ko\|([^}|]+)/g)){const k=x[1].replace(/\[\[|\]\]/g,'').trim();if(/[가-힣]/.test(k)&&!seen.has(k+'|'+gloss)){seen.add(k+'|'+gloss);out.push({ko:k,from:gloss})}}}
   return out}
-async function koFetch(word,en){const out=[],seen=new Set();const add=(k,from)=>{k=String(k||'').trim();if(!k||seen.has(k)||out.length>=20)return;seen.add(k);out.push({ko:k,from})};
-  let wiki='',srv=null;const w=word.toLowerCase();
-  try{const g=async p=>{const r=await fetch('https://en.wiktionary.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&origin=*&page='+encodeURIComponent(p));if(!r.ok)return '';const j=await r.json();return (j.parse&&j.parse.wikitext)||''};
-    wiki=await g(w);if(/see translation subpage/i.test(wiki))wiki+='\n'+await g(w+'/translations')}catch{wiki=null}
-  try{srv=await api('ko',{word,en,wiki:wiki===null})}catch{}
-  if(wiki===null&&srv)wiki=srv.wiki||'';
+async function koBase0(word){const w=word.toLowerCase(),out=[],seen=new Set();const add=(k,from)=>{k=String(k||'').trim();if(!k||seen.has(k)||out.length>=20)return;seen.add(k);out.push({ko:k,from})};
+  const g=async p=>{const r=await fetch('https://en.wiktionary.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&origin=*&page='+encodeURIComponent(p));if(!r.ok)return '';const j=await r.json();return (j.parse&&j.parse.wikitext)||''};
+  /* Wiktionary (page + translation page) and Google Translate of the word, all at the same time */
+  const wikiP=Promise.all([g(w),g(w+'/translations').catch(()=>'')]).then(([x,y])=>x+(/see translation subpage/i.test(x)?'\n'+y:'')).catch(()=>null);
+  const srvP=api('ko',{word}).catch(()=>null);
+  let [wiki,srv]=await Promise.all([wikiP,srvP]);
+  if(wiki===null){try{const j=await api('ko',{word,wiki:true});wiki=j.wiki||'';if(!srv)srv=j}catch{wiki=''}}
   for(const x of koWiki(wiki))add(x.ko,x.from?'Wiktionary · '+x.from:'Wiktionary');
   if(srv&&srv.word)add(srv.word,'Google Translate of the word');
-  if(srv&&srv.en)add(srv.en,'Google Translate of the English meaning');
   return out}
+const koBase=w=>{w=String(w||'').trim();return lk('k:'+w.toLowerCase(),()=>koBase0(w))};
+const koEn=en=>{en=String(en||'').trim();return en?lk('e:'+en,()=>api('ko',{en}).then(j=>j.en||'')):Promise.resolve('')};
+async function koFetch(word,en){const a=await koBase(word),t=await koEn(en);return t&&!a.some(o=>o.ko===t)?a.concat([{ko:t,from:'Google Translate of the English meaning'}]):a}
+/* start looking up as soon as the word (or the English meaning) is typed */
+document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset)return;const v=String(t.value||'').trim();
+  if(t.dataset.k==='w'&&v&&v.length<=60){dictFetch(v);koBase(v)}
+  if(t.dataset.k==='en'&&v)koEn(v)});
 function koDraw(){const w=E.words[KO.i];if(!w)return;
   openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">Korean meaning of “${esc(KO.word)}”</h3><button data-a="koown">Type my own</button></div>
   ${dictLinks(KO.word,1)}${KO.en?`<p class="note" style="margin:0">English meaning: ${esc(KO.en)}</p>`:''}<p class="note" id="km" style="margin:0">${esc(KO.msg)}</p>
@@ -847,8 +862,13 @@ function koDraw(){const w=E.words[KO.i];if(!w)return;
   const mb=$('#mbox');mb.style.maxWidth='620px';mb.style.maxHeight='92vh';mb.style.overflow='auto'}
 async function koLook(i){const w=E.words[i];if(!w)return;KO.i=i;KO.word=String(w.w||'').trim();KO.en=String(w.en||'').trim();KO.opts=[];
   if(!KO.word){KO.msg='Type the English word in this row first.';koDraw();return}
-  const my=++KO.n;KO.msg='Looking up…';koDraw();const opts=await koFetch(KO.word,KO.en);if(my!==KO.n||!$('#km'))return;
-  KO.opts=opts;KO.msg=opts.length?'Tap the Korean meaning you want, then edit it if you like.':'No Korean meanings found. Tap Type my own.';koDraw()}
+  const my=++KO.n,enP=koEn(KO.en);KO.msg='Looking up…';koDraw();
+  const base=await koBase(KO.word);if(my!==KO.n||!$('#km'))return;
+  const ok='Tap the Korean meaning you want, then edit it if you like.',none='No Korean meanings found. Tap Type my own.';
+  KO.opts=base.slice();KO.msg=KO.en?(base.length?ok+' (Adding the translation of the English meaning…)':'Looking up…'):(base.length?ok:none);koDraw();
+  if(!KO.en)return;const t=await enP;if(my!==KO.n||!$('#km'))return;
+  if(t&&!KO.opts.some(o=>o.ko===t))KO.opts.push({ko:t,from:'Google Translate of the English meaning'});
+  KO.msg=KO.opts.length?ok:none;koDraw()}
 const koNext=i=>{const w=E&&E.words[i];if(w&&String(w.w||'').trim()&&!String(w.ko||'').trim()&&dictAuto())koLook(i);else{const f=document.querySelector(`[data-k=ko][data-i="${i}"]`);if(f)f.focus()}};
 document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset||t.dataset.k!=='en')return;const i=+t.dataset.i,at=Date.now();
   setTimeout(()=>{if(!E||!document.contains(t)||S.actAt>=at||$('#modal').classList.contains('on'))return;const w=E.words[i];if(!w||!String(w.en||'').trim()||String(w.ko||'').trim()||!dictAuto())return;pullEdit();koLook(i)},250)});
@@ -858,7 +878,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset||t.dat
   setTimeout(()=>{const w=E&&E.words[i];if(!w||!document.contains(t)||S.actAt>=at)return;const v=String(w.w||'').trim();
     if(!v||String(w.en||'').trim()||!dictAuto()||$('#modal').classList.contains('on'))return;pullEdit();DI.i=i;DI.word=v;DI.defs=[];DI.msg='';dictLook()},250)});
 const dclean=x=>String(x||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
-async function dictFetch(w){const out=[],seen=new Set();const add=(p,d,e,src)=>{d=dclean(d);e=dclean(e);if(!d||seen.has(d)||out.length>=16)return;seen.add(d);out.push({pos:p||'',def:d,ex:e,src:src||''})};
+async function dictFetch0(w){const out=[],seen=new Set();const add=(p,d,e,src)=>{d=dclean(d);e=dclean(e);if(!d||seen.has(d)||out.length>=16)return;seen.add(d);out.push({pos:p||'',def:d,ex:e,src:src||''})};
   if(S.mw){try{const j=await api('dict',{word:w});for(const x of j.defs||[])add(x.pos,x.def,x.ex,x.src)}catch{}if(out.some(x=>x.src))return out;out.length=0;seen.clear()}
   try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));if(r.ok){const j=await r.json();for(const e of j)for(const m of e.meanings||[])for(const x of m.definitions||[])add(m.partOfSpeech,x.definition,x.example)}else if(r.status!==404)throw 0}catch{}
   if(!out.length){try{const r=await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(w));if(r.ok){const j=await r.json();for(const m of j.en||[])for(const x of m.definitions||[])add(m.partOfSpeech,x.definition,(x.examples||[])[0])}}catch{}}
@@ -881,10 +901,10 @@ const STYN={cartoon:'Cartoon',photo:'Photo',watercolor:'Watercolor',icon:'Simple
 function picOpen(i,tab){const w=E.words[i];if(!w)return;PS.i=i;PS.tab=tab||'search';PS.q=w.w||w.en||w.ko||'';PS.res=[];PS.msg=PS.q?'':'Type a word to search.';PS.ai='';PS.prompt=(w.w||'')+(w.en?' ('+w.en+')':'');PS.kind='';picDraw();if(PS.q&&PS.tab==='search')picSearch()}
 function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button class="${PS.tab===k?'pri':''}" data-a="pictab" data-t="${k}">${l}</button>`;let body='';
   if(PS.tab==='search')body=`<div class="row"><input id="psq" value="${esc(PS.q)}" placeholder="Search (English works best)" style="flex:1;min-width:160px"><button class="pri" data-a="picsearch">Search</button></div>
-  <div class="row" style="gap:6px">${[w.w,w.en,w.ko].filter(Boolean).map(x=>`<button class="ghost" data-a="picq" data-q="${esc(x)}" style="min-height:32px;font-size:13px">${esc(x.length>36?x.slice(0,36)+'…':x)}</button>`).join('')}<label class="row" style="gap:6px;font-size:14px;margin-left:auto;font-weight:700">Source<select id="psrc" style="min-height:38px;width:auto;padding:0 10px">${(S.px?[['px:illustration','Pixabay · Illustrations'],['px:photo','Pixabay · Photos'],['px:vector','Pixabay · Clip art'],['px:all','Pixabay · All']]:[]).concat([['ov:','Openverse · All'],['ov:illustration','Openverse · Illustrations']]).map(([v,l])=>`<option value="${v}" ${PS.src===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
+  <div class="row" style="gap:6px">${[w.w,w.en,w.ko].filter(Boolean).map(x=>`<button class="ghost" data-a="picq" data-q="${esc(x)}" style="min-height:32px;font-size:13px">${esc(x.length>36?x.slice(0,36)+'…':x)}</button>`).join('')}</div>
   <p class="note" id="psm" style="margin:0">${esc(PS.msg)}</p>
   <div class="pgrid">${PS.res.map((r,k)=>`<button class="pimg" data-a="picuse" data-k="${k}" title="${esc(r.title||'')}"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.thumb)}"><span>${esc(r.license||'')}${r.source?' · '+esc(r.source):''}</span></button>`).join('')}</div>
-  <p class="note" style="margin:0;font-size:12px">${String(PS.src||'').startsWith('px')?'Pictures from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a> (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).'}${S.px?'':' For better pictures, the director can add a free Pixabay key (PIXABAY_KEY).'}</p>`;
+  <p class="note" style="margin:0;font-size:12px">${String(PS.src||'').startsWith('px')?'Pictures from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a> (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).'+(S.px?'':' <b>Pixabay is not connected yet:</b> the director adds the free key PIXABAY_KEY in Apps Script.')}</p>`;
   else if(!S.ai)body=`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:14px 16px;line-height:1.6"><b>AI pictures are not set up yet.</b><br>They use Google Gemini (about US$0.04 per picture). The director adds a Gemini API key in Apps Script: Project Settings → Script properties → <b>GEMINI_KEY</b>.</div>`;
   else body=`<label class="f">What to draw (English works best)<input id="pap" value="${esc(PS.prompt)}"></label>
   <div class="row"><select id="pas" style="flex:1;min-width:140px">${Object.keys(STY).map(k=>`<option value="${k}" ${PS.style===k?'selected':''}>${STYN[k]}</option>`).join('')}</select><button class="pri" data-a="picgen" ${PS.busy?'disabled':''}>${PS.busy?'Creating…':PS.ai?'Make another':'Create picture'}</button>${PS.ai&&!PS.busy?'<button class="acc" data-a="picaiuse">Use this picture</button>':''}</div>
@@ -893,13 +913,14 @@ function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button cl
   openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Picture for “${esc(w.w||'word '+(PS.i+1))}”</h3><button data-a="close">Close</button></div><div class="row" style="gap:6px"><button data-a="picup">Upload from computer instead</button>${img(w.img)?'<button data-a="picclear" style="color:var(--bad);margin-left:auto">Remove picture</button>':''}</div>${body}`);
   const mb=$('#mbox');mb.style.maxWidth='920px';mb.style.maxHeight='92vh';mb.style.overflow='auto';
 }
-async function picSearch(){const qi=$('#psq');if(qi)PS.q=qi.value.trim();const ss=$('#psrc');if(ss)PS.src=ss.value;if(!PS.src||(PS.src.startsWith('px')&&!S.px))PS.src=S.px?'px:illustration':'ov:';PS.kind=PS.src.split(':')[1]||'';if(!PS.q)return;
+async function picSearch(){const qi=$('#psq');if(qi)PS.q=qi.value.trim();PS.src=S.px?'px:all':'ov:';PS.kind=PS.src.split(':')[1]||'';if(!PS.q)return;
   const my=++PS.n;PS.res=[];PS.msg='Searching…';picDraw();let res=null;
-  if(PS.src.startsWith('px')){try{res=(await api('imgSearch',{q:PS.q,src:'pixabay',kind:PS.kind})).results||[]}catch(e){if(my!==PS.n)return;PS.msg=e&&e.code==='no_pixabay_key'?'Pixabay is not set up yet (no PIXABAY_KEY).':e&&e.code==='unknown_action'?'Picture search needs the new Apps Script code.':'Could not search right now. Wait a minute and try again.';if(E&&$('#psm'))picDraw();return}}
-  else try{const r=await fetch('https://api.openverse.org/v1/images/?page_size=20&mature=false&license_type=commercial&q='+encodeURIComponent(PS.q)+(PS.kind?'&category=illustration,digitized_artwork':''));if(!r.ok)throw 0;const j=await r.json();
+  if(PS.src.startsWith('px')){try{res=(await api('imgSearch',{q:PS.q,src:'pixabay',kind:PS.kind})).results||[]}catch(e){res=null}
+    if(my!==PS.n)return;if(!res||!res.length){res=null;PS.src='ov:'}}   /* Pixabay has nothing (or is not set up): use Openverse */
+  if(!res)try{const r=await fetch('https://api.openverse.org/v1/images/?page_size=20&mature=false&license_type=commercial&q='+encodeURIComponent(PS.q)+(PS.kind?'&category=illustration,digitized_artwork':''));if(!r.ok)throw 0;const j=await r.json();
     res=(j.results||[]).map(x=>({thumb:x.thumbnail||x.url,url:x.url,title:x.title||'',license:(String(x.license||'').toUpperCase()+' '+(x.license_version||'')).trim(),source:x.source||x.provider||''}))}catch{}
   if(!res){try{res=(await api('imgSearch',{q:PS.q,kind:PS.kind})).results||[]}catch(e){if(my!==PS.n)return;PS.msg=e&&e.code==='unknown_action'?'Picture search needs the new Apps Script code. Ask the director to update it.':'Could not search right now. Wait a minute and try again.';if(E&&$('#psm'))picDraw();return}}
-  if(my!==PS.n||!E||!$('#psm'))return;PS.res=res;PS.msg=res.length?'Tap a picture to use it.':'No pictures found. Try another word or another picture source.';picDraw()}
+  if(my!==PS.n||!E||!$('#psm'))return;PS.res=res;PS.msg=res.length?'Tap a picture to use it.':'No pictures found. Try another word (English works best).';picDraw()}
 async function picData(url){
   try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();if(!/^image\//.test(b.type))throw 0;const d=await shrinkFile(b);if(d)return d}catch{}
   const j=await api('fetchImage',{url});const d=await thumb(j.data,520);if(!d)throw{code:'web'};return d}
@@ -913,7 +934,6 @@ async function picSet(urls,b){const i=PS.i;b.disabled=true;const m=$('#psm');if(
   if(q&&q.length<=60){if(/[가-힣]/.test(q)){if(!String(w.ko||'').trim()&&!/[a-z]/i.test(q))w.ko=q}else if(!String(w.w||'').trim()){w.w=q;filled=true}}
   closeModal();drawEdit();toast(filled?`Picture added, and "${q}" was put in as the English word.`:'Picture added. Tap Save when you are done.');
   if(filled&&!String(w.en||'').trim()&&typeof dictAuto==='function'&&dictAuto()){DI.i=i;DI.word=q;DI.defs=[];DI.msg='';dictLook()}}
-document.addEventListener('change',e=>{if(e.target.id==='psrc'){PS.src=e.target.value;picSearch()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='psq'||e.target.id==='pap')){e.preventDefault();$(e.target.id==='psq'?'[data-a=picsearch]':'[data-a=picgen]')?.click()}});
 /* a picture from a pasted link or a copied picture */
 function linkUrl(u){u=String(u||'').trim();if(/^data:image\//.test(u))return u;
