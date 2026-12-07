@@ -64,14 +64,14 @@ button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
 body.locked{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.locked input{-webkit-user-select:text;user-select:text}body.locked .back,body.locked .tabs,body.locked header a,body.locked header button,body.locked #gohome{pointer-events:none;opacity:.35}:fullscreen{background:var(--bg);overflow:auto}:-webkit-full-screen{background:var(--bg);overflow:auto}::backdrop{background:var(--bg)}#lkov{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(20,10,40,.88);padding:20px}#lkov .lkbox{background:var(--card);color:var(--ink);border-radius:20px;padding:26px 24px;max-width:400px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;line-height:1.5}#lkov .lkbox button{min-width:220px}#lknote{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:101;display:none;background:#1d1530;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;max-width:92vw;text-align:center}.lkinfo{font-size:14px;line-height:1.5;background:#fff6dc;border:1px solid #f1d78a;color:#5b4a00;border-radius:12px;padding:10px 12px;text-align:left}
 .backbtn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 18px 0 8px;border-radius:14px;background:var(--p);color:#fff!important;border:none;font-weight:800;font-size:16px;box-shadow:0 4px 0 #3a1763;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-decoration:none!important;flex:none}.backbtn i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--p);font-size:20px;line-height:1;flex:none}.backbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #3a1763}body.locked .backbtn{pointer-events:none;opacity:.35}
 .pic video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}td video{width:46px;height:46px;object-fit:cover;border-radius:8px;display:block}
-.backbtn{background:linear-gradient(#22a3b8,#127d90)!important;box-shadow:0 5px 0 #0b5a68,0 8px 14px rgba(10,70,80,.28)!important;border:1px solid #0e6f80!important;text-shadow:0 1px 1px rgba(0,0,0,.25)}.backbtn i{color:#127d90!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}.backbtn:active{box-shadow:0 2px 0 #0b5a68!important;transform:translateY(3px)}
+.backbtn{background:linear-gradient(#c8f0d4,#a6e2b8)!important;color:#0f4f2c!important;box-shadow:0 4px 0 #6db585!important;border:1px solid #84c99b!important;text-shadow:none}.backbtn i{color:#1c7a45!important;background:#fff!important;box-shadow:none}.backbtn:active{box-shadow:0 2px 0 #6db585!important;transform:translateY(2px)}
 </style>
 </head>
 <body>
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="tpl" href="teacher.html">Teacher page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AO</p>
+<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AP</p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -208,7 +208,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-08 AO · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-08 AP · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
