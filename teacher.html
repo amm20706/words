@@ -164,6 +164,7 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 .pic video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}.ph video{width:100%;height:100%;object-fit:cover;pointer-events:none}td video{width:52px;height:52px;object-fit:cover;border-radius:8px;display:block}.pimg video{width:100%;aspect-ratio:1;flex:none;object-fit:cover;background:#f1edf8;pointer-events:none}.pimg{position:relative}.pmov{position:absolute;top:6px;left:6px;background:rgba(29,21,48,.78);color:#fff;font:800 11px/1 sans-serif;font-style:normal;padding:4px 6px;border-radius:6px;letter-spacing:.04em}
 #gbar .gy{background:var(--y);color:#2a1a00;border-color:#e3a900}#gbar .gy.on{outline:3px solid var(--p);outline-offset:1px}
 .pcols{display:flex;gap:12px;align-items:flex-start}.pcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px;background:#faf8fd;border:1px solid var(--line);border-radius:14px;padding:8px}.pcol.pc-p{flex:1.35 1 0}.pcol .pgh{margin:2px 4px 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}.pcol .pgh span{margin:0;flex-basis:100%}.pcn{font-size:12px;background:var(--p2);color:var(--p);border-radius:99px;padding:1px 8px}.pcol .pgrid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));max-height:max(220px,min(calc(92vh - 330px),560px))}@media(max-width:760px){.pcols{flex-direction:column}.pcol .pgrid{max-height:none}}
+.dlist{grid-auto-rows:max-content;align-content:start}.dlist>.dopt{flex:none;height:auto}.dopt i{white-space:normal;line-height:1.4}
 </style>
 </head>
 <body>
@@ -177,7 +178,7 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AZ</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BA</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -923,19 +924,33 @@ async function koFetch(word,en){const a=await koBase(word),t=await koEn(en);retu
 /* start looking up as soon as the word (or the English meaning) is typed */
 let pfT=0,warmAt=0;const warm=()=>{if(Date.now()-warmAt<120000)return;warmAt=Date.now();api('ping').catch(()=>{})};
 document.addEventListener('focusin',e=>{const t=e.target;if(E&&t.dataset&&t.dataset.k==='w')warm()});
-document.addEventListener('input',e=>{const t=e.target;if(!E||!t.dataset||t.dataset.k!=='w')return;clearTimeout(pfT);const v=t.value.trim().toLowerCase();if(!v||v.length<2||v.length>40||!/^[a-z][a-z' -]*$/.test(v))return;pfT=setTimeout(()=>{warmAt=Date.now();dictFetch(v)},500)});
+document.addEventListener('input',e=>{const t=e.target;if(!E||!t.dataset||t.dataset.k!=='w')return;clearTimeout(pfT);const v=t.value.trim().toLowerCase();if(!v||v.length<2||v.length>40||!/^[a-z][a-z' -]*$/.test(v))return;krShard(v[0]);pfT=setTimeout(()=>{warmAt=Date.now();dictFetch(v)},500)});
 document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset)return;const v=String(t.value||'').trim();
-  if(t.dataset.k==='w'&&v&&v.length<=60){dictFetch(v);koBase(v)}
+  if(t.dataset.k==='w'&&v&&v.length<=60){dictFetch(v);krLook(v).then(L=>{if(!L.length)koBase(v)})}
   if(t.dataset.k==='en'&&v)koEn(v)});
 function koDraw(){const w=E.words[KO.i];if(!w)return;
   openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">Korean meaning of “${esc(KO.word)}”</h3><button data-a="koown">Type my own</button></div>
   ${dictLinks(KO.word,1)}${KO.en?`<p class="note" style="margin:0">English meaning: ${esc(KO.en)}</p>`:''}<p class="note" id="km" style="margin:0">${esc(KO.msg)}</p>
   <div class="dlist" style="max-height:min(50vh,420px);overflow-y:auto;padding:3px">${KO.opts.map((o,k)=>`<button class="dopt" data-a="kouse" data-k="${k}">${esc(o.ko)}${o.from?`<i>${esc(o.from)}</i>`:''}</button>`).join('')}</div>
-  <div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically</label><button data-a="koown">Type my own</button></div>`);
+  ${KO.opts.some(o=>o.kr)?'<p class="note" style="margin:0;font-size:12px">Korean meanings: 국립국어원 「한국어기초사전」 (CC BY-SA 2.0 KR)</p>':''}<div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically</label><button data-a="koown">Type my own</button></div>`);
   const mb=$('#mbox');mb.style.maxWidth='620px';mb.style.maxHeight='92vh';mb.style.overflow='auto'}
+const KP={n:'명사',v:'동사',a:'형용사',ad:'부사',pn:'대명사',nu:'수사',de:'관형사',i:'감탄사',bn:'의존 명사'};
+const KRC=new Map();
+function krShard(ch){if(!/^[a-z]$/.test(ch||''))return Promise.resolve(null);if(KRC.has(ch))return KRC.get(ch);
+  const p=fetch('ko/'+ch+'.json').then(r=>r.ok?r.json():null).catch(()=>null);KRC.set(ch,p);p.then(d=>{if(!d)KRC.delete(ch)});return p}
+const krForms=w=>{const f=[w];if(/ies$/.test(w))f.push(w.slice(0,-3)+'y');if(/(s|x|ch|sh)es$/.test(w))f.push(w.slice(0,-2));if(/s$/.test(w))f.push(w.slice(0,-1));
+  if(/ied$/.test(w))f.push(w.slice(0,-3)+'y');if(/ed$/.test(w)){f.push(w.slice(0,-2));f.push(w.slice(0,-1));if(/(.)\1ed$/.test(w))f.push(w.slice(0,-3))}
+  if(/ing$/.test(w)){f.push(w.slice(0,-3));f.push(w.slice(0,-3)+'e');if(/(.)\1ing$/.test(w))f.push(w.slice(0,-4))}return [...new Set(f)]};
+async function krLook(word,en,pos){const w=String(word||'').trim().toLowerCase();if(!w)return [];const d=await krShard(w[0]);if(!d)return [];
+  let L=[];for(const f of krForms(w)){if(d[f]&&d[f].length){L=d[f];break}}if(!L.length)return [];
+  const tok=s=>new Set(String(s||'').toLowerCase().match(/[a-z]{3,}/g)||[]),T=tok(en),P={noun:'n',verb:'v',adjective:'a',adverb:'ad'}[String(pos||'').toLowerCase()]||'';
+  return L.map((r,i)=>{let sc=-i*.01;const X=tok(r[6]);for(const x of T)if(X.has(x))sc+=1;if(P&&r[1]===P)sc+=1.5;return{r,sc}}).sort((a,b)=>b.sc-a.sc).map(x=>x.r)}
 async function koLook(i){const w=E.words[i];if(!w)return;KO.i=i;KO.word=String(w.w||'').trim();KO.en=String(w.en||'').trim();KO.opts=[];
   if(!KO.word){KO.msg='Type the English word in this row first.';koDraw();return}
-  const my=++KO.n,enP=koEn(KO.en);KO.msg='Looking up…';koDraw();
+  const my=++KO.n;KO.msg='Looking up…';koDraw();
+  const pos=((DI.defs||[]).find(x=>x.def===KO.en)||{}).pos||'';const kr=await krLook(KO.word,KO.en,pos);if(my!==KO.n||!$('#km'))return;
+  if(kr.length){KO.opts=kr.slice(0,8).map(r=>({ko:r[0],from:'한국어기초사전 · '+[KP[r[1]],r[4]].filter(Boolean).join(' · '),kr:1}));KO.msg='Tap the Korean meaning you want, then edit it if you like.';koDraw();return}
+  const enP=koEn(KO.en);
   const base=await koBase(KO.word);if(my!==KO.n||!$('#km'))return;
   const ok='Tap the Korean meaning you want, then edit it if you like.',none='No Korean meanings found. Tap Type my own.';
   KO.opts=base.slice();KO.msg=KO.en?(base.length?ok+' (Adding the translation of the English meaning…)':'Looking up…'):(base.length?ok:none);koDraw();
