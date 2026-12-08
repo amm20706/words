@@ -165,6 +165,13 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 #gbar .gy{background:var(--y);color:#2a1a00;border-color:#e3a900}#gbar .gy.on{outline:3px solid var(--p);outline-offset:1px}
 .pcols{display:flex;gap:12px;align-items:flex-start}.pcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px;background:#faf8fd;border:1px solid var(--line);border-radius:14px;padding:8px}.pcol.pc-p{flex:1.35 1 0}.pcol .pgh{margin:2px 4px 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}.pcol .pgh span{margin:0;flex-basis:100%}.pcn{font-size:12px;background:var(--p2);color:var(--p);border-radius:99px;padding:1px 8px}.pcol .pgrid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));max-height:max(220px,min(calc(92vh - 330px),560px))}@media(max-width:760px){.pcols{flex-direction:column}.pcol .pgrid{max-height:none}}
 .dlist{grid-auto-rows:max-content;align-content:start}.dlist>.dopt{flex:none;height:auto}.dopt i{white-space:normal;line-height:1.4}
+.psbusy{display:flex!important;align-items:center;gap:12px;font-size:18px!important;font-weight:800;color:#0f4f2c!important;margin:4px 0!important;border:1px solid #84c99b;
+ background:linear-gradient(90deg,#b6ebc6,#dcf7e4,#b6ebc6);background-size:200% 100%;animation:psb 1.6s linear infinite;border-radius:14px;padding:12px 18px!important;box-shadow:0 4px 0 #6db585}
+.psbusy::before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid rgba(15,79,44,.2);border-top-color:#1e7a45;animation:spn .8s linear infinite;flex:none}
+@keyframes psb{to{background-position:-200% 0}}@keyframes spn{to{transform:rotate(360deg)}}
+.pspin{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--p2);border-top-color:var(--p);animation:spn .8s linear infinite;vertical-align:-1px}
+.pskel{aspect-ratio:1/1.15;border-radius:12px;background:linear-gradient(90deg,#ece5f5 25%,#f8f5fc 50%,#ece5f5 75%);background-size:200% 100%;animation:psb 1.2s linear infinite}
+@media(prefers-reduced-motion:reduce){.psbusy,.psbusy::before,.pspin,.pskel{animation:none}}
 </style>
 </head>
 <body>
@@ -178,7 +185,7 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BB</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BE</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -234,13 +241,7 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 </div>
 <main id="app" hidden></main>
 <script type="application/json" id="ne-set">__DATA__<\/script>
-<script>(function(){var ac=null;function tick(){try{if(localStorage.getItem('ne-sound')==='off')return}catch(e){}
- try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
- o.type='triangle';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(420,t+.06);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.08);
- o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.09)}catch(e){}}
- document.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd');if(!b||b.disabled)return;
-  var a=b.getAttribute('data-a')||'';if(/^(say|sayq|spk|sayw)$/.test(a)||b.classList.contains('spk'))return;tick()},true)})();
-
+<script>
 (function(){
 var D;try{D=JSON.parse(document.getElementById('ne-set').textContent)}catch(e){return}
 var W=(D.words||[]).filter(function(w){return w&&w.w});if(!W.length)return;
@@ -986,13 +987,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dq'){
 const PS={src:'',busy:false,i:0,tab:'search',q:'',kind:'',res:[],msg:'',ai:'',prompt:'',style:'cartoon',n:0};
 const STY={cartoon:"cute simple flat cartoon illustration for a children's English vocabulary flashcard",photo:'clear realistic photo, one subject, centered',watercolor:"soft watercolor children's picture-book illustration",icon:'simple clean icon with thick outlines, flat colors'};
 const STYN={cartoon:'Cartoon',photo:'Photo',watercolor:'Watercolor',icon:'Simple icon'};
-function picOpen(i,tab){const w=E.words[i];if(!w)return;PS.i=i;PS.tab=tab||'search';PS.q=w.w||w.en||w.ko||'';PS.res=[];PS.msg=PS.q?'':'Type a word to search.';PS.ai='';PS.prompt=(w.w||'')+(w.en?' ('+w.en+')':'');PS.kind='';picDraw();if(PS.q&&PS.tab==='search')picSearch()}
+function picOpen(i,tab){const w=E.words[i];if(!w)return;PS.i=i;PS.ld=0;PS.n++;PS.tab=tab||'search';PS.q=w.w||w.en||w.ko||'';PS.res=[];PS.msg=PS.q?'':'Type a word to search.';PS.ai='';PS.prompt=(w.w||'')+(w.en?' ('+w.en+')':'');PS.kind='';picDraw();if(PS.q&&PS.tab==='search')picSearch()}
 function picDraw(){const w=E.words[PS.i];if(!w)return;const t=(k,l)=>`<button class="${PS.tab===k?'pri':''}" data-a="pictab" data-t="${k}">${l}</button>`;let body='';
   if(PS.tab==='search')body=`${(S.px||S.pe)&&S.sv>=7?'':`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:12px 16px;line-height:1.55;font-size:14px"><b>Pixabay is not connected yet, so these pictures come from Openverse.</b><br>${S.pxs==='old'||S.sv<7?'The Apps Script code on the server is an old version. Paste the newest <b>NE Words Apps Script.txt</b> into Code.gs, then Deploy → Manage deployments → New version → Deploy.':'The server is up to date, but it has no Pixabay key. In Apps Script: Project Settings → Script Properties → add <b>PIXABAY_KEY</b>, then reload this page.'}</div>`}<div class="row"><input id="psq" value="${esc(PS.q)}" placeholder="Search (English works best)" style="flex:1;min-width:160px"><button class="pri" data-a="picsearch">Search</button></div>
   <div class="row" style="gap:6px">${[w.w,w.en,w.ko].filter(Boolean).map(x=>`<button class="ghost" data-a="picq" data-q="${esc(x)}" style="min-height:32px;font-size:13px">${esc(x.length>36?x.slice(0,36)+'…':x)}</button>`).join('')}</div>
   ${gImg(PS.q,'',1)}<p class="note" id="psm" style="margin:0">${esc(PS.msg)}</p>
-  <div class="pcols">${[['p','Photos and illustrations',''],['a','GIFs and short clips','moving pictures · KLIPY'],['i','Emoji icons','actions, feelings, ideas']].map(([g,t,sub])=>{const L=PS.res.map((r,k)=>[r,k]).filter(([r])=>pgk(r)===g);return L.length?`<div class="pcol pc-${g}"><div class="pgh">${t} <b class="pcn">${L.length}</b>${sub?`<span>${sub}</span>`:''}</div><div class="pgrid">${L.map(([r,k])=>`<button class="pimg${r.icon?' picon':''}" data-a="picuse" data-k="${k}" title="${esc(r.title||'')}">${isVid(r.thumb)?`<video src="${esc(r.thumb)}" autoplay muted loop playsinline preload="metadata"></video>`:`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.thumb)}">`}${r.anim?'<em class="pmov">GIF</em>':''}<span>${esc(r.license||'')}${r.source?' · '+esc(r.source):''}</span></button>`).join('')}</div></div>`:''}).join('')}</div>
-  <p class="note" style="margin:0;font-size:12px">${PS.src==='multi'?'Pictures from '+[S.px?'<a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a>':'',S.pe?'<a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a>':''].filter(Boolean).join(' and ')+' (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).'}${PS.res.some(r=>r.anim)?' GIFs and clips: powered by <a href="https://klipy.com/" target="_blank" rel="noopener">KLIPY</a>.':''}${PS.res.some(r=>r.icon)?' Emoji icons: Microsoft Fluent Emoji (MIT) and Google Noto Emoji (Apache 2.0), via Iconify.':''}</p>`;
+  ${picCols()}
+  <p class="note" id="psf" style="margin:0;font-size:12px">${picFoot()}</p>`;
   else if(!S.ai)body=`<div style="background:#fff8e1;border:1px solid #f3d27a;border-radius:14px;padding:14px 16px;line-height:1.6"><b>AI pictures are not set up yet.</b><br>They use Google Gemini (about US$0.04 per picture). The director adds a Gemini API key in Apps Script: Project Settings → Script properties → <b>GEMINI_KEY</b>.</div>`;
   else body=`<label class="f">What to draw (English works best)<input id="pap" value="${esc(PS.prompt)}"></label>
   <div class="row"><select id="pas" style="flex:1;min-width:140px">${Object.keys(STY).map(k=>`<option value="${k}" ${PS.style===k?'selected':''}>${STYN[k]}</option>`).join('')}</select><button class="pri" data-a="picgen" ${PS.busy?'disabled':''}>${PS.busy?'Creating…':PS.ai?'Make another':'Create picture'}</button>${PS.ai&&!PS.busy?'<button class="acc" data-a="picaiuse">Use this picture</button>':''}</div>
@@ -1020,21 +1021,32 @@ async function iconSearch(q){if(/[가-힣]/.test(q))return [];const w=String(q).
   const seen=new Set(),out=[];for(const id of ids){if(seen.has(id))continue;seen.add(id);out.push(id);if(out.length>=18)break}
   return out.map(x=>{const [p,n]=x.split(':');const u='https://api.iconify.design/'+p+'/'+n+'.svg';return {icon:1,thumb:u+'?height=160',url:u+'?height=512',title:n.replace(/-/g,' '),license:'Emoji',source:N[p]||p}})}
 async function picSearch(){const qi=$('#psq');if(qi)PS.q=qi.value.trim();if(!PS.q)return;
-  const my=++PS.n;PS.res=[];PS.msg='Searching…';PS.src=(S.px||S.pe)&&S.sv>=7?'multi':'ov';picDraw();
-  const iconP=iconSearch(PS.q).catch(()=>[]);const animP=S.kl&&S.sv>=8?api('imgSearch',{q:PS.q,src:'klipy'}).then(j=>(j.results||[]).map(x=>Object.assign(x,{anim:1}))).catch(()=>[]):Promise.resolve([]);let res=null,fb='';
+  const my=++PS.n;PS.res=[];PS.rp=[];PS.ra=[];PS.ri=[];PS.ld=1;PS.pend={p:1,a:!!(S.kl&&S.sv>=8),i:!/[가-힣]/.test(PS.q)};PS.msg='Searching photos, GIFs and emoji…';PS.src=(S.px||S.pe)&&S.sv>=7?'multi':'ov';picDraw();
+  const up=()=>{if(my!==PS.n||!E||!$('#psm'))return;PS.res=(PS.pend.a||PS.ra.length?PS.rp.slice(0,15):PS.rp).concat(PS.ra.slice(0,15),PS.ri);picPart()};
+  const iconP=(PS.pend.i?iconSearch(PS.q).catch(()=>[]):Promise.resolve([])).then(L=>{if(my!==PS.n)return;PS.ri=L;PS.pend.i=0;up()});
+  const animP=(PS.pend.a?api('imgSearch',{q:PS.q,src:'klipy'}).then(j=>(j.results||[]).map(x=>Object.assign(x,{anim:1}))).catch(()=>[]):Promise.resolve([])).then(L=>{if(my!==PS.n)return;PS.ra=L;PS.pend.a=0;up()});
+  let res=null,fb='';
   if(PS.src==='multi'){let pe=null;try{res=(await api('imgSearch',{q:PS.q,src:'multi'})).results||[]}catch(e){res=null;pe=e}
     if(my!==PS.n)return;if(!res||!res.length){fb=pe?' (Pixabay / Pexels did not answer: '+(pe.code||'error')+'. The photos are from Openverse.)':' (Pixabay / Pexels had no pictures for this word. The photos are from Openverse.)';res=null;PS.src='ov'}}
   if(!res)try{const r=await fetch('https://api.openverse.org/v1/images/?page_size=20&mature=false&license_type=commercial&q='+encodeURIComponent(PS.q));if(!r.ok)throw 0;const j=await r.json();
     res=(j.results||[]).map(x=>({thumb:x.thumbnail||x.url,url:x.url,title:x.title||'',license:(String(x.license||'').toUpperCase()+' '+(x.license_version||'')).trim(),source:x.source||x.provider||''}))}catch{}
   if(!res){try{res=(await api('imgSearch',{q:PS.q})).results||[]}catch{res=[]}}
-  const icons=await iconP;if(my!==PS.n||!E||!$('#psm'))return;
-  const anim=await animP;if(my!==PS.n||!E||!$('#psm'))return;PS.res=(anim.length?res.slice(0,15):res).concat(anim.slice(0,15),icons);PS.msg=PS.res.length?'Tap a picture to use it.'+fb:'No pictures found. Try another word (English works best).';picDraw()}
+  if(my!==PS.n)return;PS.rp=res;PS.pend.p=0;if(PS.pend.a||PS.pend.i)PS.msg='Photos are ready. Still looking for '+[PS.pend.a?'GIFs':'',PS.pend.i?'emoji':''].filter(Boolean).join(' and ')+'…';up();
+  await Promise.all([iconP,animP]);if(my!==PS.n||!E||!$('#psm'))return;PS.ld=0;
+  PS.msg=PS.res.length?'Tap a picture to use it.'+fb:'No pictures found. Try another word (English works best).';picPart()}
 async function picData(url){
   if(url.startsWith('direct:'))return url.slice(7);
   try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob();if(!/^(image|video)\//.test(b.type))throw 0;const d=await mediaBlob(b,true);if(d)return d}catch{}
   const j=await api('fetchImage',{url});const dd=String(j.data||'');
   if(/^data:(image\/(gif|webp)|video\/(mp4|webm))/.test(dd)&&dd.length<=MAXV*1.4){if(!/^data:video/.test(dd)||await canPlay(dd))return dd}
   const d=await thumb(dd,520);if(!d)throw{code:'web'};return d}
+(function(){const ids=['psm','dm','km'];const fix=()=>{for(const id of ids){const e=document.getElementById(id);if(!e)continue;const on=/…$/.test(e.textContent.trim());if(e.classList.contains('psbusy')!==on)e.classList.toggle('psbusy',on)}};
+  const go=()=>{const m=document.getElementById('modal');if(!m)return setTimeout(go,300);new MutationObserver(fix).observe(m,{childList:true,subtree:true,characterData:true})};go()})();
+const picFoot=()=>(PS.src==='multi'?'Pictures from '+[S.px?'<a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a>':'',S.pe?'<a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a>':''].filter(Boolean).join(' and ')+' (free to use, also for commercial use).':'Free pictures from Openverse (Creative Commons / public domain, commercial use allowed).')+(PS.res.some(r=>r.anim)?' GIFs and clips: powered by <a href="https://klipy.com/" target="_blank" rel="noopener">KLIPY</a>.':'')+(PS.res.some(r=>r.icon)?' Emoji icons: Microsoft Fluent Emoji (MIT) and Google Noto Emoji (Apache 2.0), via Iconify.':'');
+const picCols=()=>`<div class="pcols">${[['p','Photos and illustrations',''],['a','GIFs and short clips','moving pictures · KLIPY'],['i','Emoji icons','actions, feelings, ideas']].map(([g,t,sub])=>{const L=PS.res.map((r,k)=>[r,k]).filter(([r])=>pgk(r)===g);
+  if(!L.length)return PS.ld&&PS.pend&&PS.pend[g]?`<div class="pcol pc-${g}"><div class="pgh">${t} <i class="pspin"></i><span>${sub?sub+' · ':''}searching…</span></div><div class="pgrid">${'<div class="pskel"></div>'.repeat(6)}</div></div>`:'';
+  return `<div class="pcol pc-${g}"><div class="pgh">${t} <b class="pcn">${L.length}</b>${PS.ld&&PS.pend&&PS.pend[g]?' <i class="pspin"></i>':''}${sub?`<span>${sub}</span>`:''}</div><div class="pgrid">${L.map(([r,k])=>`<button class="pimg${r.icon?' picon':''}" data-a="picuse" data-k="${k}" title="${esc(r.title||'')}">${isVid(r.thumb)?`<video src="${esc(r.thumb)}" autoplay muted loop playsinline preload="metadata"></video>`:`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.thumb)}">`}${r.anim?'<em class="pmov">GIF</em>':''}<span>${esc(r.license||'')}${r.source?' · '+esc(r.source):''}</span></button>`).join('')}</div></div>`}).join('')}</div>`;
+const picPart=()=>{const m=$('#psm');if(m)m.textContent=PS.msg;const c=$('#modal .pcols');if(c)c.outerHTML=picCols();const f=$('#psf');if(f)f.innerHTML=picFoot()};
 async function picSet(urls,b){const i=PS.i;b.disabled=true;const m=$('#psm');if(m)m.textContent='Adding the picture…';let d='',err=null;
   for(const u of urls.filter(Boolean)){try{d=await picData(u);break}catch(e){err=e}}
   if(!E||!E.words[i])return;
@@ -1125,12 +1137,6 @@ document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset||!['w'
   r.setProperty('--hh',(h&&getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px');r.setProperty('--gh',(g&&!g.hidden?g.offsetHeight:0)+'px')};
   set();addEventListener('resize',set);addEventListener('load',set);if(window.ResizeObserver){const ro=new ResizeObserver(set);const h=document.querySelector('header.top'),g=document.getElementById('gbar');if(h)ro.observe(h);if(g)ro.observe(g)}
   if(window.MutationObserver){const g=document.getElementById('gbar');if(g)new MutationObserver(set).observe(g,{attributes:true,attributeFilter:['hidden']})}})();
-(function(){var ac=null;function tick(){try{if(localStorage.getItem('ne-sound')==='off')return}catch(e){}
- try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
- o.type='triangle';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(420,t+.06);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.08);
- o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.09)}catch(e){}}
- document.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd');if(!b||b.disabled)return;
-  var a=b.getAttribute('data-a')||'';if(/^(say|sayq|spk|sayw)$/.test(a)||b.classList.contains('spk'))return;tick()},true)})();
 /* browser Back / Forward move between folders, sets, Score log and Trash */
 const viewKey=()=>E?'e:'+(E.isNew?'':E.id):S.set?(S.testOnly?'t:':'s:')+S.set.id:S.trashOpen?'trash':S.scoresOpen?'scores':'f:'+(S.folder||'');
 let navLock=false,navReady=false,navT=0;
