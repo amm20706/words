@@ -185,7 +185,7 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BE</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BF</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -554,13 +554,42 @@ async function restoreBackup(j){
   openModal(`<h3 style="margin:0">Restoring backup</h3><div class="prog" id="dpg"><i style="width:2%"></i></div><div class="msg" id="dmsg">Starting…</div><div class="row" style="justify-content:flex-end"><button data-a="close">Close</button></div>`);
   dbusy(true);let n=0;const total=fo.length+st.length||1;
   try{
-    for(const f of fo){await saveFolder(String(f.id),String(f.name||'Folder'),String(f.parent||''),Number(f.deleted)||0);dlog(`Folder "${f.name}"…`,++n/total*100)}
-    for(const x of st){
-      const set={id:String(x.id),title:String(x.title||'Untitled'),desc:String(x.desc||''),folder:String(x.folder||''),words:x.words.map(w=>({id:rid(),w:String(w.w||''),ko:String(w.ko||''),en:String(w.en||''),img:img(w.img)}))};
-      await saveSet(set);if(x.deleted)await markSet(set.id,Number(x.deleted));if(x.onSite)await patchSet(set.id,{onSite:true});
-      dlog(`Set "${set.title}"…`,++n/total*100)}
+    await wq.catch(()=>{});
+    /* folders and sets already on the server are skipped, so a stopped restore continues where it stopped */
+    const fOf=f=>({id:String(f.id),name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
+    const F=fo.map(fOf).filter(f=>{const o=S.folders.get(f.id);return !(o&&o.name===f.name&&(o.parent||'')===f.parent&&(Number(o.deleted)||0)===f.deleted)});
+    const sOf=x=>({id:String(x.id),title:String(x.title||'Untitled'),desc:String(x.desc||''),folder:String(x.folder||''),deleted:Number(x.deleted)||0,onSite:!!x.onSite,
+      words:x.words.map(w=>({w:String(w.w||'').trim(),ko:String(w.ko||'').trim(),en:String(w.en||'').trim(),img:img(w.img)})).filter(w=>w.w)});
+    const isDone=s=>{const m=S.remote.get(s.id);return !!m&&m.title===s.title&&m.folder===s.folder&&m.count===Math.min(s.words.length,2000)&&!(m.cover[0]&&/^data:/.test(m.cover[0]))&&!s.deleted&&!s.onSite};
+    const all=st.map(sOf),todo=all.filter(s=>!isDone(s));n=(fo.length-F.length)+(all.length-todo.length);
+    dlog(n?`Already on the server: ${n}. Saving the rest…`:'Saving…',n/total*100);
+    /* many folders and sets per request: the server writes its list once per batch */
+    const batches=[];let cur=[],size=0;
+    for(const s of todo){const z=JSON.stringify(s.words).length;if(cur.length&&(cur.length>=25||size+z>700000)){batches.push(cur);cur=[];size=0}cur.push(s);size+=z}
+    if(cur.length)batches.push(cur);
+    for(let i=0;i<F.length;i+=400)batches.unshift(null);
+    let fi=0,batchOk=true;
+    const send=async body=>{for(let a=0;;a++){try{return await api('saveBatch',body)}catch(e){if(e&&e.code==='unknown_action')throw e;if(a>=4||(e&&(e.code==='bad_password'||e.code==='locked')))throw e;dlog(`Connection problem — trying again (${a+1})…`,n/total*100);await new Promise(r=>setTimeout(r,5000*(a+1)))}}};
+    for(const b of batches){
+      let body;
+      if(b===null){const part=F.slice(fi,fi+400);fi+=400;body={folders:part,sets:[]}}
+      else{const sets=[];for(const s of b){let cover='';const w=s.words.find(x=>x.img);if(w)cover=/^https:/.test(w.img)?w.img:await thumb(w.img,160);sets.push({id:s.id,title:s.title,desc:s.desc,folder:s.folder,words:s.words,cover,deleted:s.deleted,onSite:s.onSite})}body={folders:[],sets}}
+      let r;
+      try{r=await send(body)}catch(e){if(e&&e.code==='unknown_action'){batchOk=false;break}throw e}
+      for(const f of body.folders)S.folders.set(f.id,{name:f.name,parent:f.parent,deleted:f.deleted});
+      for(const [id,m] of Object.entries(r.metas||{})){S.remote.set(id,metaOf(m));wcache.delete(id)}
+      n+=body.folders.length+body.sets.length;
+      dlog(body.sets.length?`Set "${body.sets[body.sets.length-1].title}"…`:`Folders (${fi} of ${F.length})…`,n/total*100);
+    }
+    if(!batchOk){ /* older server without saveBatch: one request per folder and set */
+      for(const f of F){await saveFolder(f.id,f.name,f.parent,f.deleted)}
+      for(const s of todo){if(isDone(s)){continue}
+        const set={id:s.id,title:s.title,desc:s.desc,folder:s.folder,words:s.words.map(w=>Object.assign({id:rid()},w))};
+        await saveSet(set);if(s.deleted)await markSet(set.id,s.deleted);if(s.onSite)await patchSet(set.id,{onSite:true});
+        dlog(`Set "${set.title}"…`,++n/total*100)}
+    }
     const m=$('#dmsg');m.className='msg ok';m.textContent=`Restored ${fo.length} folders and ${st.length} sets.`;
-  }catch(e){const m=$('#dmsg');m.className='msg bad';m.textContent=apiErrMsg(e&&e.code)+` (${n} of ${total} done — you can run it again)`}
+  }catch(e){const m=$('#dmsg');m.className='msg bad';m.textContent=apiErrMsg(e&&e.code)+` (${n} of ${total} done — run it again to continue)`}
   dbusy(false);home();
 }
 /* ---------- score log (from the Google Sheet) ---------- */
