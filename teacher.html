@@ -176,7 +176,7 @@ header.top{position:sticky;top:0;z-index:31}#gbar{top:var(--hh,0px)!important}#a
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AW</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AY</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -913,6 +913,9 @@ const koBase=w=>{w=String(w||'').trim();return lk('k:'+w.toLowerCase(),()=>koBas
 const koEn=en=>{en=String(en||'').trim();return en?lk('e:'+en,()=>api('ko',{en}).then(j=>j.en||'')):Promise.resolve('')};
 async function koFetch(word,en){const a=await koBase(word),t=await koEn(en);return t&&!a.some(o=>o.ko===t)?a.concat([{ko:t,from:'Google Translate of the English meaning'}]):a}
 /* start looking up as soon as the word (or the English meaning) is typed */
+let pfT=0,warmAt=0;const warm=()=>{if(Date.now()-warmAt<120000)return;warmAt=Date.now();api('ping').catch(()=>{})};
+document.addEventListener('focusin',e=>{const t=e.target;if(E&&t.dataset&&t.dataset.k==='w')warm()});
+document.addEventListener('input',e=>{const t=e.target;if(!E||!t.dataset||t.dataset.k!=='w')return;clearTimeout(pfT);const v=t.value.trim().toLowerCase();if(!v||v.length<2||v.length>40||!/^[a-z][a-z' -]*$/.test(v))return;pfT=setTimeout(()=>{warmAt=Date.now();dictFetch(v)},500)});
 document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset)return;const v=String(t.value||'').trim();
   if(t.dataset.k==='w'&&v&&v.length<=60){dictFetch(v);koBase(v)}
   if(t.dataset.k==='en'&&v)koEn(v)});
@@ -941,7 +944,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset||t.dat
     if(!v||String(w.en||'').trim()||!dictAuto()||$('#modal').classList.contains('on'))return;pullEdit();DI.i=i;DI.word=v;DI.defs=[];DI.msg='';dictLook()},250)});
 const dclean=x=>String(x||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
 async function dictFetch0(w){const out=[],seen=new Set();const add=(p,d,e,src)=>{d=dclean(d);e=dclean(e);if(!d||seen.has(d)||out.length>=16)return;seen.add(d);out.push({pos:p||'',def:d,ex:e,src:src||''})};
-  if(S.mw){try{const j=await api('dict',{word:w});for(const x of j.defs||[])add(x.pos,x.def,x.ex,x.src)}catch{}if(out.some(x=>x.src))return out;out.length=0;seen.clear()}
+  if(S.mw){try{const j=await api('dict',{word:w});for(const x of j.defs||[])if(x.src)add(x.pos,x.def,x.ex,x.src)}catch{}return out}
   try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));if(r.ok){const j=await r.json();for(const e of j)for(const m of e.meanings||[])for(const x of m.definitions||[])add(m.partOfSpeech,x.definition,x.example)}else if(r.status!==404)throw 0}catch{}
   if(!out.length){try{const r=await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(w));if(r.ok){const j=await r.json();for(const m of j.en||[])for(const x of m.definitions||[])add(m.partOfSpeech,x.definition,(x.examples||[])[0])}}catch{}}
   if(!out.length){try{const j=await api('dict',{word:w});for(const x of j.defs||[])add(x.pos,x.def,x.ex)}catch{}}
@@ -953,7 +956,7 @@ function dictDraw(){const w=E.words[DI.i];if(!w)return;
   const mb=$('#mbox');mb.style.maxWidth='680px';mb.style.maxHeight='92vh';mb.style.overflow='auto'}
 async function dictLook(){const q=$('#dq');if(q)DI.word=q.value.trim();if(!DI.word){DI.msg='Type the English word first.';dictDraw();return}
   const my=++DI.n;DI.defs=[];DI.msg='Looking up…';dictDraw();const defs=await dictFetch(DI.word.toLowerCase());if(my!==DI.n||!$('#dm'))return;
-  DI.defs=defs;DI.msg=defs.length?'Tap the meaning you want.':'No meanings found. Check the spelling, or type the meaning yourself.';dictDraw()}
+  DI.defs=defs;DI.msg=defs.length?'Tap the meaning you want.':S.mw?'Merriam-Webster has no meaning for this word. Check the spelling, or tap Type my own.':'No meanings found. Check the spelling, or type the meaning yourself.';dictDraw()}
 document.addEventListener('change',e=>{if(e.target.id==='dauto'){try{localStorage.setItem('ne-dict-auto',e.target.checked?'on':'off')}catch{}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dq'){e.preventDefault();$('[data-a=dictgo]')?.click()}});
 /* pictures from the web: Openverse search, Pollinations AI */
