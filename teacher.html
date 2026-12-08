@@ -65,6 +65,20 @@ main{max-width:1100px;margin:auto;padding:24px max(4vw,14px) 60px}
 .empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center;color:var(--mute)}
 .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .head h2{margin:0;font-size:clamp(22px,3vw,30px);flex:1}
+@media(max-width:480px){.tabs button{font-size:14px!important;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}}
+.wlh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 4px 10px;flex-wrap:wrap}.wlh b{font-size:20px}.wlh span{color:var(--mute);font-size:14px}
+.wl{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.wli{display:grid;grid-template-columns:104px minmax(150px,1fr) 2fr;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 18px;box-shadow:0 2px 8px rgba(50,20,90,.06);text-align:left}
+.wl.np .wli{grid-template-columns:minmax(150px,1fr) 2fr}
+.wli .wp{width:104px;height:78px;border-radius:12px;background:var(--p2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px}
+.wli .wp img,.wli .wp video{width:100%;height:100%;object-fit:cover;display:block}
+.wli .wlw{border:0!important;background:transparent!important;box-shadow:none!important;text-align:left;font-size:22px;font-weight:800;color:var(--ink);padding:4px 0!important;min-height:0!important;display:flex;align-items:center;gap:8px;cursor:pointer;width:auto;justify-content:flex-start;word-break:break-word}
+.wli .wlw .ws{flex:none;width:32px;height:32px;border-radius:50%;background:var(--p2);color:var(--p);display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.wli .wlw .ws svg{width:17px;height:17px}
+.wli .wlw:hover{color:var(--p)}
+.wli .wlm{border-left:2px solid var(--line);padding-left:18px;line-height:1.45;font-size:17px;color:var(--ink)}
+.wli .wlm .k{color:var(--p);font-weight:700;margin-top:3px}
+@media(max-width:640px){.wli{grid-template-columns:76px 1fr;gap:12px;padding:12px}.wl.np .wli{grid-template-columns:1fr}.wli .wp{width:76px;height:58px}.wli .wlw{font-size:20px}.wli .wlm{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px;font-size:16px}}
 .tabs{display:flex;background:var(--p2);border-radius:14px;padding:4px;gap:4px;margin-bottom:18px}
 .tabs button{flex:1;border:0;background:transparent}.tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(40,10,80,.15);color:var(--p)}
 :root[data-theme=dark] .tabs button[aria-pressed=true]{color:var(--y)}
@@ -206,6 +220,20 @@ input,select{font-size:16px;border:1px solid var(--line);border-radius:12px;back
 .logo{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--p);display:grid;place-items:center;font-weight:900}
 .bar h1{margin:0;font-size:21px;line-height:1.15}.bar small{opacity:.8}
 main{max-width:760px;margin:auto;padding:18px 14px 50px}
+@media(max-width:480px){.tabs button{font-size:14px!important;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}}
+.wlh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 4px 10px;flex-wrap:wrap}.wlh b{font-size:20px}.wlh span{color:var(--mute);font-size:14px}
+.wl{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.wli{display:grid;grid-template-columns:104px minmax(150px,1fr) 2fr;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 18px;box-shadow:0 2px 8px rgba(50,20,90,.06);text-align:left}
+.wl.np .wli{grid-template-columns:minmax(150px,1fr) 2fr}
+.wli .wp{width:104px;height:78px;border-radius:12px;background:var(--p2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px}
+.wli .wp img,.wli .wp video{width:100%;height:100%;object-fit:cover;display:block}
+.wli .wlw{border:0!important;background:transparent!important;box-shadow:none!important;text-align:left;font-size:22px;font-weight:800;color:var(--ink);padding:4px 0!important;min-height:0!important;display:flex;align-items:center;gap:8px;cursor:pointer;width:auto;justify-content:flex-start;word-break:break-word}
+.wli .wlw .ws{flex:none;width:32px;height:32px;border-radius:50%;background:var(--p2);color:var(--p);display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.wli .wlw .ws svg{width:17px;height:17px}
+.wli .wlw:hover{color:var(--p)}
+.wli .wlm{border-left:2px solid var(--line);padding-left:18px;line-height:1.45;font-size:17px;color:var(--ink)}
+.wli .wlm .k{color:var(--p);font-weight:700;margin-top:3px}
+@media(max-width:640px){.wli{grid-template-columns:76px 1fr;gap:12px;padding:12px}.wl.np .wli{grid-template-columns:1fr}.wli .wp{width:76px;height:58px}.wli .wlw{font-size:20px}.wli .wlm{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px;font-size:16px}}
 .tabs{display:flex;background:var(--p2);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
 .tabs button{flex:1;border:0;background:transparent}.tabs button.on{background:var(--card);color:var(--p);box-shadow:0 1px 4px rgba(40,10,80,.15)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 8px 24px rgba(50,20,90,.1)}
@@ -258,8 +286,14 @@ function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(
 function pic(w){return img(w.img)?'<div class="pic">'+med(w.img)+'</div>':''}
 function mean(w,en){return w.ko?'<div class="ko">'+esc(w.ko)+'</div>'+(en&&w.en?'<div class="en">'+esc(w.en)+'</div>':''):'<div class="ko">'+esc(w.en)+'</div>'}
 var key='ne-best:'+(D.id||D.title);
-var mode='cards',C,P,T;
-function shell(){app.innerHTML='<div class="tabs">'+[['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({cards:cards,spell:spell,test:test})[mode]()}
+var mode='list',C,P,T;
+function shell(){app.innerHTML='<div class="tabs">'+[['list','Word List'],['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({list:wordList,cards:cards,spell:spell,test:test})[mode]()}
+function wordList(){var np=!W.some(function(w){return img(w.img)});
+ $('#st').innerHTML='<div class="wlh"><b>Words in this set ('+W.length+')</b><span>Tap a word to hear it.</span></div><div class="wl'+(np?' np':'')+'">'+W.map(function(w,i){var m=img(w.img);
+  return '<div class="wli">'+(np?'':'<div class="wp">'+(m?(isVid(m)?'<video src="'+esc(m)+'" muted loop playsinline preload="metadata"></video>':'<img alt="" loading="lazy" decoding="async" src="'+esc(m)+'">'):'')+'</div>')+
+  '<button class="wlw" data-a="sayw" data-i="'+i+'"><span class="ws">&#128264;</span><span>'+esc(w.w)+'</span></button>'+
+  '<div class="wlm">'+(w.en?'<div class="e">'+esc(w.en)+'</div>':'')+(w.ko?'<div class="k">'+esc(w.ko)+'</div>':'')+'</div></div>'}).join('')+'</div><div class="row" style="justify-content:center;margin-bottom:20px"><button class="pri" data-a="golist" data-m="cards">Start Flashcards</button></div>';
+ var vs=document.querySelectorAll('.wli video');if(vs.length){if('IntersectionObserver' in window){var o=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})});for(var k=0;k<vs.length;k++)o.observe(vs[k])}else for(var k2=0;k2<vs.length;k2++)vs[k2].autoplay=true}}
 function cards(){C={o:range(W.length),i:0,f:false};drawC()}
 function drawC(){var w=W[C.o[C.i]];
  $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f?pic(w)+mean(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row" style="margin-top:10px"><button data-a="shuf">Shuffle</button></div>'}
@@ -314,7 +348,7 @@ function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://scr
 function act(a,b){
  if(b&&b.getAttribute('data-m')){AW.on=false;mode=b.getAttribute('data-m');shell();return}
  switch(a){
- case'say':say(W[C.o[C.i]].w);break;case'sayq':say(W[P.q[0]].w);break;
+ case'sayw':say(W[+b.getAttribute('data-i')].w);break;case'say':say(W[C.o[C.i]].w);break;case'sayq':say(W[P.q[0]].w);break;
  case'next':C.i=(C.i+1)%W.length;C.f=false;drawC();break;case'prev':C.i=(C.i-1+W.length)%W.length;C.f=false;drawC();break;
  case'shuf':C.o=shuffle(C.o);C.i=0;C.f=false;drawC();break;
  case'check':checkS();break;case'idk':if(!P.copy)wrongS('',W[P.q[0]]);break;
@@ -554,42 +588,13 @@ async function restoreBackup(j){
   openModal(`<h3 style="margin:0">Restoring backup</h3><div class="prog" id="dpg"><i style="width:2%"></i></div><div class="msg" id="dmsg">Starting…</div><div class="row" style="justify-content:flex-end"><button data-a="close">Close</button></div>`);
   dbusy(true);let n=0;const total=fo.length+st.length||1;
   try{
-    await wq.catch(()=>{});
-    /* folders and sets already on the server are skipped, so a stopped restore continues where it stopped */
-    const fOf=f=>({id:String(f.id),name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
-    const F=fo.map(fOf).filter(f=>{const o=S.folders.get(f.id);return !(o&&o.name===f.name&&(o.parent||'')===f.parent&&(Number(o.deleted)||0)===f.deleted)});
-    const sOf=x=>({id:String(x.id),title:String(x.title||'Untitled'),desc:String(x.desc||''),folder:String(x.folder||''),deleted:Number(x.deleted)||0,onSite:!!x.onSite,
-      words:x.words.map(w=>({w:String(w.w||'').trim(),ko:String(w.ko||'').trim(),en:String(w.en||'').trim(),img:img(w.img)})).filter(w=>w.w)});
-    const isDone=s=>{const m=S.remote.get(s.id);return !!m&&m.title===s.title&&m.folder===s.folder&&m.count===Math.min(s.words.length,2000)&&!(m.cover[0]&&/^data:/.test(m.cover[0]))&&!s.deleted&&!s.onSite};
-    const all=st.map(sOf),todo=all.filter(s=>!isDone(s));n=(fo.length-F.length)+(all.length-todo.length);
-    dlog(n?`Already on the server: ${n}. Saving the rest…`:'Saving…',n/total*100);
-    /* many folders and sets per request: the server writes its list once per batch */
-    const batches=[];let cur=[],size=0;
-    for(const s of todo){const z=JSON.stringify(s.words).length;if(cur.length&&(cur.length>=25||size+z>700000)){batches.push(cur);cur=[];size=0}cur.push(s);size+=z}
-    if(cur.length)batches.push(cur);
-    for(let i=0;i<F.length;i+=400)batches.unshift(null);
-    let fi=0,batchOk=true;
-    const send=async body=>{for(let a=0;;a++){try{return await api('saveBatch',body)}catch(e){if(e&&e.code==='unknown_action')throw e;if(a>=4||(e&&(e.code==='bad_password'||e.code==='locked')))throw e;dlog(`Connection problem — trying again (${a+1})…`,n/total*100);await new Promise(r=>setTimeout(r,5000*(a+1)))}}};
-    for(const b of batches){
-      let body;
-      if(b===null){const part=F.slice(fi,fi+400);fi+=400;body={folders:part,sets:[]}}
-      else{const sets=[];for(const s of b){let cover='';const w=s.words.find(x=>x.img);if(w)cover=/^https:/.test(w.img)?w.img:await thumb(w.img,160);sets.push({id:s.id,title:s.title,desc:s.desc,folder:s.folder,words:s.words,cover,deleted:s.deleted,onSite:s.onSite})}body={folders:[],sets}}
-      let r;
-      try{r=await send(body)}catch(e){if(e&&e.code==='unknown_action'){batchOk=false;break}throw e}
-      for(const f of body.folders)S.folders.set(f.id,{name:f.name,parent:f.parent,deleted:f.deleted});
-      for(const [id,m] of Object.entries(r.metas||{})){S.remote.set(id,metaOf(m));wcache.delete(id)}
-      n+=body.folders.length+body.sets.length;
-      dlog(body.sets.length?`Set "${body.sets[body.sets.length-1].title}"…`:`Folders (${fi} of ${F.length})…`,n/total*100);
-    }
-    if(!batchOk){ /* older server without saveBatch: one request per folder and set */
-      for(const f of F){await saveFolder(f.id,f.name,f.parent,f.deleted)}
-      for(const s of todo){if(isDone(s)){continue}
-        const set={id:s.id,title:s.title,desc:s.desc,folder:s.folder,words:s.words.map(w=>Object.assign({id:rid()},w))};
-        await saveSet(set);if(s.deleted)await markSet(set.id,s.deleted);if(s.onSite)await patchSet(set.id,{onSite:true});
-        dlog(`Set "${set.title}"…`,++n/total*100)}
-    }
+    for(const f of fo){await saveFolder(String(f.id),String(f.name||'Folder'),String(f.parent||''),Number(f.deleted)||0);dlog(`Folder "${f.name}"…`,++n/total*100)}
+    for(const x of st){
+      const set={id:String(x.id),title:String(x.title||'Untitled'),desc:String(x.desc||''),folder:String(x.folder||''),words:x.words.map(w=>({id:rid(),w:String(w.w||''),ko:String(w.ko||''),en:String(w.en||''),img:img(w.img)}))};
+      await saveSet(set);if(x.deleted)await markSet(set.id,Number(x.deleted));if(x.onSite)await patchSet(set.id,{onSite:true});
+      dlog(`Set "${set.title}"…`,++n/total*100)}
     const m=$('#dmsg');m.className='msg ok';m.textContent=`Restored ${fo.length} folders and ${st.length} sets.`;
-  }catch(e){const m=$('#dmsg');m.className='msg bad';m.textContent=apiErrMsg(e&&e.code)+` (${n} of ${total} done — run it again to continue)`}
+  }catch(e){const m=$('#dmsg');m.className='msg bad';m.textContent=apiErrMsg(e&&e.code)+` (${n} of ${total} done — you can run it again)`}
   dbusy(false);home();
 }
 /* ---------- score log (from the Google Sheet) ---------- */
@@ -749,17 +754,24 @@ const bestOf=id=>{const b=ls.get('best:'+id,null);return typeof b==='number'?b:n
 async function openSet(id,testOnly){
   try{S.set=await loadWords(id)}catch(e){toast('Could not open the set. Check your internet connection.');return}
   if(!S.set.words.length){toast('This set has no words yet');S.set=null;return}
-  S.testOnly=!!testOnly;S.mode=testOnly?'test':'cards';study();
+  S.testOnly=!!testOnly;S.mode=testOnly?'test':'list';study();
 }
 function study(){
   const s=S.set;
   app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>${esc(s.title)}</h2>
   <label class="row note" style="gap:6px"><input type="checkbox" id="slow" style="width:22px;min-height:22px" ${S.slow?'checked':''}> Slow audio</label></div>
-  <div class="tabs" role="group" ${S.testOnly?'hidden':''}>${[['cards','Flashcards'],['spell','Spell'],['test','Test']].map(([k,t])=>`<button data-a="mode" data-m="${k}" aria-pressed="${S.mode===k}">${t}</button>`).join('')}</div>
+  <div class="tabs" role="group" ${S.testOnly?'hidden':''}>${[['list','Word List'],['cards','Flashcards'],['spell','Spell'],['test','Test']].map(([k,t])=>`<button data-a="mode" data-m="${k}" aria-pressed="${S.mode===k}">${t}</button>`).join('')}</div>
   <div class="stage" id="stage"></div>`;
   $('#slow').onchange=e=>{S.slow=e.target.checked};
-  ({cards,spell,test})[S.mode]();
+  ({list:wordList,cards,spell,test})[S.mode]();
 }
+
+/* word list */
+function wordList(){const W=S.set.words,np=!W.some(w=>img(w.img));
+  $('#stage').innerHTML=`<div class="wlh"><b>Words in this set (${W.length})</b><span>Tap a word to hear it.</span></div><div class="wl${np?' np':''}">${W.map((w,i)=>{const m=img(w.img);
+    return `<div class="wli">${np?'':`<div class="wp">${m?(isVid(m)?`<video src="${esc(m)}" muted loop playsinline preload="metadata"></video>`:`<img alt="" loading="lazy" decoding="async" src="${esc(m)}">`):''}</div>`}<button class="wlw" data-a="sayw" data-i="${i}"><span class="ws">${SPK}</span><span>${esc(w.w)}</span></button><div class="wlm">${w.en?`<div class="e">${esc(w.en)}</div>`:''}${w.ko?`<div class="k">${esc(w.ko)}</div>`:''}</div></div>`}).join('')}</div>
+  <div class="ctrl" style="justify-content:center;margin-bottom:20px"><button class="pri" data-a="mode" data-m="cards">Start Flashcards</button></div>`;
+  const vs=[...document.querySelectorAll('.wli video')];if(vs.length){if('IntersectionObserver' in window){const o=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}));vs.forEach(v=>o.observe(v))}else vs.forEach(v=>v.autoplay=true)}}
 
 /* cards */
 let C={};
@@ -906,7 +918,7 @@ const pullEdit=()=>{if(!E||!$('#et'))return;E.title=$('#et').value;E.desc=$('#ed
 document.addEventListener('input',e=>{const t=e.target;if(E&&t.dataset.k){E.words[+t.dataset.i][t.dataset.k]=t.value}if(t.id==='ans'){t.classList.remove('ok','bad')}});
 document.addEventListener('change',async e=>{const t=e.target;
   if(E&&t.type==='file'&&t.dataset.i!=null&&t.files[0]){pullEdit();const f=t.files[0];t.value='';toast(/^video\//.test(f.type)?'Adding the video…':'Adding the picture…');const d=await mediaBlob(f);if(!d){if(!/^(video|image\/gif)/.test(f.type))toast('Could not read the picture');return}E.words[+t.dataset.i].img=d;drawEdit();toast(isVid(d)?'Video added. Tap Save when you are done.':'Picture added. Tap Save when you are done.')}
-  if(t.id==='setf'&&t.files[0]){const f=t.files[0];t.value='';try{const x=parseSetFile(await readText(f));if(!x.words.length)throw 0;S.set={...x,id:'file-'+(x.id||rid()),fromFile:true};S.mode='cards';study()}catch{toast('This is not an NE Words set file')}}
+  if(t.id==='setf'&&t.files[0]){const f=t.files[0];t.value='';try{const x=parseSetFile(await readText(f));if(!x.words.length)throw 0;S.set={...x,id:'file-'+(x.id||rid()),fromFile:true};S.mode='list';study()}catch{toast('This is not an NE Words set file')}}
   if(t.id==='edimpf'&&t.files[0]&&E){const f=t.files[0];t.value='';try{addWords(await wordsFromFile(f))}catch(e){toast(e&&e.message==='xlsx'?'Could not load the Excel reader. Check your internet connection.':'Could not read this file')}}
   if(t.id==='imp'&&t.files[0]){const f=t.files[0];t.value='';closeModal();importFile(f)}
 });
@@ -1311,6 +1323,7 @@ async function act(a,b){
   case'open':openSet(id);break;
   case'opentest':openSet(id,true);break;
   case'mode':S.mode=b.dataset.m;study();break;
+  case'sayw':say(S.set.words[+b.dataset.i].w);break;
   case'say':{const w=S.mode==='cards'?S.set.words[C.order[C.i]]:S.mode==='spell'?S.set.words[P.q[0]]:null;if(w)say(w.w);break}
   case'next':C.i=(C.i+1)%C.order.length;C.flip=false;drawCard();break;
   case'prev':C.i=(C.i-1+C.order.length)%C.order.length;C.flip=false;drawCard();break;

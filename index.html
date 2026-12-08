@@ -19,6 +19,20 @@ input,select{font-size:16px;border:1px solid var(--line);border-radius:12px;back
 .logo{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--p);display:grid;place-items:center;font-weight:900}
 .bar h1{margin:0;font-size:21px;line-height:1.15}.bar small{opacity:.8}
 main{max-width:760px;margin:auto;padding:18px 14px 50px}
+@media(max-width:480px){.tabs button{font-size:14px!important;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}}
+.wlh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 4px 10px;flex-wrap:wrap}.wlh b{font-size:20px}.wlh span{color:var(--mute);font-size:14px}
+.wl{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.wli{display:grid;grid-template-columns:104px minmax(150px,1fr) 2fr;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 18px;box-shadow:0 2px 8px rgba(50,20,90,.06);text-align:left}
+.wl.np .wli{grid-template-columns:minmax(150px,1fr) 2fr}
+.wli .wp{width:104px;height:78px;border-radius:12px;background:var(--p2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px}
+.wli .wp img,.wli .wp video{width:100%;height:100%;object-fit:cover;display:block}
+.wli .wlw{border:0!important;background:transparent!important;box-shadow:none!important;text-align:left;font-size:22px;font-weight:800;color:var(--ink);padding:4px 0!important;min-height:0!important;display:flex;align-items:center;gap:8px;cursor:pointer;width:auto;justify-content:flex-start;word-break:break-word}
+.wli .wlw .ws{flex:none;width:32px;height:32px;border-radius:50%;background:var(--p2);color:var(--p);display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.wli .wlw .ws svg{width:17px;height:17px}
+.wli .wlw:hover{color:var(--p)}
+.wli .wlm{border-left:2px solid var(--line);padding-left:18px;line-height:1.45;font-size:17px;color:var(--ink)}
+.wli .wlm .k{color:var(--p);font-weight:700;margin-top:3px}
+@media(max-width:640px){.wli{grid-template-columns:76px 1fr;gap:12px;padding:12px}.wl.np .wli{grid-template-columns:1fr}.wli .wp{width:76px;height:58px}.wli .wlw{font-size:20px}.wli .wlm{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px;font-size:16px}}
 .tabs{display:flex;background:var(--p2);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
 .tabs button{flex:1;border:0;background:transparent}.tabs button.on{background:var(--card);color:var(--p);box-shadow:0 1px 4px rgba(40,10,80,.15)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 8px 24px rgba(50,20,90,.1)}
@@ -73,7 +87,7 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="tpl" href="teacher.html">Move to Teachers Page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BE</p>
+<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BF</p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -97,7 +111,13 @@ function pic(w){return img(w.img)?'<div class="pic">'+med(w.img)+'</div>':''}
 function mean(w,en){return w.ko?'<div class="ko">'+esc(w.ko)+'</div>'+(en&&w.en?'<div class="en">'+esc(w.en)+'</div>':''):'<div class="ko">'+esc(w.en)+'</div>'}
 var key='ne-best:'+(D.id||D.title);
 var mode=startMode||'cards',C,P,T;
-function shell(){app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px"><a class="back backbtn" href="'+esc(neBack().h)+'"><i>\u2190</i>Back to '+esc(neBack().n)+'</a><b>'+esc(D.title)+'</b></div><div class="tabs"'+(testOnly?' hidden':'')+'>'+[['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({cards:cards,spell:spell,test:test})[mode]()}
+function shell(){app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px"><a class="back backbtn" href="'+esc(neBack().h)+'"><i>\u2190</i>Back to '+esc(neBack().n)+'</a><b>'+esc(D.title)+'</b></div><div class="tabs"'+(testOnly?' hidden':'')+'>'+[['list','Word List'],['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({list:wordList,cards:cards,spell:spell,test:test})[mode]()}
+function wordList(){var np=!W.some(function(w){return img(w.img)});
+ $('#st').innerHTML='<div class="wlh"><b>Words in this set ('+W.length+')</b><span>Tap a word to hear it.</span></div><div class="wl'+(np?' np':'')+'">'+W.map(function(w,i){var m=img(w.img);
+  return '<div class="wli">'+(np?'':'<div class="wp">'+(m?(isVid(m)?'<video src="'+esc(m)+'" muted loop playsinline preload="metadata"></video>':'<img alt="" loading="lazy" decoding="async" src="'+esc(m)+'">'):'')+'</div>')+
+  '<button class="wlw" data-a="sayw" data-i="'+i+'"><span class="ws">&#128264;</span><span>'+esc(w.w)+'</span></button>'+
+  '<div class="wlm">'+(w.en?'<div class="e">'+esc(w.en)+'</div>':'')+(w.ko?'<div class="k">'+esc(w.ko)+'</div>':'')+'</div></div>'}).join('')+'</div><div class="row" style="justify-content:center;margin-bottom:20px"><button class="pri" data-a="golist" data-m="cards">Start Flashcards</button></div>';
+ var vs=document.querySelectorAll('.wli video');if(vs.length){if('IntersectionObserver' in window){var o=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})});for(var k=0;k<vs.length;k++)o.observe(vs[k])}else for(var k2=0;k2<vs.length;k2++)vs[k2].autoplay=true}}
 function cards(){C={o:range(W.length),i:0,f:false};drawC()}
 function drawC(){var w=W[C.o[C.i]];
  $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f?pic(w)+mean(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row" style="margin-top:10px"><button data-a="shuf">Shuffle</button></div>'}
@@ -152,7 +172,7 @@ function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://scr
 function act(a,b){
  if(b&&b.getAttribute('data-m')){AW.on=false;mode=b.getAttribute('data-m');shell();return}
  switch(a){
- case'say':say(W[C.o[C.i]].w);break;case'sayq':say(W[P.q[0]].w);break;
+ case'sayw':say(W[+b.getAttribute('data-i')].w);break;case'say':say(W[C.o[C.i]].w);break;case'sayq':say(W[P.q[0]].w);break;
  case'next':C.i=(C.i+1)%W.length;C.f=false;drawC();break;case'prev':C.i=(C.i-1+W.length)%W.length;C.f=false;drawC();break;
  case'shuf':C.o=shuffle(C.o);C.i=0;C.f=false;drawC();break;
  case'check':checkS();break;case'idk':if(!P.copy)wrongS('',W[P.q[0]]);break;
@@ -211,7 +231,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-08 BE · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-08 BF · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
@@ -249,7 +269,7 @@ function route(){
   if(!ready()){entry(route);return}
   if(!m){list();return}
   home.hidden=false;home.innerHTML='<p class="note">Loading the word set…</p>';
-  function start(D){D.hw=SCRIPT_URL;home.hidden=true;runSet(D,m[1]==='test'?'test':'cards',m[1]==='test');scrollTo(0,0)}
+  function start(D){D.hw=SCRIPT_URL;home.hidden=true;runSet(D,m[1]==='test'?'test':'list',m[1]==='test');scrollTo(0,0)}
   // a set saved on this device opens at once, as long as the teacher has not changed it since
   var br=get('ne-branch')||'',u=0,cs=null,sk='ne-set:'+m[2];
   try{var ixc=JSON.parse(localStorage.getItem('ne-ix:'+br)||'null');((ixc&&ixc.sets)||[]).forEach(function(x){if(String(x.id)===m[2])u=Number(x.u)||0})}catch(e){}
