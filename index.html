@@ -66,15 +66,22 @@ body.locked{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 .pic video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}td video{width:46px;height:46px;object-fit:cover;border-radius:8px;display:block}
 .backbtn{background:linear-gradient(#c8f0d4,#a6e2b8)!important;color:#0f4f2c!important;box-shadow:0 4px 0 #6db585!important;border:1px solid #84c99b!important;text-shadow:none}.backbtn i{color:#1c7a45!important;background:#fff!important;box-shadow:none}.backbtn:active{box-shadow:0 2px 0 #6db585!important;transform:translateY(2px)}
 header.top{position:sticky;top:0;z-index:31}#app>.row:first-child,#home .crumb{position:sticky;top:var(--hh,0px);z-index:19;background:var(--bg);margin-left:-12px;margin-right:-12px;padding:8px 12px;border-radius:0 0 14px 14px;box-shadow:0 6px 10px -8px rgba(40,20,80,.35)}@media (max-height:560px){header.top{position:static}}
+button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,filter .15s ease,box-shadow .08s ease}button:not(:disabled):hover,a.rb:hover,a.tpl:hover,a.backbtn:hover,a.dlink:hover,a.gbtn:hover,.fd:hover{filter:brightness(1.07) saturate(1.08)}button:not(:disabled):active,a.rb:active,a.tpl:active,a.backbtn:active,a.dlink:active,a.gbtn:active,.fd:active{transform:translateY(2px) scale(.97)!important;filter:brightness(.95)}.pimg:not(:disabled):active,.set:active{transform:scale(.985)!important}
 </style>
 </head>
 <body>
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="tpl" href="teacher.html">Move to Teachers Page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AY</p>
+<p id="ver" style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 AZ</p>
 
-<script>
+<script>(function(){var ac=null;function tick(){try{if(localStorage.getItem('ne-sound')==='off')return}catch(e){}
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.type='triangle';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(420,t+.06);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.08);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.09)}catch(e){}}
+ document.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd');if(!b||b.disabled)return;
+  var a=b.getAttribute('data-a')||'';if(/^(say|sayq|spk|sayw)$/.test(a)||b.classList.contains('spk'))return;tick()},true)})();
+
 /* Paste the Apps Script web app URL between the quotes. */
 var SCRIPT_URL='https://script.google.com/macros/s/AKfycbzEEc3QUF84JMmHBnhNAr5TIeeYkAScR8gtYtbsUCCPGnrAc0o1hrnaLcsmyQoT7JKc/exec';
 
@@ -210,7 +217,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-08 AY · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-08 AZ · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
