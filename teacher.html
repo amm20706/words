@@ -197,6 +197,17 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 .dropok{outline:3px solid #1e7a45!important;outline-offset:4px;background:#dcf7e4!important;transform:scale(1.03);transition:transform .12s}
 #dndh{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:#dcf7e4;color:#0f4f2c;border:1px solid #84c99b;box-shadow:0 4px 0 #6db585;border-radius:14px;padding:10px 18px;font-weight:800;pointer-events:none;max-width:92vw;text-align:center}
+.fwrap .fmore{position:absolute;right:10px;bottom:10px;z-index:3;min-height:0!important;height:30px;padding:0 10px!important;border-radius:10px;border:0!important;background:rgba(255,255,255,.22)!important;color:#fff!important;font-size:18px;font-weight:900;letter-spacing:1px;line-height:1;box-shadow:none!important}
+.fwrap:has(.fmore) .fold{padding-right:58px}
+.fwrap .fmore:hover{background:rgba(255,255,255,.38)!important}
+#fmenu{position:fixed;z-index:70;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(40,10,80,.25);padding:12px 14px;width:252px}
+#fmenu h4{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:700}
+#fmenu .sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#fmenu .sw button{width:32px;height:32px;min-height:0!important;padding:0!important;border-radius:50%;border:2px solid #fff!important;box-shadow:0 0 0 1px var(--line)!important;cursor:pointer}
+#fmenu .sw button.on{box-shadow:0 0 0 3px var(--ink)!important}
+#fmenu .fmn{font-size:12px;color:var(--mute);margin:8px 0 0}
+#fmenu .fmrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+#fmenu .fmrow button{min-height:34px;font-size:13px;padding:0 12px}
 </style>
 </head>
 <body>
@@ -210,7 +221,7 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BH</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BI</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -499,10 +510,10 @@ const kidsRaw=id=>[...S.folders.keys()].filter(k=>parentOf(k)===(id||'')&&!(id&&
 const kidsOf=id=>kidsRaw(id).filter(k=>!S.folders.get(k).deleted);
 const treeOf=(id,raw)=>{const out=[id];for(const k of (raw?kidsRaw:kidsOf)(id))if(!out.includes(k))out.push(...treeOf(k,raw));return out};
 const gone=id=>!!id&&chainOf(id).some(k=>S.folders.get(k).deleted);
-async function saveFolder(id,name,parent,deleted){
+async function saveFolder(id,name,parent,deleted,color){
   const old=S.folders.get(id),p=parent===undefined?(old&&old.parent)||'':parent||'',del=deleted===undefined?(old&&old.deleted)||0:deleted;
-  S.folders.set(id,{name,parent:p,deleted:del});
-  bg(()=>api('saveFolder',{folder:{id,name,parent:p,deleted:del}}),()=>{if(old)S.folders.set(id,old);else S.folders.delete(id)});
+  const col=color===undefined?(old&&old.color)||'':color;S.folders.set(id,{name,parent:p,deleted:del,color:col});
+  bg(()=>api('saveFolder',{folder:{id,name,parent:p,deleted:del,color:col}}),()=>{if(old)S.folders.set(id,old);else S.folders.delete(id)});
 }
 async function setFolder(sid,fid){await patchSet(sid,{folder:fid})}
 async function deleteFolder(fid){await saveFolder(fid,S.folders.get(fid).name,undefined,Date.now())}
@@ -561,7 +572,7 @@ async function loadAll(){
     await wq;
     const j=await api('load');S.remote.clear();S.folders.clear();wcache.clear();
     for(const [id,m] of Object.entries((j.db&&j.db.sets)||{}))S.remote.set(id,metaOf(m));
-    for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0});
+    for(const [id,f] of Object.entries((j.db&&j.db.folders)||{}))S.folders.set(id,{name:String(f.name||'Folder'),parent:String(f.parent||''),deleted:Number(f.deleted)||0,color:/^#[0-9a-f]{6}$/i.test(f.color||'')?f.color:''});
     S.sheet=j.sheet||null;S.sheets=j.sheets||{};S.loaded=true;S.oldServer=!(j.v>=4);S.ai=!!j.ai;S.mw=!!j.mw;S.px=!!j.px;S.pe=!!j.pe;S.kl=!!j.kl;S.sv=+j.v||0;S.pxs=j.px===undefined?'old':j.px?'on':'nokey';home();
   }catch(e){if(!S.unlocked)return;app.innerHTML=`<div class="empty">${esc(apiErrMsg(e.code))}${e.message?`<p class="note">Server message: ${esc(String(e.message).slice(0,300))}</p>`:''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-a="reload">Try again</button></div></div>`}
 }
@@ -750,7 +761,7 @@ function home(){
   const fl=kidsOf(fid||'').map(id=>{const t=treeOf(id);return{id,name:S.folders.get(id).name,count:L.filter(x=>t.includes(folderOf(x))).length,subs:t.length-1}}).sort((x,y)=>x.name.localeCompare(y.name,'ko'));
   const shown=L.filter(s=>folderOf(s)===(fid||''));
   const loading=!S.loaded?'Loading…':'';
-  const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<div class="fwrap"><button class="fold" data-a="openfolder" data-id="${esc(f.id)}"><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}</span></button>${S.canEdit?ck('f:'+f.id):''}</div>`).join('')}</div>`:'';
+  const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<div class="fwrap"><button class="fold" data-a="openfolder" data-id="${esc(f.id)}"${fcol(f.id)}><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}</span></button>${S.canEdit?ck('f:'+f.id)+`<button class="fmore" data-a="fmenu" data-id="${esc(f.id)}" title="Folder options" aria-label="Folder options">…</button>`:''}</div>`).join('')}</div>`:'';
   if(!fid){
     app.innerHTML=`<div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
     ${S.canEdit?'':'<div class="row"><button data-a="openfile">Open word set file</button></div>'}</div>
@@ -793,6 +804,20 @@ document.addEventListener('drop',async e=>{if(!DG)return;const t=e.target.closes
   const ss=items.filter(k=>k[0]==='s'&&dndPar(k)!==to).map(k=>k.slice(2)),fs=items.filter(k=>k[0]==='f'&&dndPar(k)!==to).map(k=>k.slice(2)),N=ss.length+fs.length;if(!N)return;
   try{await patchSets(ss,{folder:to});for(const f of fs)await saveFolder(f,S.folders.get(f).name,to);for(const k of items)S.sel.delete(k);
     toast((N===1?'Moved':N+' items moved')+' to '+(to?'"'+S.folders.get(to).name+'"':'Word Sets Home'))}catch(err){dbFail(err)}home()});
+
+const FCOL=[['','Purple (default)','#5b2d90'],['#2f6fdb','Blue'],['#1592b8','Sky'],['#138a7a','Teal'],['#2e8b3e','Green'],['#7a8f12','Olive'],['#e07a1f','Orange'],['#d23b4b','Red'],['#d0458f','Pink'],['#8a5a2b','Brown'],['#24346b','Navy'],['#5f6b7a','Gray']];
+const fcol=id=>{const c=(S.folders.get(id)||{}).color;return c?` style="--p:${c}"`:''};
+function fmenuClose(){const m=document.getElementById('fmenu');if(m)m.remove()}
+function fmenuOpen(id,b){fmenuClose();const f=S.folders.get(id);if(!f)return;const cur=f.color||'',old=S.sv<9;
+  const m=document.createElement('div');m.id='fmenu';
+  m.innerHTML=`<h4>Folder color · ${esc(f.name)}</h4><div class="sw">${FCOL.map(([c,n,d])=>`<button data-a="fcolor" data-id="${esc(id)}" data-c="${c}" title="${n}" aria-label="${n}" class="${c===cur?'on':''}" style="background:${c||d}" ${old?'disabled':''}></button>`).join('')}</div>
+  ${old?'<p class="fmn">To save folder colors, update the Apps Script code first (NE Words Apps Script.txt → Deploy → New version).</p>':''}
+  <div class="fmrow"><button data-a="openfolder" data-id="${esc(id)}">Open folder</button><button class="ghost" data-a="fmclose">Close</button></div>`;
+  document.body.appendChild(m);const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+  let x=Math.min(r.right-w,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);m.style.left=Math.max(8,x)+'px';m.style.top=y+'px'}
+document.addEventListener('pointerdown',e=>{const m=document.getElementById('fmenu');if(m&&!m.contains(e.target)&&!e.target.closest('.fmore'))fmenuClose()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fmenuClose()});
+addEventListener('scroll',fmenuClose,{passive:true});addEventListener('resize',fmenuClose);
 
 async function openSet(id,testOnly){
   try{S.set=await loadWords(id)}catch(e){toast('Could not open the set. Check your internet connection.');return}
@@ -1241,7 +1266,12 @@ addEventListener('popstate',async e=>{const k=e.state&&e.state.ne;if(typeof k!==
   navLock=false;clearTimeout(navT);try{history.replaceState({ne:viewKey()},'')}catch{}});
 async function act(a,b){
   const id=b?.dataset.id;
+  if(a!=='fmenu'&&a!=='fcolor')fmenuClose();
   switch(a){
+  case'fmenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for===id){fmenuClose();break}fmenuOpen(id,b);const m=document.getElementById('fmenu');if(m)m.dataset.for=id;break}
+  case'fmclose':break;
+  case'fcolor':{const f=S.folders.get(id);if(!f||S.sv<9)break;const c=b.dataset.c||'';fmenuClose();if((f.color||'')===c)break;
+    try{await saveFolder(id,f.name,undefined,undefined,c);toast(c?'Folder color changed':'Folder color set back to purple')}catch(e){dbFail(e)}home();break}
   case'dict':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;DI.i=i;DI.word=String(w.w||'').trim();DI.defs=[];DI.msg='';if(DI.word)dictLook();else{DI.msg='Type the English word in this row first, or type it here.';dictDraw()}break}
   case'dictgo':dictLook();break;
   case'kodict':pullEdit();koLook(+b.dataset.i);break;
