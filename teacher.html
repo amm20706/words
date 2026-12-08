@@ -208,6 +208,24 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 #fmenu .fmn{font-size:12px;color:var(--mute);margin:8px 0 0}
 #fmenu .fmrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 #fmenu .fmrow button{min-height:34px;font-size:13px;padding:0 12px;white-space:nowrap}
+.fpick{display:grid;gap:8px;margin-top:6px;font-weight:400}
+.fpick .fpq{width:100%}
+.fpcrumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px;color:var(--mute)}
+.fpcrumb button{min-height:30px!important;padding:0 10px!important;font-size:13px;border-radius:99px}
+.fpcrumb button.cur{background:var(--p2);color:var(--p);font-weight:800}
+.fplist{position:relative;max-height:min(320px,42vh);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;gap:4px;background:#faf8fd;align-content:start}
+.fprow{display:flex;gap:6px;align-items:stretch}
+.fprow .fpn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;justify-content:flex-start;min-height:44px!important;padding:6px 12px!important;background:var(--card)!important;border:1px solid transparent!important;border-radius:10px;box-shadow:none!important;font-size:15px}
+.fprow .fpn b{flex:1;font-weight:700;overflow-wrap:anywhere}
+.fprow .fpn small{color:var(--mute);font-size:12px;white-space:nowrap}
+.fprow.on .fpn{border-color:var(--p)!important;background:var(--p2)!important}
+.fprow.dis .fpn{opacity:.45}
+.fpi{width:20px;height:15px;border-radius:2px 5px 5px 5px;background:var(--fc,var(--p));flex:none}
+.fprow .fpin{min-height:44px!important;padding:0 14px!important;font-size:15px;font-weight:800;border-radius:10px;white-space:nowrap}
+.fpto{font-size:14px;padding:8px 12px;border-radius:10px;background:#dcf7e4;color:#0f4f2c;border:1px solid #9fd8b8}
+.fpcur{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:400}
+.fpcur button{min-height:34px;font-size:14px}
+.fpe{padding:10px;color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
@@ -221,7 +239,7 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BK</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BL</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -536,7 +554,31 @@ function drawTrash(){
   ${L.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Type</th><th>Name</th><th>Contents</th><th>Deleted</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.kind==='folder'?'Folder':'Set'}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.info)}</td><td style="white-space:nowrap">${esc(fmtT(x.t))}</td><td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="pri" data-a="trrestore" data-k="${x.kind}" data-id="${esc(x.id)}">Restore</button><button data-a="trpurge" data-k="${x.kind}" data-id="${esc(x.id)}" style="color:var(--bad)">Delete forever</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Trash is empty.</div>'}`;
 }
 const folderOpts=(cur,skip)=>[...S.folders.keys()].filter(k=>!gone(k)&&!(skip&&skip.includes(k))).map(k=>[k,pathOf(k).join(' / ')]).sort((x,y)=>x[1].localeCompare(y[1],'ko')).map(([k,p])=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(p)}</option>`).join('');
-const folderSelect=(id,cur)=>`<select id="${id}"><option value="">No folder</option>${folderOpts(cur)}</select>`;
+const FP={};
+const fpPath=f=>f?pathOf(f).join(' / '):'Top level (no folder)';
+const fpCount=f=>{const n=folderSets(f).length,k=kidsOf(f).length;return `${n} ${n===1?'set':'sets'}${k?` · ${k} ${k===1?'folder':'folders'}`:''}`};
+const fpTarget=id=>{const P=FP[id];return P.sel!=null?P.sel:P.b};
+function fpHtml(id,cur,skip,compact){cur=cur&&S.folders.has(cur)&&!gone(cur)?cur:'';
+  FP[id]={b:parentOf(cur)||'',sel:cur||null,q:'',skip:skip||[],open:!compact};
+  setTimeout(()=>fpScroll(id),0);
+  return `<div class="fpick" id="fp-${id}"><input type="hidden" id="${id}" value="${esc(cur)}">${fpBody(id)}</div>`}
+function fpBody(id){const P=FP[id];
+  if(!P.open)return `<div class="fpcur"><span class="fpi" ${fpTarget(id)&&S.folders.get(fpTarget(id)).color?`style="--fc:${S.folders.get(fpTarget(id)).color}"`:''}></span><b>${esc(fpPath(fpTarget(id)))}</b><button type="button" data-a="fpopen" data-p="${id}">Change folder</button></div>`;
+  return `<input class="fpq" data-p="${id}" placeholder="Search folders by name…" value="${esc(P.q)}" autocomplete="off"><div class="fpdyn">${fpList(id)}</div>`}
+function fpList(id){const P=FP[id],q=P.q.trim().toLowerCase(),t=fpTarget(id);
+  const row=(k,full)=>{const f=S.folders.get(k),dis=P.skip.includes(k),kids=kidsOf(k).length;
+    return `<div class="fprow${P.sel===k?' on':''}${dis?' dis':''}"><button type="button" class="fpn" data-a="fpsel" data-p="${id}" data-id="${esc(k)}" ${dis?'disabled':''}><span class="fpi" ${f.color?`style="--fc:${f.color}"`:''}></span><b>${esc(full?pathOf(k).join(' / '):f.name)}</b><small>${fpCount(k)}</small></button>${!full&&!dis&&kids?`<button type="button" class="fpin" data-a="fpgo" data-p="${id}" data-id="${esc(k)}" title="Open this folder">Open ›</button>`:''}</div>`};
+  let rows,head;
+  if(q){const ws=q.split(/\s+/).filter(Boolean),L=[...S.folders.keys()].filter(k=>{if(gone(k))return false;const p=pathOf(k).join(' / ').toLowerCase();return ws.every(w=>p.includes(w))}).sort((x,y)=>fpPath(x).localeCompare(fpPath(y),'ko'));
+    head=`<div class="fpcrumb">${L.length} ${L.length===1?'folder':'folders'} found${L.length>80?' (first 80 shown)':''}</div>`;rows=L.slice(0,80).map(k=>row(k,true))}
+  else{const ch=chainOf(P.b);head=`<div class="fpcrumb">${['',...ch].map((k,i,a)=>`<button type="button" class="${i===a.length-1?'cur':''}" data-a="fpgo" data-p="${id}" data-id="${esc(k)}">${k?esc(S.folders.get(k).name):'🏠 All folders'}</button>`).join('<span>›</span>')}</div>`;
+    rows=kidsOf(P.b).sort((x,y)=>S.folders.get(x).name.localeCompare(S.folders.get(y).name,'ko')).map(k=>row(k,false))}
+  return `${head}<div class="fplist">${rows.join('')||`<div class="fpe">${q?'No folder has that name.':'No folders inside. Tap “Move here” below to use this folder.'}</div>`}</div><div class="fpto">➜ <b>${esc(fpPath(t))}</b>${P.sel==null&&!q?' (this folder)':''}</div>`}
+function fpScroll(id){const r=document.getElementById('fp-'+id),L=r&&r.querySelector('.fplist'),o=L&&L.querySelector('.fprow.on');if(o)L.scrollTop=Math.max(0,o.offsetTop-L.clientHeight/2+o.offsetHeight/2)}
+function fpDraw(id){const r=document.getElementById('fp-'+id);if(!r||!FP[id])return;const h=document.getElementById(id);if(h)h.value=fpTarget(id);
+  const d=r.querySelector('.fpdyn');if(d)d.innerHTML=fpList(id);else{r.innerHTML=`<input type="hidden" id="${id}" value="${esc(fpTarget(id))}">`+fpBody(id)}}
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('fpq')&&FP[t.dataset.p]){FP[t.dataset.p].q=t.value;fpDraw(t.dataset.p)}});
+const folderSelect=(id,cur)=>fpHtml(id,cur,[],id==='ef');
 const dbFail=e=>toast(apiErrMsg(e&&e.code)+(e&&e.message?' ('+String(e.message).slice(0,120)+')':''));
 
 /* ---------- teacher login ---------- */
@@ -1275,8 +1317,11 @@ async function act(a,b){
   switch(a){
   case'fmenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for===id){fmenuClose();break}fmenuOpen(id,b);const m=document.getElementById('fmenu');if(m)m.dataset.for=id;break}
   case'fmclose':break;
+  case'fpsel':{const p=b.dataset.p,P=FP[p];if(!P)break;if(P.q.trim()){P.q='';const qi=document.querySelector(`#fp-${p} .fpq`);if(qi)qi.value='';P.b=parentOf(id)||''}P.sel=id;fpDraw(p);break}
+  case'fpgo':{const p=b.dataset.p,P=FP[p];if(!P)break;P.b=id||'';P.sel=null;P.q='';const qi=document.querySelector(`#fp-${p} .fpq`);if(qi)qi.value='';fpDraw(p);break}
+  case'fpopen':{const p=b.dataset.p,P=FP[p];if(!P)break;P.open=true;P.b=P.sel!=null?parentOf(P.sel)||'':P.b;const r=document.getElementById('fp-'+p);if(r)r.innerHTML=`<input type="hidden" id="${p}" value="${esc(fpTarget(p))}">`+fpBody(p);fpScroll(p);break}
   case'fmove':{const f=S.folders.get(id);if(!f)break;const t=treeOf(id),nf=t.length-1,ns=setsList().filter(x=>t.includes(folderOf(x))).length;
-    openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}"</h3><p class="note" style="margin:0">Only this folder moves${nf||ns?` (with what is inside it: ${nf} ${nf===1?'folder':'folders'}, ${ns} ${ns===1?'set':'sets'})`:''}. Other folders next to it stay where they are.</p><label class="f">Move into<select id="mff2"><option value="">Top level (no folder)</option>${folderOpts(parentOf(id),t)}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="fmoveok" data-id="${esc(id)}">Move</button></div>`);break}
+    openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}"</h3><p class="note" style="margin:0">Only this folder moves${nf||ns?` (with what is inside it: ${nf} ${nf===1?'folder':'folders'}, ${ns} ${ns===1?'set':'sets'})`:''}. Other folders next to it stay where they are.</p><label class="f">Move into${fpHtml('mff2',parentOf(id),t)}</label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="fmoveok" data-id="${esc(id)}">Move</button></div>`);break}
   case'fmoveok':{const f=S.folders.get(id),to=$('#mff2').value;closeModal();if(!f||to===parentOf(id))break;
     try{await saveFolder(id,f.name,to);S.sel.delete('f:'+id);siteInherit(folderSets(id).map(x=>x.id),to);toast(`Moved "${f.name}" to `+(to?`"${S.folders.get(to).name}"`:'Word Sets Home'))}catch(e){dbFail(e)}home();break}
   case'fcolor':{const f=S.folders.get(id);if(!f||S.sv<9)break;const c=b.dataset.c||'';fmenuClose();if((f.color||'')===c)break;
@@ -1311,7 +1356,7 @@ async function act(a,b){
   case'selsite':{const ids=selSets();if(!ids.length){toast('The selected folders have no sets');break}const st=ids.map(i=>siteOf(i).join('|'));
     siteAsk(S.sel.size+' selected ('+ids.length+(ids.length===1?' set)':' sets)'),st.every(v=>v===st[0])?siteOf(ids[0]):BR,'data-bulk="1"');break}
   case'selmove':{let skip=[];for(const f of selF())skip.push(...treeOf(f));
-    openModal(`<h3 style="margin:0">Move ${S.sel.size} selected</h3><label class="f">Move to<select id="smf"><option value="">Top level (no folder)</option>${folderOpts(null,skip)}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="selmoveok">Move</button></div>`);break}
+    openModal(`<h3 style="margin:0">Move ${S.sel.size} selected</h3><label class="f">Move to${fpHtml('smf',S.folder||'',skip)}</label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="selmoveok">Move</button></div>`);break}
   case'selmoveok':{const to=$('#smf').value,ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
     try{await patchSets(ss,{folder:to});for(const f of fs){await saveFolder(f,S.folders.get(f).name,to)}S.sel.clear();siteInherit([...ss,...fs.flatMap(f=>folderSets(f).map(x=>x.id))],to);closeModal();toast(N+(N===1?' item moved':' items moved'))}catch(e){closeModal();dbFail(e)}home();break}
   case'seldel':{const ns=selS().length,nf=selF().length;
@@ -1397,7 +1442,7 @@ async function act(a,b){
     openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}" to Trash?</h3><p class="note" style="margin:0">Everything inside goes with it (${n} ${n===1?'set':'sets'}, ${t.length-1} ${t.length===2?'folder':'folders'}). You can bring it all back from <b>Trash</b>.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="delfolderyes">Move to Trash</button></div>`);break}
   case'delfolderyes':closeModal();try{const upf=parentOf(S.folder),tr=treeOf(S.folder);for(const x of setsList())if(tr.includes(x.folder))siteFollow(x.id,true);await deleteFolder(S.folder);S.folder=upf||null;toast('Folder moved to Trash');home()}catch(e){dbFail(e)}break;
   case'movefolder':{const f=S.folders.get(S.folder);
-    openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}"</h3>${(()=>{const t=treeOf(S.folder),nf=t.length-1,ns=setsList().filter(x=>t.includes(folderOf(x))).length;return nf||ns?`<p class="note" style="margin:0;padding:10px 12px;border-radius:12px;background:#fdecee;color:#8a1c2b"><b>Everything inside "${esc(f.name)}" moves with it:</b> ${nf} ${nf===1?'folder':'folders'} and ${ns} ${ns===1?'set':'sets'}.<br>To move only one folder inside it, press Cancel, then use the <b>…</b> button on that folder (or drag the folder).</p>`:''})()}<label class="f">Move into<select id="mff"><option value="">Top level (no folder)</option>${folderOpts(parentOf(S.folder),treeOf(S.folder))}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="movefolderok">Move</button></div>`);break}
+    openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}"</h3>${(()=>{const t=treeOf(S.folder),nf=t.length-1,ns=setsList().filter(x=>t.includes(folderOf(x))).length;return nf||ns?`<p class="note" style="margin:0;padding:10px 12px;border-radius:12px;background:#fdecee;color:#8a1c2b"><b>Everything inside "${esc(f.name)}" moves with it:</b> ${nf} ${nf===1?'folder':'folders'} and ${ns} ${ns===1?'set':'sets'}.<br>To move only one folder inside it, press Cancel, then use the <b>…</b> button on that folder (or drag the folder).</p>`:''})()}<label class="f">Move into${fpHtml('mff',parentOf(S.folder),treeOf(S.folder))}</label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="movefolderok">Move</button></div>`);break}
   case'movefolderok':{const to=$('#mff').value;closeModal();try{await saveFolder(S.folder,S.folders.get(S.folder).name,to);siteInherit(folderSets(S.folder).map(x=>x.id),to);toast('Folder moved');home()}catch(e){dbFail(e)}break}
   case'move':{const cur=setsList().find(s=>s.id===id);
     openModal(`<h3 style="margin:0">Move "${esc(cur?cur.title:'')}"</h3><label class="f">Move to${folderSelect('mfs',cur?folderOf(cur):'')}</label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="moveok" data-id="${esc(id)}">Move</button></div>`);break}
