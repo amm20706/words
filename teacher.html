@@ -178,7 +178,7 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BA</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BB</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -1005,10 +1005,20 @@ const gImg=(q,t,sm)=>{q=String(q||'').trim();if(!q)return '';const u='https://ww
   if(sm)return `<div class="gsm"><a class="gbtn" href="${u}" target="_blank" rel="noopener"><img alt="" width="28" height="28" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" onerror="this.remove()"><b>Google Images</b></a><span>Right-click a picture on Google → <b>Copy image address</b> (or <b>Copy image</b>) → paste it here.</span><div class="row" style="flex-wrap:nowrap;width:100%"><input id="plink" placeholder="Paste a picture / GIF link, a Pinterest or GIPHY page link, or a copied picture (Cmd+V)" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="pri" data-a="plinkok">Add</button></div><p class="note" id="plm" style="margin:0;width:100%;font-size:13px"></p></div>`;
   return `<div class="dlinks"><span>${t||'Search on Google Images:'}</span><a class="dlink" href="${u}" target="_blank" rel="noopener"><img alt="" width="20" height="20" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" onerror="this.remove()"><b>Google<br>Images</b></a><p class="note" style="margin:0;flex:1;min-width:200px;font-size:13px;line-height:1.5">Right-click a picture → <b>Copy image address</b>, then paste it in the picture window. Pictures on Google can be copyrighted: Pixabay / Pexels pictures are safer for anything shared outside class.</p></div>`};
 const pgk=r=>r.icon?'i':r.anim?'a':'p';
-async function iconSearch(q){if(/[가-힣]/.test(q))return [];
-  const r=await fetch('https://api.iconify.design/search?limit=48&prefixes=fluent-emoji,fluent-emoji-flat,noto&query='+encodeURIComponent(q.toLowerCase()));if(!r.ok)return [];const j=await r.json();
+let EMJ=null;const emj=()=>EMJ||(EMJ=fetch('emoji.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)EMJ=null;return j}).catch(()=>{EMJ=null;return null}));
+async function iconSearch(q){if(/[가-힣]/.test(q))return [];const w=String(q).toLowerCase().trim();
+  const nameP=fetch('https://api.iconify.design/search?limit=48&prefixes=fluent-emoji,fluent-emoji-flat,noto&query='+encodeURIComponent(w)).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  const [E,j]=await Promise.all([emj(),nameP]);
   const N={'fluent-emoji':'Fluent Emoji 3D','fluent-emoji-flat':'Fluent Emoji','noto':'Noto Emoji'};
-  return (j.icons||[]).slice(0,15).map(x=>{const [p,n]=String(x).split(':');const u='https://api.iconify.design/'+p+'/'+n+'.svg';return {icon:1,thumb:u+'?height=160',url:u+'?height=512',title:n.replace(/-/g,' '),license:'Emoji',source:N[p]||p}})}
+  const ids=[];
+  if(E&&E.k){const sc=new Map();const ws=w.split(/[^a-z0-9]+/).filter(x=>x.length>1);
+    ws.forEach(x=>{const F=new Set([x].concat(krForms(x)));if(/ing$/.test(x)){F.add(x.slice(0,-3));F.add(x.slice(0,-3)+'e')}if(/ed$/.test(x)){F.add(x.slice(0,-2));F.add(x.slice(0,-1))}
+      const g=new Map();for(const f of F)(E.k[f]||[]).forEach((i,n)=>g.set(i,Math.max(g.get(i)||0,100-n)));
+      g.forEach((v,i)=>sc.set(i,(sc.get(i)||0)+v))});
+    [...sc.entries()].sort((a,b)=>b[1]-a[1]).forEach(([i])=>{const v=E.s[i];if(!v)return;ids.push(v.startsWith('n:')?'noto:'+v.slice(2):'fluent-emoji:'+v)})}
+  for(const x of (j.icons||[]))ids.push(String(x));
+  const seen=new Set(),out=[];for(const id of ids){if(seen.has(id))continue;seen.add(id);out.push(id);if(out.length>=18)break}
+  return out.map(x=>{const [p,n]=x.split(':');const u='https://api.iconify.design/'+p+'/'+n+'.svg';return {icon:1,thumb:u+'?height=160',url:u+'?height=512',title:n.replace(/-/g,' '),license:'Emoji',source:N[p]||p}})}
 async function picSearch(){const qi=$('#psq');if(qi)PS.q=qi.value.trim();if(!PS.q)return;
   const my=++PS.n;PS.res=[];PS.msg='Searching…';PS.src=(S.px||S.pe)&&S.sv>=7?'multi':'ov';picDraw();
   const iconP=iconSearch(PS.q).catch(()=>[]);const animP=S.kl&&S.sv>=8?api('imgSearch',{q:PS.q,src:'klipy'}).then(j=>(j.results||[]).map(x=>Object.assign(x,{anim:1}))).catch(()=>[]):Promise.resolve([]);let res=null,fb='';
