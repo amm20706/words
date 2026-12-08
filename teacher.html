@@ -239,7 +239,7 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BL</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BM</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -812,12 +812,12 @@ function home(){
   }else{
     const f=S.folders.get(fid),up=parentOf(fid),path=pathOf(fid);
     app.innerHTML=`<div class="head"><button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>
-    ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move this whole folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
+    ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movesel" id="hmove">Move selected</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
     ${path.length>1?`<p class="note" style="margin:-6px 0 10px">${esc(path.join(' / '))}</p>`:''}
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
     ${fl.length&&!shown.length?'':setGrid(shown,S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}`;
   }
-  selMount();dndMount();
+  selMount();dndMount();hmoveUpd();
 }
 const bestOf=id=>{const b=ls.get('best:'+id,null);return typeof b==='number'?b:null};
 
@@ -1247,10 +1247,12 @@ const selSets=()=>{const o=new Set(selS().filter(i=>S.remote.has(i)));for(const 
 function selBar(){const el=document.getElementById('selbar');if(!el)return;const all=[...document.querySelectorAll('[data-sel]')],n=S.sel.size;
   el.className='selbar'+(n?' on':'');
   el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b style="color:var(--p)">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
+function hmoveUpd(){const b=document.getElementById('hmove');if(!b)return;const n=S.sel.size;b.textContent=n?`Move ${n} selected`:'Move selected';b.classList.toggle('pri',n>0)}
 function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];const have=new Set(all.map(e=>e.dataset.sel));for(const k of [...S.sel])if(!have.has(k))S.sel.delete(k);
   if(!all.length||!S.canEdit)return;const g=document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sel){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);selBar()}
   else if(t.id==='selall'){document.querySelectorAll('#app [data-sel]').forEach(c=>{c.checked=t.checked;t.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel)});selBar()}});
+{const _sb=selBar;selBar=function(){_sb();hmoveUpd()}}
 function gbarDraw(){const g=document.getElementById('gbar');if(!g)return;if(!S.unlocked||!S.canEdit||!S.loaded){g.hidden=true;return}g.hidden=false;
   const view=E?'edit':S.set?'study':S.trashOpen?'trash':S.scoresOpen?'scores':'home',n=trashItems().length,path=S.folder&&S.folders.get(S.folder)?pathOf(S.folder).join(' / '):'';
   const b=(to,label,cls)=>`<button class="${cls||''}${view===to?' on':''}" data-a="gnav" data-to="${to}">${label}</button>`;
@@ -1317,6 +1319,9 @@ async function act(a,b){
   switch(a){
   case'fmenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for===id){fmenuClose();break}fmenuOpen(id,b);const m=document.getElementById('fmenu');if(m)m.dataset.for=id;break}
   case'fmclose':break;
+  case'movesel':{if(S.sel.size){act('selmove',b);break}
+    const f=S.folders.get(S.folder),up=parentOf(S.folder);
+    openModal(`<h3 style="margin:0">Choose what to move</h3><p class="note" style="margin:0;line-height:1.6">Tick the box on each folder or set you want to move (top right of each one), then tap <b>Move selected</b>.<br>You can tick 2 or more and send them to the same place in one go.</p><p class="note" style="margin:0;line-height:1.6">To move the whole "${esc(f?f.name:'')}" folder, go back to "${esc(up?S.folders.get(up).name:'Word Sets Home')}" and use the <b>…</b> button on it.</p><div class="row" style="justify-content:flex-end"><button class="pri" data-a="close">OK</button></div>`);break}
   case'fpsel':{const p=b.dataset.p,P=FP[p];if(!P)break;if(P.q.trim()){P.q='';const qi=document.querySelector(`#fp-${p} .fpq`);if(qi)qi.value='';P.b=parentOf(id)||''}P.sel=id;fpDraw(p);break}
   case'fpgo':{const p=b.dataset.p,P=FP[p];if(!P)break;P.b=id||'';P.sel=null;P.q='';const qi=document.querySelector(`#fp-${p} .fpq`);if(qi)qi.value='';fpDraw(p);break}
   case'fpopen':{const p=b.dataset.p,P=FP[p];if(!P)break;P.open=true;P.b=P.sel!=null?parentOf(P.sel)||'':P.b;const r=document.getElementById('fp-'+p);if(r)r.innerHTML=`<input type="hidden" id="${p}" value="${esc(fpTarget(p))}">`+fpBody(p);fpScroll(p);break}
