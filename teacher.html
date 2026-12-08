@@ -200,14 +200,14 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 .fwrap .fmore{position:absolute;right:10px;bottom:10px;z-index:3;min-height:0!important;height:30px;padding:0 10px!important;border-radius:10px;border:0!important;background:rgba(255,255,255,.22)!important;color:#fff!important;font-size:18px;font-weight:900;letter-spacing:1px;line-height:1;box-shadow:none!important}
 .fwrap:has(.fmore) .fold{padding-right:58px}
 .fwrap .fmore:hover{background:rgba(255,255,255,.38)!important}
-#fmenu{position:fixed;z-index:70;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(40,10,80,.25);padding:12px 14px;width:252px}
+#fmenu{position:fixed;z-index:70;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(40,10,80,.25);padding:12px 14px;width:268px}
 #fmenu h4{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:700}
 #fmenu .sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 #fmenu .sw button{width:32px;height:32px;min-height:0!important;padding:0!important;border-radius:50%;border:2px solid #fff!important;box-shadow:0 0 0 1px var(--line)!important;cursor:pointer}
 #fmenu .sw button.on{box-shadow:0 0 0 3px var(--ink)!important}
 #fmenu .fmn{font-size:12px;color:var(--mute);margin:8px 0 0}
 #fmenu .fmrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
-#fmenu .fmrow button{min-height:34px;font-size:13px;padding:0 12px}
+#fmenu .fmrow button{min-height:34px;font-size:13px;padding:0 12px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -221,7 +221,7 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BI</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BK</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -497,7 +497,7 @@ async function patchSet(id,patch){return patchSets([id],patch)}
 async function patchSets(ids,patch){const old=new Map();for(const id of ids){const m=S.remote.get(id);if(!m)continue;old.set(id,m);S.remote.set(id,localPatch(m,patch))}
   const L=[...old.keys()];if(!L.length)return;
   bg(async()=>{if(L.length===1){await api('patchSet',{id:L[0],patch});return}
-    try{await api('patchSets',{ids:L,patch})}catch(e){if(e&&e.code==='unknown_action'){for(const id of L)await api('patchSet',{id,patch})}else throw e}},
+    for(let i=0;i<L.length;i+=400){const part=L.slice(i,i+400);try{await api('patchSets',{ids:part,patch})}catch(e){if(e&&e.code==='unknown_action'){for(const id of part)await api('patchSet',{id,patch})}else throw e}}},
     ()=>{for(const [id,m] of old)if(S.remote.has(id))S.remote.set(id,m)})}
 
 /* ---------- folders ---------- */
@@ -770,7 +770,7 @@ function home(){
   }else{
     const f=S.folders.get(fid),up=parentOf(fid),path=pathOf(fid);
     app.innerHTML=`<div class="head"><button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>
-    ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
+    ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move this whole folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
     ${path.length>1?`<p class="note" style="margin:-6px 0 10px">${esc(path.join(' / '))}</p>`:''}
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
     ${fl.length&&!shown.length?'':setGrid(shown,S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}`;
@@ -802,7 +802,7 @@ document.addEventListener('dragover',e=>{if(!DG)return;const t=e.target.closest&
 document.addEventListener('drop',async e=>{if(!DG)return;const t=e.target.closest&&e.target.closest('[data-drop]');const items=DG,to=t?t.dataset.drop:null;
   if(t)e.preventDefault();dndEnd();if(!t||!dndOk(items,to))return;
   const ss=items.filter(k=>k[0]==='s'&&dndPar(k)!==to).map(k=>k.slice(2)),fs=items.filter(k=>k[0]==='f'&&dndPar(k)!==to).map(k=>k.slice(2)),N=ss.length+fs.length;if(!N)return;
-  try{await patchSets(ss,{folder:to});for(const f of fs)await saveFolder(f,S.folders.get(f).name,to);for(const k of items)S.sel.delete(k);
+  try{await patchSets(ss,{folder:to});for(const f of fs)await saveFolder(f,S.folders.get(f).name,to);for(const k of items)S.sel.delete(k);siteInherit([...ss,...fs.flatMap(f=>folderSets(f).map(x=>x.id))],to);
     toast((N===1?'Moved':N+' items moved')+' to '+(to?'"'+S.folders.get(to).name+'"':'Word Sets Home'))}catch(err){dbFail(err)}home()});
 
 const FCOL=[['','Purple (default)','#5b2d90'],['#2f6fdb','Blue'],['#1592b8','Sky'],['#138a7a','Teal'],['#2e8b3e','Green'],['#7a8f12','Olive'],['#e07a1f','Orange'],['#d23b4b','Red'],['#d0458f','Pink'],['#8a5a2b','Brown'],['#24346b','Navy'],['#5f6b7a','Gray']];
@@ -812,12 +812,17 @@ function fmenuOpen(id,b){fmenuClose();const f=S.folders.get(id);if(!f)return;con
   const m=document.createElement('div');m.id='fmenu';
   m.innerHTML=`<h4>Folder color · ${esc(f.name)}</h4><div class="sw">${FCOL.map(([c,n,d])=>`<button data-a="fcolor" data-id="${esc(id)}" data-c="${c}" title="${n}" aria-label="${n}" class="${c===cur?'on':''}" style="background:${c||d}" ${old?'disabled':''}></button>`).join('')}</div>
   ${old?'<p class="fmn">To save folder colors, update the Apps Script code first (NE Words Apps Script.txt → Deploy → New version).</p>':''}
-  <div class="fmrow"><button data-a="openfolder" data-id="${esc(id)}">Open folder</button><button class="ghost" data-a="fmclose">Close</button></div>`;
+  <div class="fmrow"><button data-a="openfolder" data-id="${esc(id)}">Open folder</button><button data-a="fmove" data-id="${esc(id)}">Move</button><button class="ghost" data-a="fmclose">Close</button></div>`;
   document.body.appendChild(m);const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   let x=Math.min(r.right-w,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);m.style.left=Math.max(8,x)+'px';m.style.top=y+'px'}
 document.addEventListener('pointerdown',e=>{const m=document.getElementById('fmenu');if(m&&!m.contains(e.target)&&!e.target.closest('.fmore'))fmenuClose()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fmenuClose()});
 addEventListener('scroll',fmenuClose,{passive:true});addEventListener('resize',fmenuClose);
+
+const siteFor=(fid,skip)=>{const sk=new Set(skip||[]);for(const f of [...chainOf(fid)].reverse()){const L=folderSets(f).filter(x=>!sk.has(x.id));if(!L.length)continue;const k=L.map(x=>(x.site||[]).join('|'));return k.every(v=>v===k[0])?(L[0].site||[]).slice():null}return null};
+async function siteInherit(ids,fid){ids=[...new Set(ids)].filter(i=>S.remote.has(i));if(!ids.length||!fid)return;const L=siteFor(fid,ids);if(!L)return;
+  const ch=ids.filter(i=>((S.remote.get(i)||{}).site||[]).join('|')!==L.join('|'));if(!ch.length)return;
+  try{await patchSets(ch,{site:L});setTimeout(()=>toast((ch.length===1?'This set is':ch.length+' sets are')+(L.length?' now shown to '+L.join(' · ')+' students':' now hidden from students')+', like the other sets in "'+S.folders.get(fid).name+'".'),1700);if(!E&&!S.set&&!S.scoresOpen&&!S.trashOpen)home()}catch(e){dbFail(e)}}
 
 async function openSet(id,testOnly){
   try{S.set=await loadWords(id)}catch(e){toast('Could not open the set. Check your internet connection.');return}
@@ -1270,6 +1275,10 @@ async function act(a,b){
   switch(a){
   case'fmenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for===id){fmenuClose();break}fmenuOpen(id,b);const m=document.getElementById('fmenu');if(m)m.dataset.for=id;break}
   case'fmclose':break;
+  case'fmove':{const f=S.folders.get(id);if(!f)break;const t=treeOf(id),nf=t.length-1,ns=setsList().filter(x=>t.includes(folderOf(x))).length;
+    openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}"</h3><p class="note" style="margin:0">Only this folder moves${nf||ns?` (with what is inside it: ${nf} ${nf===1?'folder':'folders'}, ${ns} ${ns===1?'set':'sets'})`:''}. Other folders next to it stay where they are.</p><label class="f">Move into<select id="mff2"><option value="">Top level (no folder)</option>${folderOpts(parentOf(id),t)}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="fmoveok" data-id="${esc(id)}">Move</button></div>`);break}
+  case'fmoveok':{const f=S.folders.get(id),to=$('#mff2').value;closeModal();if(!f||to===parentOf(id))break;
+    try{await saveFolder(id,f.name,to);S.sel.delete('f:'+id);siteInherit(folderSets(id).map(x=>x.id),to);toast(`Moved "${f.name}" to `+(to?`"${S.folders.get(to).name}"`:'Word Sets Home'))}catch(e){dbFail(e)}home();break}
   case'fcolor':{const f=S.folders.get(id);if(!f||S.sv<9)break;const c=b.dataset.c||'';fmenuClose();if((f.color||'')===c)break;
     try{await saveFolder(id,f.name,undefined,undefined,c);toast(c?'Folder color changed':'Folder color set back to purple')}catch(e){dbFail(e)}home();break}
   case'dict':{pullEdit();const i=+b.dataset.i,w=E.words[i];if(!w)break;DI.i=i;DI.word=String(w.w||'').trim();DI.defs=[];DI.msg='';if(DI.word)dictLook();else{DI.msg='Type the English word in this row first, or type it here.';dictDraw()}break}
@@ -1304,7 +1313,7 @@ async function act(a,b){
   case'selmove':{let skip=[];for(const f of selF())skip.push(...treeOf(f));
     openModal(`<h3 style="margin:0">Move ${S.sel.size} selected</h3><label class="f">Move to<select id="smf"><option value="">Top level (no folder)</option>${folderOpts(null,skip)}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="selmoveok">Move</button></div>`);break}
   case'selmoveok':{const to=$('#smf').value,ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
-    try{await patchSets(ss,{folder:to});for(const f of fs){await saveFolder(f,S.folders.get(f).name,to)}S.sel.clear();closeModal();toast(N+(N===1?' item moved':' items moved'))}catch(e){closeModal();dbFail(e)}home();break}
+    try{await patchSets(ss,{folder:to});for(const f of fs){await saveFolder(f,S.folders.get(f).name,to)}S.sel.clear();siteInherit([...ss,...fs.flatMap(f=>folderSets(f).map(x=>x.id))],to);closeModal();toast(N+(N===1?' item moved':' items moved'))}catch(e){closeModal();dbFail(e)}home();break}
   case'seldel':{const ns=selS().length,nf=selF().length;
     openModal(`<h3 style="margin:0">Move ${S.sel.size} selected to Trash?</h3><p class="note" style="margin:0">${ns} ${ns===1?'set':'sets'}${nf?` and ${nf} ${nf===1?'folder':'folders'} (with everything inside)`:''}. They disappear from students' screens. You can bring them back from Trash.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button data-a="seldelok" style="color:var(--bad)">Move to Trash</button></div>`);break}
   case'seldelok':{const ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
@@ -1388,11 +1397,11 @@ async function act(a,b){
     openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}" to Trash?</h3><p class="note" style="margin:0">Everything inside goes with it (${n} ${n===1?'set':'sets'}, ${t.length-1} ${t.length===2?'folder':'folders'}). You can bring it all back from <b>Trash</b>.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="delfolderyes">Move to Trash</button></div>`);break}
   case'delfolderyes':closeModal();try{const upf=parentOf(S.folder),tr=treeOf(S.folder);for(const x of setsList())if(tr.includes(x.folder))siteFollow(x.id,true);await deleteFolder(S.folder);S.folder=upf||null;toast('Folder moved to Trash');home()}catch(e){dbFail(e)}break;
   case'movefolder':{const f=S.folders.get(S.folder);
-    openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}"</h3><label class="f">Move into<select id="mff"><option value="">Top level (no folder)</option>${folderOpts(parentOf(S.folder),treeOf(S.folder))}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="movefolderok">Move</button></div>`);break}
-  case'movefolderok':{const to=$('#mff').value;closeModal();try{await saveFolder(S.folder,S.folders.get(S.folder).name,to);toast('Folder moved');home()}catch(e){dbFail(e)}break}
+    openModal(`<h3 style="margin:0">Move the folder "${esc(f.name)}"</h3>${(()=>{const t=treeOf(S.folder),nf=t.length-1,ns=setsList().filter(x=>t.includes(folderOf(x))).length;return nf||ns?`<p class="note" style="margin:0;padding:10px 12px;border-radius:12px;background:#fdecee;color:#8a1c2b"><b>Everything inside "${esc(f.name)}" moves with it:</b> ${nf} ${nf===1?'folder':'folders'} and ${ns} ${ns===1?'set':'sets'}.<br>To move only one folder inside it, press Cancel, then use the <b>…</b> button on that folder (or drag the folder).</p>`:''})()}<label class="f">Move into<select id="mff"><option value="">Top level (no folder)</option>${folderOpts(parentOf(S.folder),treeOf(S.folder))}</select></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="movefolderok">Move</button></div>`);break}
+  case'movefolderok':{const to=$('#mff').value;closeModal();try{await saveFolder(S.folder,S.folders.get(S.folder).name,to);siteInherit(folderSets(S.folder).map(x=>x.id),to);toast('Folder moved');home()}catch(e){dbFail(e)}break}
   case'move':{const cur=setsList().find(s=>s.id===id);
     openModal(`<h3 style="margin:0">Move "${esc(cur?cur.title:'')}"</h3><label class="f">Move to${folderSelect('mfs',cur?folderOf(cur):'')}</label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="moveok" data-id="${esc(id)}">Move</button></div>`);break}
-  case'moveok':{const fid=$('#mfs').value;closeModal();try{await setFolder(id,fid);siteFollow(id);loadWords(id).then(x=>{x.folder=fid;syncLater(x)}).catch(()=>{});toast(fid?`Moved to "${S.folders.get(fid).name}"`:'Moved out of the folder');home()}catch(e){dbFail(e)}break}
+  case'moveok':{const fid=$('#mfs').value;closeModal();try{await setFolder(id,fid);siteInherit([id],fid);siteFollow(id);loadWords(id).then(x=>{x.folder=fid;syncLater(x)}).catch(()=>{});toast(fid?`Moved to "${S.folders.get(fid).name}"`:'Moved out of the folder');home()}catch(e){dbFail(e)}break}
   case'open':openSet(id);break;
   case'opentest':openSet(id,true);break;
   case'mode':S.mode=b.dataset.m;study();break;
@@ -1452,7 +1461,7 @@ async function act(a,b){
      wcache.set(sid,{updated:S.remote.get(sid).updated,words:clone(draft.words)});
      E=null;home();toast('Saved');
      S.pending++;saveBadge();
-     wq=wq.then(()=>saveSet(draft,true)).then(()=>{if(!E&&!S.set&&!S.scoresOpen&&!S.trashOpen&&!$('#modal').classList.contains('on'))home()})
+     wq=wq.then(()=>saveSet(draft,true)).then(()=>{if(!prev||(prev.folder||'')!==(draft.folder||''))return siteInherit([sid],draft.folder||'')}).then(()=>{if(!E&&!S.set&&!S.scoresOpen&&!S.trashOpen&&!$('#modal').classList.contains('on'))home()})
        .catch(err=>{if(prev)S.remote.set(sid,prev);else S.remote.delete(sid);wcache.delete(sid);S.failedDraft=draft;
          if(!E&&!S.set&&!S.scoresOpen&&!S.trashOpen)home();
          openModal(`<h3 style="margin:0">Could not save "${esc(draft.title)}"</h3><p class="note" style="margin:0">${err&&err.code==='quota_exceeded'?'Storage is full. Please delete old sets, then try again.':'Check the internet connection, then open the set again and tap Save.'} Your changes are kept until you close this page.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Close</button><button class="pri" data-a="reopendraft">Open it again</button></div>`)})
