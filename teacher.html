@@ -79,6 +79,12 @@ main{max-width:1100px;margin:auto;padding:24px max(4vw,14px) 60px}
 .wli .wlm{border-left:2px solid var(--line);padding-left:18px;line-height:1.45;font-size:17px;color:var(--ink)}
 .wli .wlm .k{color:var(--p);font-weight:700;margin-top:3px}
 @media(max-width:640px){.wli{grid-template-columns:76px 1fr;gap:12px;padding:12px}.wl.np .wli{grid-template-columns:1fr}.wli .wp{width:76px;height:58px}.wli .wlw{font-size:20px}.wli .wlm{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px;font-size:16px}}
+.wli{grid-template-columns:104px minmax(150px,1fr) 2.6fr}.wl.np .wli{grid-template-columns:minmax(150px,1fr) 2.6fr}
+.wli .wlm{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:center}
+.wli .wlm .k{margin-top:0;border-left:2px solid var(--line);padding-left:18px;font-size:18px}
+.wli .wlm .k.none{color:var(--mute);font-weight:500;font-size:14px}
+.wli .wlm>:only-child{grid-column:1/-1}
+@media(max-width:640px){.wli{grid-template-columns:76px 1fr}.wl.np .wli{grid-template-columns:1fr}.wli .wlm{grid-template-columns:1fr;gap:4px}.wli .wlm .k{border-left:0;padding-left:0;font-size:17px}}
 .tabs{display:flex;background:var(--p2);border-radius:14px;padding:4px;gap:4px;margin-bottom:18px}
 .tabs button{flex:1;border:0;background:transparent}.tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(40,10,80,.15);color:var(--p)}
 :root[data-theme=dark] .tabs button[aria-pressed=true]{color:var(--y)}
@@ -186,6 +192,11 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 .pspin{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--p2);border-top-color:var(--p);animation:spn .8s linear infinite;vertical-align:-1px}
 .pskel{aspect-ratio:1/1.15;border-radius:12px;background:linear-gradient(90deg,#ece5f5 25%,#f8f5fc 50%,#ece5f5 75%);background-size:200% 100%;animation:psb 1.2s linear infinite}
 @media(prefers-reduced-motion:reduce){.psbusy,.psbusy::before,.pspin,.pskel{animation:none}}
+[data-drag]{cursor:grab}[data-drag]:active{cursor:grabbing}
+.dragging{opacity:.4}
+body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
+.dropok{outline:3px solid #1e7a45!important;outline-offset:4px;background:#dcf7e4!important;transform:scale(1.03);transition:transform .12s}
+#dndh{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:#dcf7e4;color:#0f4f2c;border:1px solid #84c99b;box-shadow:0 4px 0 #6db585;border-radius:14px;padding:10px 18px;font-weight:800;pointer-events:none;max-width:92vw;text-align:center}
 </style>
 </head>
 <body>
@@ -199,7 +210,7 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BF</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BH</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -234,6 +245,12 @@ main{max-width:760px;margin:auto;padding:18px 14px 50px}
 .wli .wlm{border-left:2px solid var(--line);padding-left:18px;line-height:1.45;font-size:17px;color:var(--ink)}
 .wli .wlm .k{color:var(--p);font-weight:700;margin-top:3px}
 @media(max-width:640px){.wli{grid-template-columns:76px 1fr;gap:12px;padding:12px}.wl.np .wli{grid-template-columns:1fr}.wli .wp{width:76px;height:58px}.wli .wlw{font-size:20px}.wli .wlm{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px;font-size:16px}}
+.wli{grid-template-columns:104px minmax(150px,1fr) 2.6fr}.wl.np .wli{grid-template-columns:minmax(150px,1fr) 2.6fr}
+.wli .wlm{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:center}
+.wli .wlm .k{margin-top:0;border-left:2px solid var(--line);padding-left:18px;font-size:18px}
+.wli .wlm .k.none{color:var(--mute);font-weight:500;font-size:14px}
+.wli .wlm>:only-child{grid-column:1/-1}
+@media(max-width:640px){.wli{grid-template-columns:76px 1fr}.wl.np .wli{grid-template-columns:1fr}.wli .wlm{grid-template-columns:1fr;gap:4px}.wli .wlm .k{border-left:0;padding-left:0;font-size:17px}}
 .tabs{display:flex;background:var(--p2);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
 .tabs button{flex:1;border:0;background:transparent}.tabs button.on{background:var(--card);color:var(--p);box-shadow:0 1px 4px rgba(40,10,80,.15)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 8px 24px rgba(50,20,90,.1)}
@@ -747,9 +764,35 @@ function home(){
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
     ${fl.length&&!shown.length?'':setGrid(shown,S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}`;
   }
-  selMount();
+  selMount();dndMount();
 }
 const bestOf=id=>{const b=ls.get('best:'+id,null);return typeof b==='number'?b:null};
+
+/* drag and drop moving (teacher, computer mouse) */
+let DG=null;
+const dndPar=k=>k[0]==='s'?(()=>{const x=setsList().find(y=>y.id===k.slice(2));return x?folderOf(x)||'':''})():(parentOf(k.slice(2))||'');
+const dndOk=(items,to)=>!!items&&(!to||S.folders.has(to))&&items.some(k=>dndPar(k)!==to)&&!items.some(k=>k[0]==='f'&&(k.slice(2)===to||treeOf(k.slice(2)).includes(to)));
+function dndMount(){if(!S.canEdit)return;
+  document.querySelectorAll('#app [data-sel]').forEach(c=>{const k=c.dataset.sel,el=k[0]==='s'?c.closest('article.set'):c.closest('.fwrap');if(!el)return;el.draggable=true;el.dataset.drag=k;el.title='Drag onto a folder to move';el.querySelectorAll('img').forEach(i=>i.draggable=false)});
+  document.querySelectorAll('#app .fold[data-a=openfolder]').forEach(b=>b.dataset.drop=b.dataset.id);
+  const up=document.querySelector('#app .backbtn[data-a=upfolder]');if(up)up.dataset.drop=parentOf(S.folder)||'';}
+function dndEnd(){DG=null;document.body.classList.remove('dnd');document.querySelectorAll('.dragging,.dropok,.dropcan').forEach(x=>x.classList.remove('dragging','dropok','dropcan'));const h=document.getElementById('dndh');if(h)h.remove()}
+document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(!el||!S.canEdit||E||S.set)return;
+  const k=el.dataset.drag;DG=S.sel.has(k)&&S.sel.size>1?[...S.sel]:[k];
+  try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','ne-move')}catch{}
+  document.body.classList.add('dnd');document.querySelectorAll('[data-a=gnav][data-to=home]').forEach(h=>h.dataset.drop='');
+  document.querySelectorAll('[data-drop]').forEach(t=>{if(dndOk(DG,t.dataset.drop))t.classList.add('dropcan')});
+  setTimeout(()=>{if(!DG)return;document.querySelectorAll('[data-drag]').forEach(x=>{if(DG.includes(x.dataset.drag))x.classList.add('dragging')})},0);
+  const h=document.createElement('div');h.id='dndh';h.textContent=(DG.length>1?'Moving '+DG.length+' items · ':'')+'Drop on a folder, the green Back button, or Word Sets Home';document.body.appendChild(h)});
+document.addEventListener('dragend',dndEnd);
+document.addEventListener('dragover',e=>{if(!DG)return;const t=e.target.closest&&e.target.closest('[data-drop]');
+  document.querySelectorAll('.dropok').forEach(x=>{if(x!==t)x.classList.remove('dropok')});
+  if(t&&dndOk(DG,t.dataset.drop)){e.preventDefault();try{e.dataTransfer.dropEffect='move'}catch{}t.classList.add('dropok')}});
+document.addEventListener('drop',async e=>{if(!DG)return;const t=e.target.closest&&e.target.closest('[data-drop]');const items=DG,to=t?t.dataset.drop:null;
+  if(t)e.preventDefault();dndEnd();if(!t||!dndOk(items,to))return;
+  const ss=items.filter(k=>k[0]==='s'&&dndPar(k)!==to).map(k=>k.slice(2)),fs=items.filter(k=>k[0]==='f'&&dndPar(k)!==to).map(k=>k.slice(2)),N=ss.length+fs.length;if(!N)return;
+  try{await patchSets(ss,{folder:to});for(const f of fs)await saveFolder(f,S.folders.get(f).name,to);for(const k of items)S.sel.delete(k);
+    toast((N===1?'Moved':N+' items moved')+' to '+(to?'"'+S.folders.get(to).name+'"':'Word Sets Home'))}catch(err){dbFail(err)}home()});
 
 async function openSet(id,testOnly){
   try{S.set=await loadWords(id)}catch(e){toast('Could not open the set. Check your internet connection.');return}
@@ -769,7 +812,7 @@ function study(){
 /* word list */
 function wordList(){const W=S.set.words,np=!W.some(w=>img(w.img));
   $('#stage').innerHTML=`<div class="wlh"><b>Words in this set (${W.length})</b><span>Tap a word to hear it.</span></div><div class="wl${np?' np':''}">${W.map((w,i)=>{const m=img(w.img);
-    return `<div class="wli">${np?'':`<div class="wp">${m?(isVid(m)?`<video src="${esc(m)}" muted loop playsinline preload="metadata"></video>`:`<img alt="" loading="lazy" decoding="async" src="${esc(m)}">`):''}</div>`}<button class="wlw" data-a="sayw" data-i="${i}"><span class="ws">${SPK}</span><span>${esc(w.w)}</span></button><div class="wlm">${w.en?`<div class="e">${esc(w.en)}</div>`:''}${w.ko?`<div class="k">${esc(w.ko)}</div>`:''}</div></div>`}).join('')}</div>
+    return `<div class="wli">${np?'':`<div class="wp">${m?(isVid(m)?`<video src="${esc(m)}" muted loop playsinline preload="metadata"></video>`:`<img alt="" loading="lazy" decoding="async" src="${esc(m)}">`):''}</div>`}<button class="wlw" data-a="sayw" data-i="${i}"><span class="ws">${SPK}</span><span>${esc(w.w)}</span></button><div class="wlm">${w.en?`<div class="e">${esc(w.en)}</div>`:''}${w.ko?`<div class="k">${esc(w.ko)}</div>`:'<div class="k none">No Korean meaning saved</div>'}</div></div>`}).join('')}</div>
   <div class="ctrl" style="justify-content:center;margin-bottom:20px"><button class="pri" data-a="mode" data-m="cards">Start Flashcards</button></div>`;
   const vs=[...document.querySelectorAll('.wli video')];if(vs.length){if('IntersectionObserver' in window){const o=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}));vs.forEach(v=>o.observe(v))}else vs.forEach(v=>v.autoplay=true)}}
 
