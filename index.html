@@ -151,6 +151,11 @@ body.locked .tplf{pointer-events:none;opacity:.35}
 .top .bar{max-width:1100px}
 .top .rb{display:inline-flex;align-items:center;margin-left:auto;min-height:38px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;flex:none}
 @media(max-width:480px){.top .rb .lg{display:none}}
+
+/* CF: set pictures on the list */
+.st .scv{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--p2,#efe7fb);display:grid;place-items:center}
+.st .scv img{width:100%;height:100%;object-fit:cover;display:block}.st .scv .no{color:var(--p,#5b2d90);font-weight:900;font-size:26px}
+@media(max-width:480px){.st .scv{width:56px;height:56px}}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -261,7 +266,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="rb" href="teacher.html"><span class="lg">Move to&nbsp;</span>Teacher Page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p class="foot"><span id="ver">Version 2026-12-09 CE</span></p>
+<p class="foot"><span id="ver">Version 2026-12-09 CF</span></p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -411,6 +416,13 @@ function me(){return{branch:get('ne-branch'),stage:get('ne-stage'),cls:get('ne-c
 var KEEP_DAYS=7;
 function expire(){var t=Number(get('ne-day'));if(t&&Date.now()-t<KEEP_DAYS*86400000&&Date.now()>=t)return;try{['ne-branch','ne-stage','ne-cls','ne-name','ne-day'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
 function ready(){expire();var m=me();return m.branch&&m.stage&&m.cls&&m.name}
+function cvGet(id,u){try{var v=localStorage.getItem('ne-cv:'+id+'_'+u);return v===null?null:(v==='-'?'':v)}catch(e){return null}}
+function cvPut(id,u,c){var k='ne-cv:'+id+'_'+u,v=c||'-';try{localStorage.setItem(k,v)}catch(e){try{Object.keys(localStorage).forEach(function(x){if(x.indexOf('ne-cv:')===0)localStorage.removeItem(x)});localStorage.setItem(k,v)}catch(x){}}}
+function cvLoad(){if(!SCRIPT_URL)return;var els=[].slice.call(document.querySelectorAll('.scv[data-cv]:not([data-ok])'));if(!els.length)return;
+ var br=(me().branch||'');for(var i=0;i<els.length;i+=40)(function(part){
+  var q=part.map(function(e){e.setAttribute('data-ok','1');return e.getAttribute('data-cv')+':'+e.getAttribute('data-u')}).join(',');
+  load(SCRIPT_URL+'?covers='+encodeURIComponent(q)+'&branch='+encodeURIComponent(br)).then(function(r){var c=r&&r.covers;if(!c)return;
+   part.forEach(function(e){var id=e.getAttribute('data-cv');if(!c.hasOwnProperty(id))return;var v=/^data:image\//.test(String(c[id]))?c[id]:'';cvPut(id,e.getAttribute('data-u'),v);if(v&&e.isConnected)e.innerHTML='<img alt="" src="'+v+'">'})}).catch(function(){})})(els.slice(i,i+40))}
 function load(url){var ctl=window.AbortController?new AbortController():null;var t=setTimeout(function(){if(ctl)ctl.abort()},20000);
   return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})}
 function fail(msg){home.hidden=false;home.innerHTML='<div class="card"><b>'+esc(msg)+'</b><div class="row"><button class="pri" onclick="location.reload()">Try again</button><a class="back backbtn" href="#"><i>←</i>Back to word sets</a></div></div>'}
@@ -432,12 +444,12 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-09 CE · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-09 CF · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
     function under(x,c){var g=segs(x);if(g.length<c.length)return false;for(var i=0;i<c.length;i++)if(g[i]!==c[i])return false;return true}
-    function row(x){var id=encodeURIComponent(String(x.id)),bs=null;try{bs=localStorage.getItem('ne-best:'+x.id)}catch(e){}var bv=bs===null||bs===''?NaN:+bs;return'<div class="st"><div class="t"><b>'+esc(x.title)+(bv===bv?(bv>=100?'<span title="Best full-set test score on this device" class="best b100">&#127942; Best 100</span>':bv>=80?'<span title="Best full-set test score on this device" class="best">✓ Best '+bv+'</span>':'<span title="Best full-set test score on this device" class="best lo">Best '+bv+'</span>'):'')+'</b><span class="note">'+(Number(x.count)||0)+' words</span></div><div class="bt"><a href="#study-'+id+'"><button class="pri">Study</button></a><a href="#test-'+id+'"><button class="acc">Test</button></a></div></div>'}
+    function row(x){var id=encodeURIComponent(String(x.id)),bs=null;try{bs=localStorage.getItem('ne-best:'+x.id)}catch(e){}var bv=bs===null||bs===''?NaN:+bs;var cu=String(x.u||0),cc=cvGet(x.id,cu);return'<div class="st"><div class="scv" data-cv="'+esc(String(x.id))+'" data-u="'+esc(cu)+'"'+(cc!==null?' data-ok="1"':'')+'>'+(cc?'<img alt="" src="'+esc(cc)+'">':'<span class="no">'+esc(String(x.title||'?').charAt(0).toUpperCase())+'</span>')+'</div><div class="t"><b>'+esc(x.title)+(bv===bv?(bv>=100?'<span title="Best full-set test score on this device" class="best b100">&#127942; Best 100</span>':bv>=80?'<span title="Best full-set test score on this device" class="best">✓ Best '+bv+'</span>':'<span title="Best full-set test score on this device" class="best lo">Best '+bv+'</span>'):'')+'</b><span class="note">'+(Number(x.count)||0)+' words</span></div><div class="bt"><a href="#study-'+id+'"><button class="pri">Study</button></a><a href="#test-'+id+'"><button class="acc">Test</button></a></div></div>'}
     function draw(){
       var here=S.filter(function(x){return under(x,cur)});
       if(!here.length&&cur.length){cur=[];here=S;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
@@ -453,7 +465,7 @@ function list(){LISTDRAW=null;
       if(rest.length)h+='<div class="grp">Folders</div><div class="fds">'+rest.map(function(i){return fh[i]}).join('')+'</div>';
       if(sets.length)h+='<div class="grp">Word sets</div><div class="sets">'+sets.map(row).join('')+'</div>';
       try{sessionStorage.setItem('ne-lastf',JSON.stringify({h:hof(cur)||'#',n:cur.length?cur[cur.length-1]:'All folders'}))}catch(e){}
-      $('#sl').innerHTML=h;
+      $('#sl').innerHTML=h;cvLoad();
       var up=$('#up');if(up)up.onclick=function(){location.hash=hof(cur.slice(0,-1))};
       [].forEach.call(document.querySelectorAll('.fd'),function(b){b.onclick=function(){location.hash=hof(cur.concat([names[+b.getAttribute('data-i')]]))}});
     }
