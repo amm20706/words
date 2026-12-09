@@ -247,6 +247,26 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 .scfil{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}.scfil label.f{margin:0}
 .set .smore{min-height:40px;padding:0 12px!important;font-weight:900;letter-spacing:1px}
 @media(max-width:640px){.hrow{flex-wrap:wrap}.hrow .hb{width:100%;justify-content:flex-end}}
+tr.sc100{background:#d9f7d6}tr.sc90{background:#fff6c4}
+span.sc100,span.sc90{padding:1px 6px;border-radius:6px}span.sc100{background:#d9f7d6}span.sc90{background:#fff6c4}
+.scaway{color:#c62828;font-weight:800;background:#fde2e2;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.scfil .screset{min-height:40px;padding:0 14px;font-size:14px}
+.fpto.none{background:var(--fill,rgba(118,118,128,.12));color:var(--mute);border-color:var(--line)}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme=light]) tr.sc100,:root:not([data-theme=light]) span.sc100{background:#183629;color:#7ee2a8}
+:root:not([data-theme=light]) tr.sc90,:root:not([data-theme=light]) span.sc90{background:#3a3115;color:#ffe08a}
+:root:not([data-theme=light]) .scaway{background:#3d1c22;color:#ff8594}
+:root:not([data-theme=light]) .fpto:not(.none){background:#183629;color:#7ee2a8;border-color:#2c5a43}
+:root:not([data-theme=light]) .pcol{background:#1c1c1e}
+:root:not([data-theme=light]) .gsm{background:#241a33;border-color:rgba(167,120,230,.3)}
+:root:not([data-theme=light]) .gbtn{background:#2c2c2e;color:#f5f5f7!important;border-color:rgba(167,120,230,.45);box-shadow:none}}
+:root[data-theme=dark] tr.sc100,:root[data-theme=dark] span.sc100{background:#183629;color:#7ee2a8}
+:root[data-theme=dark] tr.sc90,:root[data-theme=dark] span.sc90{background:#3a3115;color:#ffe08a}
+:root[data-theme=dark] .scaway{background:#3d1c22;color:#ff8594}
+:root[data-theme=dark] .fpto:not(.none){background:#183629;color:#7ee2a8;border-color:#2c5a43}
+:root[data-theme=dark] .pcol{background:#1c1c1e}
+:root[data-theme=dark] .gsm{background:#241a33;border-color:rgba(167,120,230,.3)}
+:root[data-theme=dark] .gbtn{background:#2c2c2e;color:#f5f5f7!important;border-color:rgba(167,120,230,.45);box-shadow:none}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -322,7 +342,7 @@ a{color:var(--p)}
 .fgrid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;gap:14px 14px!important}
 .fold{min-height:100px!important;padding:30px 18px 14px!important}
 .fwrap:has(.fmore) .fold{padding-right:44px!important}
-.fold b{font-size:16.5px!important;line-height:1.25!important;overflow-wrap:anywhere}
+.fold b{font-size:16.5px!important;line-height:1.25!important;overflow-wrap:break-word;word-break:keep-all}
 .fold span{font-size:13px!important}
 .fds{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important}
 .fd{min-height:68px!important}.fd b{font-size:15px!important}
@@ -358,13 +378,13 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
   <div class="logo" data-a="top" role="button" tabindex="0" aria-label="Home" style="cursor:pointer">NE</div>
   <div><h1 data-a="top" style="cursor:pointer">NE Words · Teacher</h1><small>New Media English · Teacher page</small></div>
   <div class="sp"></div>
-  <span id="savst" hidden style="color:#fff;opacity:.85;font-size:14px;font-weight:700;white-space:nowrap">Saving…</span>
+  <span id="savst" hidden style="color:var(--p);background:var(--p2);padding:4px 10px;border-radius:99px;font-size:14px;font-weight:700;white-space:nowrap">Saving…</span>
   <div class="row" id="role"><span class="role">Loading…</span></div>
 </div></header>
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 BV</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 BX</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -441,6 +461,21 @@ button,a.rb,a.tpl,a.backbtn,a.dlink,a.gbtn,.fd{transition:transform .08s ease,fi
 .foot{text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px}.foot #ver{opacity:.7}.foot .tplf{color:var(--mute);text-decoration:none;margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--fill,rgba(118,118,128,.12));opacity:.8}
 body.locked .tplf{pointer-events:none;opacity:.35}
 @media(prefers-color-scheme:dark){.best{background:#183629;color:#7ee2a8}}
+
+/* BX: 100-point challenge, celebration, best badge levels */
+.awb{margin-top:8px;background:#fde2e2;color:#c62828;font-weight:800;padding:6px 10px;border-radius:8px}
+.ch100{margin-top:12px;padding:16px;border-radius:16px;background:var(--p2,#efe7fb);border:1.5px solid rgba(91,45,144,.25);text-align:center;display:grid;gap:6px;justify-items:center}
+.ch100 b{font-size:22px;color:var(--p,#5b2d90)}.ch100 span{font-size:14px;color:var(--mute,#6e6e73)}.ch100 .row{justify-content:center;margin-top:4px}.ch100 .row button{min-width:110px}
+.chon{display:table;margin:0 auto 10px;padding:5px 14px;border-radius:99px;background:#fff1c2;color:#6b4a00;font-weight:800;font-size:14px}
+.c100{margin-top:12px;padding:18px 16px;border-radius:18px;background:linear-gradient(180deg,#fff8dc,#ffeeb0);border:1.5px solid #ffd75e;color:#5c4300;text-align:center;display:grid;gap:4px;justify-items:center}
+.c100 .c100i{font-size:60px;line-height:1;animation:c100p .7s cubic-bezier(.2,1.4,.4,1) both}.c100 b{font-size:24px}.c100 span{font-size:14px;opacity:.85}
+@keyframes c100p{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}.cf i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:cff linear forwards}
+@keyframes cff{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(var(--dx,0px),108vh,0) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.c100 .c100i{animation:none}.cf{display:none}}
+.best.lo{background:var(--fill,rgba(118,118,128,.12));color:var(--mute,#6e6e73)}.best.b100{background:#fff1c2;color:#6b4a00}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .awb{background:#3d1c22;color:#ff8594}:root:not([data-theme=light]) .chon,:root:not([data-theme=light]) .best.b100{background:#3a3115!important;color:#ffe08a!important;border-color:#5a4a1c!important}:root:not([data-theme=light]) .best.lo{background:var(--fill)!important;color:var(--mute)!important;border-color:transparent!important}:root:not([data-theme=light]) .c100{background:#3a3115;border-color:#6b5a22;color:#ffe08a}:root:not([data-theme=light]) .ch100 b{color:#c9a6f5}}
+:root[data-theme=dark] .awb{background:#3d1c22;color:#ff8594}:root[data-theme=dark] .chon,:root[data-theme=dark] .best.b100{background:#3a3115!important;color:#ffe08a!important}:root[data-theme=dark] .best.lo{background:var(--fill)!important;color:var(--mute)!important}:root[data-theme=dark] .c100{background:#3a3115;border-color:#6b5a22;color:#ffe08a}:root[data-theme=dark] .ch100 b{color:#c9a6f5}
 </style></head>
 <body>
 <header class="top"><div class="bar"><div class="logo">NE</div><div><h1>__TITLE__</h1><small>NE Words · __COUNT__ words</small></div></div></header>
@@ -483,22 +518,26 @@ function spell(sub){var ix=sub||range(W.length);P={q:shuffle(ix),n:ix.length,don
 function missN(){return Object.keys(P.miss).length}
 function drawS(){var st=$('#st');
  if(!P.q.length){var sc=Math.round((P.n-missN())/P.n*100);st.innerHTML='<div class="score"><div>Spelling practice complete</div><b>'+sc+'</b><div>Score (out of 100) · first try '+(P.n-missN())+' / '+P.n+'</div></div><div class="row" style="margin-top:12px">'+(missN()?'<button class="acc" data-a="spmiss">Practice missed words</button>':'')+'<button data-a="sp">Start over</button><button class="pri" data-a="gotest">Take the test</button></div>';return}
- var w=W[P.q[0]];st.innerHTML='<div class="prog"><i style="width:'+(P.done/P.n*100)+'%"></i></div><div class="card spcard">'+pic(w)+mean(w,true)+'<button class="spk" data-a="sayq">&#128264;</button><div id="df" class="diff"></div><input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word"><div class="msg" id="msg"></div><div class="row"><button data-a="idk">I don\'t know</button><button class="pri" data-a="check">Check</button></div></div><p class="note" style="text-align:center">Correct '+P.done+' / '+P.n+(missN()?' · Missed '+missN():'')+'</p>';$('#ans').focus()}
-function wrongS(v,w){P.copy=true;P.miss[P.q[0]]=1;var d='';if(v.trim()){d='<div class="note">Your answer</div>';for(var i=0;i<w.w.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(w.w.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>w.w.length)d+='<span class="x">'+esc(v.slice(w.w.length))+'</span>'}$('#df').innerHTML=d;var m=$('#msg');m.className='msg bad';m.innerHTML='Answer: <span style="font-size:24px">'+esc(w.w)+'</span> — type it to continue';var a=$('#ans');a.value='';a.className='ans bad';a.focus();say(w.w);try{var ck=document.querySelector('[data-a=check]');if(ck&&ck.getBoundingClientRect().bottom>innerHeight)ck.scrollIntoView({block:'end',behavior:'smooth'})}catch(e){}}
+ var w=W[P.q[0]];st.innerHTML='<div class="prog"><i style="width:'+(P.done/P.n*100)+'%"></i></div><div class="card spcard">'+pic(w)+mean(w,true)+'<button class="spk" data-a="sayq">&#128264;</button><div id="df" class="diff"></div><input class="ans" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word"><div class="msg" id="msg"></div><div class="row">'+(P.copy?'':'<button data-a="idk">I don\'t know</button>')+'<button class="pri" data-a="check">Check</button></div></div><p class="note" style="text-align:center">Correct '+P.done+' / '+P.n+(missN()?' · Missed '+missN():'')+'</p>';$('#ans').focus()}
+function wrongS(v,w){P.copy=true;var ib=document.querySelector('[data-a=idk]');if(ib)ib.style.display='none';P.miss[P.q[0]]=1;var d='';if(v.trim()){d='<div class="note">Your answer</div>';for(var i=0;i<w.w.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(w.w.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>w.w.length)d+='<span class="x">'+esc(v.slice(w.w.length))+'</span>'}$('#df').innerHTML=d;var m=$('#msg');m.className='msg bad';m.innerHTML='Answer: <span style="font-size:24px">'+esc(w.w)+'</span> — type it to continue';var a=$('#ans');a.value='';a.className='ans bad';a.focus();say(w.w);try{var ck=document.querySelector('[data-a=check]');if(ck&&ck.getBoundingClientRect().bottom>innerHeight)ck.scrollIntoView({block:'end',behavior:'smooth'})}catch(e){}}
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='ans')setTimeout(function(){var ck=document.querySelector('[data-a=check],[data-a=tnext]');if(ck&&ck.getBoundingClientRect().bottom>innerHeight)ck.scrollIntoView({block:'end'})},30)});
 function checkS(){var w=W[P.q[0]],a=$('#ans'),v=fixAns(),m=$('#msg');
  if(P.copy){if(norm(v)===norm(w.w)){P.q.push(P.q.shift());P.copy=false;drawS()}else{m.className='msg bad';m.textContent='Type it exactly as shown to continue'}return}
  if(!v.trim())return;if(norm(v)===norm(w.w)){a.className='ans ok';m.className='msg ok';m.textContent='Correct!';say(w.w);P.q.shift();P.done++;a.disabled=true;setTimeout(drawS,900)}else wrongS(v,w)}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
 function test(sub){T={pool:sub||range(W.length)};var n=T.pool.length,opts=[5,10,20,n].filter(function(x,i,a){return x<=n&&a.indexOf(x)===i});var nm='',br='',sg='',cl='';try{nm=localStorage.getItem('ne-name')||'';br=localStorage.getItem('ne-branch')||'';sg=localStorage.getItem('ne-stage')||'';cl=localStorage.getItem('ne-cls')||''}catch(e){}
- $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">변경</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="te" style="width:22px;min-height:22px"> Also show the English meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: the test opens in full screen. Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>'}
+ $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="te" style="width:22px;min-height:22px"> Also show the English meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: the test opens in full screen. Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>'}
 function dfh(v,word){var d='';for(var i=0;i<word.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(word.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>word.length)d+='<span class="x">'+esc(v.slice(word.length))+'</span>';return d}
 function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
- $('#st').innerHTML='<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+mean(w,T.showEn)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row">'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?(last?'See score':'Next'):'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b></p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
+ $('#st').innerHTML=(T.ch?'<div class="chon">&#127942; 100점 도전 중</div>':'')+'<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+mean(w,T.showEn)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row">'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?(last?'See score':'Next'):'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b></p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
 function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
  T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();try{var b=localStorage.getItem(key);if(b===null||b===''||+b<sc)localStorage.setItem(key,String(sc))}catch(e){}
- awStop();lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div><div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div><div class="row" style="margin-top:12px">'+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';sendHW(sc,ok)}
+ awStop();lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div><div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div>'+(sc<100?'<div class="ch100"><b>'+(T.ch?'한 번 더 100점 도전 할래?':'100점 도전 할래?')+'</b><span>Take the same '+T.o.length+' words again and aim for 100.</span><div class="row"><button class="pri" data-a="t100">Yes</button><button data-a="t100no">Not now</button></div></div>':'')+'<div class="row" style="margin-top:12px">'+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';if(sc===100)cele(T.ch);sendHW(sc,ok)}
+function cele(ch){var b=document.querySelector('.score');if(!b)return;var x=document.createElement('div');x.className='c100';x.innerHTML='<div class="c100i">&#127942;</div><b>'+(ch?'100점 도전 성공!':'100점! 완벽해요!')+'</b><span>'+(ch?'You did it — a perfect score!':'Perfect score — amazing work!')+'</span>';b.parentNode.insertBefore(x,b.nextSibling);
+ try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+ var w=document.createElement('div'),cs=['#5b2d90','#a778e6','#2fb344','#ffc83d','#ff6b6b','#4dabf7'],h='';w.className='cf';for(var i=0;i<60;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cs[i%6]+';--dx:'+Math.round(Math.random()*160-80)+'px;animation-delay:'+(Math.random()*.6).toFixed(2)+'s;animation-duration:'+(2.2+Math.random()*1.4).toFixed(2)+'s"></i>';w.innerHTML=h;document.body.appendChild(w);setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w)},4400)}
+
 var LK={on:false,fs:false};
 function lkIsFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lkCanFs(){var e=document.documentElement;return !!(e.requestFullscreen||e.webkitRequestFullscreen)&&document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false}
@@ -523,11 +562,11 @@ var AW={on:false,n:0,ms:0,t0:0};
 function awStart(){AW={on:true,n:0,ms:0,t0:0}}
 function awAway(){if(!AW.on||AW.t0)return;AW.n++;AW.t0=Date.now();lkShow()}
 function awBack(){if(!AW.t0)return;AW.ms+=Date.now()-AW.t0;AW.t0=0;if(!AW.on)return;var w=document.getElementById('awarn');if(!w){w=document.createElement('div');w.id='awarn';w.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#c62828;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;line-height:1.4';document.body.appendChild(w)}w.textContent='⚠ You left the test page ('+AW.n+(AW.n===1?' time':' times')+'). Your teacher will see this.';clearTimeout(w._t);w.style.display='block';w._t=setTimeout(function(){w.style.display='none'},6000)}
-function awStop(){if(AW.t0){AW.ms+=Date.now()-AW.t0;AW.t0=0}if(!AW.on)return;AW.on=false;if(AW.n)setTimeout(function(){var b=document.querySelector('.score');if(b){var x=document.createElement('div');x.style.cssText='margin-top:8px;background:#fde2e2;color:#c62828;font-weight:800;padding:6px 10px;border-radius:8px';x.textContent='⚠ Left the test page '+AW.n+(AW.n===1?' time':' times')+' ('+Math.round(AW.ms/1000)+'s away)';b.appendChild(x)}},0)}
+function awStop(){if(AW.t0){AW.ms+=Date.now()-AW.t0;AW.t0=0}if(!AW.on)return;AW.on=false;if(AW.n)setTimeout(function(){var b=document.querySelector('.score');if(b){var x=document.createElement('div');x.className='awb';x.textContent='⚠ Left the test page '+AW.n+(AW.n===1?' time':' times')+' ('+Math.round(AW.ms/1000)+'s away)';b.appendChild(x)}},0)}
 document.addEventListener('visibilitychange',function(){if(document.hidden)awAway();else awBack()});
 window.addEventListener('blur',awAway);window.addEventListener('focus',awBack);
 function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
- try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:D.title||'',score:sc,ok:ok,total:T.o.length,mode:T.noPic?'No pictures':'With pictures',left:AW.n,away:Math.round(AW.ms/1000)})}).then(function(){m.textContent='Score sent to your teacher.'},function(){m.textContent='Could not send the score. Check your internet connection.'})}catch(e){m.textContent='Could not send the score.'}}
+ try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:D.title||'',score:sc,ok:ok,total:T.o.length,mode:(T.noPic?'No pictures':'With pictures')+(T.ch?' · 100 challenge':''),left:AW.n,away:Math.round(AW.ms/1000)})}).then(function(){m.textContent='Score sent to your teacher.'},function(){m.textContent='Could not send the score. Check your internet connection.'})}catch(e){m.textContent='Could not send the score.'}}
 function act(a,b){
  if(b&&b.getAttribute('data-m')){AW.on=false;mode=b.getAttribute('data-m');shell();return}
  switch(a){
@@ -538,10 +577,12 @@ function act(a,b){
  case'sp':mode='spell';shell();break;case'spmiss':var m=Object.keys(P.miss).map(Number);mode='spell';shell();spell(m);break;
  case'gotest':mode='test';shell();break;
  case'tmechg':{var tf=document.getElementById('tmef'),tm=document.querySelector('.tme');if(tf)tf.hidden=false;if(tm)tm.hidden=true;var tn=document.getElementById('tn');if(tn)tn.focus();break}
-  case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showEn=$('#te').checked||T.noPic;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();break;
+  case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showEn=$('#te').checked||T.noPic;T.ch=0;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();break;
  case'tidk':T.idk[T.i]=1;T.a[T.i]='';drawQ();say(W[T.o[T.i]].w);break;
  case'tnext':if(T.idk[T.i]||T.chk[T.i]){T.i++;drawQ();break}var tv=fixAns();if(!tv.trim()){var qm=document.getElementById('qm');if(qm)qm.textContent="Type your answer, or tap I don't know";break}T.a[T.i]=tv;T.chk[T.i]=1;drawQ();say(W[T.o[T.i]].w);break;
  case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=fixAns();T.i--;drawQ();break;
+ case't100':T.o=shuffle(T.o.slice());T.ch=1;T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();try{window.scrollTo(0,0)}catch(e){}break;
+ case't100no':var cc=document.querySelector('.ch100');if(cc)cc.style.display='none';break;
  case'tmissp':var mm=T.miss;mode='spell';shell();spell(mm);break;case'tmisst':var mt=T.miss;mode='test';shell();test(mt);break;
  }}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled){act(b.getAttribute('data-a'),b);return}var f=e.target.closest('#fc');if(f){flipC()}});
@@ -551,10 +592,15 @@ function kbJ(j){var s=KB_S[j];return s?KB_T[s.charAt(0)]+KB_T[s.charAt(1)]:(KB_T
 function kbEn(t){var o='';for(var i=0;i<t.length;i++){var c=t.charAt(i),n=t.charCodeAt(i)-0xAC00;if(n>=0&&n<11172){o+=kbJ(KB_C.charAt(Math.floor(n/588)))+kbJ(KB_V.charAt(Math.floor(n%588/28)));if(n%28)o+=kbJ(KB_F.charAt(n%28))}else o+=kbJ(c)}return o}
 var KB_HAN=/[ㄱ-ㆎ가-힣]/;
 function fixAns(){var a=$('#ans');if(!a)return '';var v=a.value;if(KB_HAN.test(v)&&!/[A-Za-z]/.test(v)){v=kbEn(v);a.value=v}var h=document.getElementById('kbh');if(h)h.parentNode.removeChild(h);return v}
-document.addEventListener('input',function(e){var t=e.target;if(t.id!=='ans')return;var h=document.getElementById('kbh'),on=KB_HAN.test(t.value)&&!/[A-Za-z]/.test(t.value);
- if(!on){if(h)h.parentNode.removeChild(h);return}
- if(!h){h=document.createElement('div');h.id='kbh';h.className='kbh';t.parentNode.insertBefore(h,t.nextSibling)}
- h.innerHTML='&#9000; Korean keyboard is on (한/영). Your answer will be read as: <b>'+esc(kbEn(t.value))+'</b>'});
+var KB_CMP=false;
+function kbLive(t){if(!t||!KB_HAN.test(t.value))return false;var end=t.selectionStart===t.value.length,n=kbEn(t.value);if(n===t.value)return false;t.value=n;if(end){try{t.setSelectionRange(n.length,n.length)}catch(e){}}return true}
+function kbHint(t){var h=document.getElementById('kbh');if(!h){h=document.createElement('div');h.id='kbh';h.className='kbh';t.parentNode.insertBefore(h,t.nextSibling)}
+ h.innerHTML='&#9000; Korean keyboard is on, so your typing is changed to English: <b>'+esc(kbEn(t.value))+'</b><br>한/영 키를 누르면 영어 자판으로 바뀌어요.'}
+document.addEventListener('compositionstart',function(e){if(e.target.id==='ans')KB_CMP=true});
+document.addEventListener('compositionend',function(e){var t=e.target;if(t.id!=='ans')return;KB_CMP=false;setTimeout(function(){if(!KB_CMP&&kbLive(t))kbHint(t)},0)});
+document.addEventListener('input',function(e){var t=e.target;if(t.id!=='ans')return;var han=KB_HAN.test(t.value);
+ if(han){kbHint(t);if(!e.isComposing&&!KB_CMP)kbLive(t);return}
+ var h=document.getElementById('kbh');if(h&&!t.value)h.parentNode.removeChild(h)});
 document.addEventListener('keydown',function(e){if(e.target.id==='ans'&&e.key==='Enter'){e.preventDefault();if(mode==='spell')checkS();else if(mode==='test')act('tnext')}else if(mode==='cards'&&e.target.tagName!=='INPUT'){if(e.key==='ArrowRight')act('next');if(e.key==='ArrowLeft')act('prev');if(e.key===' '){e.preventDefault();flipC()}}});
 shell();
 })();
@@ -695,7 +741,8 @@ const folderOpts=(cur,skip)=>[...S.folders.keys()].filter(k=>!gone(k)&&!(skip&&s
 const FP={};
 const fpPath=f=>f?pathOf(f).join(' / '):'Top level (no folder)';
 const fpCount=f=>{const n=folderSets(f).length,k=kidsOf(f).length;return `${n} ${n===1?'set':'sets'}${k?` · ${k} ${k===1?'folder':'folders'}`:''}`};
-const fpTarget=id=>{const P=FP[id];return P.sel!=null?P.sel:P.b};
+const fpMatch=id=>{const P=FP[id],ws=P.q.trim().toLowerCase().split(/\s+/).filter(Boolean);return [...S.folders.keys()].filter(k=>{if(gone(k))return false;const p=pathOf(k).join(' / ').toLowerCase();return ws.every(w=>p.includes(w))})};
+const fpTarget=id=>{const P=FP[id];if(P.q.trim()){const L=fpMatch(id);return L.length===1&&!P.skip.includes(L[0])?L[0]:null}return P.sel!=null?P.sel:P.b};
 function fpHtml(id,cur,skip,compact){cur=cur&&S.folders.has(cur)&&!gone(cur)?cur:'';
   FP[id]={b:parentOf(cur)||'',sel:cur||null,q:'',skip:skip||[],open:!compact};
   setTimeout(()=>fpScroll(id),0);
@@ -705,16 +752,17 @@ function fpBody(id){const P=FP[id];
   return `<input class="fpq" data-p="${id}" placeholder="Search folders by name…" value="${esc(P.q)}" autocomplete="off"><div class="fpdyn">${fpList(id)}</div>`}
 function fpList(id){const P=FP[id],q=P.q.trim().toLowerCase(),t=fpTarget(id);
   const row=(k,full)=>{const f=S.folders.get(k),dis=P.skip.includes(k),kids=kidsOf(k).length;
-    return `<div class="fprow${P.sel===k?' on':''}${dis?' dis':''}"><button type="button" class="fpn" data-a="fpsel" data-p="${id}" data-id="${esc(k)}" ${dis?'disabled':''}><span class="fpi" ${f.color?`style="--fc:${f.color}"`:''}></span><b>${esc(full?pathOf(k).join(' / '):f.name)}</b><small>${fpCount(k)}</small></button>${!full&&!dis&&kids?`<button type="button" class="fpin" data-a="fpgo" data-p="${id}" data-id="${esc(k)}" title="Open this folder">Open ›</button>`:''}</div>`};
+    return `<div class="fprow${(q?t===k:P.sel===k)?' on':''}${dis?' dis':''}"><button type="button" class="fpn" data-a="fpsel" data-p="${id}" data-id="${esc(k)}" ${dis?'disabled':''}><span class="fpi" ${f.color?`style="--fc:${f.color}"`:''}></span><b>${esc(full?pathOf(k).join(' / '):f.name)}</b><small>${fpCount(k)}</small></button>${!full&&!dis&&kids?`<button type="button" class="fpin" data-a="fpgo" data-p="${id}" data-id="${esc(k)}" title="Open this folder">Open ›</button>`:''}</div>`};
   let rows,head;
   if(q){const ws=q.split(/\s+/).filter(Boolean),L=[...S.folders.keys()].filter(k=>{if(gone(k))return false;const p=pathOf(k).join(' / ').toLowerCase();return ws.every(w=>p.includes(w))}).sort((x,y)=>fpPath(x).localeCompare(fpPath(y),'ko'));
     head=`<div class="fpcrumb">${L.length} ${L.length===1?'folder':'folders'} found${L.length>80?' (first 80 shown)':''}</div>`;rows=L.slice(0,80).map(k=>row(k,true))}
   else{const ch=chainOf(P.b);head=`<div class="fpcrumb">${['',...ch].map((k,i,a)=>`<button type="button" class="${i===a.length-1?'cur':''}" data-a="fpgo" data-p="${id}" data-id="${esc(k)}">${k?esc(S.folders.get(k).name):'🏠 All folders'}</button>`).join('<span>›</span>')}</div>`;
     rows=kidsOf(P.b).sort((x,y)=>S.folders.get(x).name.localeCompare(S.folders.get(y).name,'ko')).map(k=>row(k,false))}
-  return `${head}<div class="fplist">${rows.join('')||`<div class="fpe">${q?'No folder has that name.':'No folders inside. Tap “Move here” below to use this folder.'}</div>`}</div><div class="fpto">➜ <b>${esc(fpPath(t))}</b>${P.sel==null&&!q?' (this folder)':''}</div>`}
+  return `${head}<div class="fplist">${rows.join('')||`<div class="fpe">${q?'No folder has that name.':'No folders inside. Tap “Move here” below to use this folder.'}</div>`}</div>${t==null?'<div class="fpto none">Select a folder from the list</div>':`<div class="fpto">➜ <b>${esc(fpPath(t))}</b>${P.sel==null&&!q?' (this folder)':''}</div>`}`}
 function fpScroll(id){const r=document.getElementById('fp-'+id),L=r&&r.querySelector('.fplist'),o=L&&L.querySelector('.fprow.on');if(o)L.scrollTop=Math.max(0,o.offsetTop-L.clientHeight/2+o.offsetHeight/2)}
-function fpDraw(id){const r=document.getElementById('fp-'+id);if(!r||!FP[id])return;const h=document.getElementById(id);if(h)h.value=fpTarget(id);
-  const d=r.querySelector('.fpdyn');if(d)d.innerHTML=fpList(id);else{r.innerHTML=`<input type="hidden" id="${id}" value="${esc(fpTarget(id))}">`+fpBody(id)}}
+function fpDraw(id){const r=document.getElementById('fp-'+id);if(!r||!FP[id])return;const h=document.getElementById(id),tg=fpTarget(id);if(h&&tg!=null)h.value=tg;
+  const d=r.querySelector('.fpdyn');if(d)d.innerHTML=fpList(id);else{r.innerHTML=`<input type="hidden" id="${id}" value="${esc(tg!=null?tg:h?h.value:'')}">`+fpBody(id)}
+  if(id!=='ef')document.querySelectorAll('#mbox [data-a=moveok],#mbox [data-a=selmoveok],#mbox [data-a=movefolderok],#mbox [data-a=fmoveok]').forEach(b=>{b.disabled=tg==null})}
 document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('fpq')&&FP[t.dataset.p]){FP[t.dataset.p].q=t.value;fpDraw(t.dataset.p)}});
 const folderSelect=(id,cur)=>fpHtml(id,cur,[],id==='ef');
 const dbFail=e=>toast(apiErrMsg(e&&e.code)+(e&&e.message?' ('+String(e.message).slice(0,120)+')':''));
@@ -828,10 +876,10 @@ function drawScores(){
   const rows=scoreRows(all,f).reverse();
   app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>Score log</h2>
   <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button></div></div>
-  <div class="scfil"><label class="f" style="width:130px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="width:120px">Stage<select id="scg"><option value="">All</option>${[...new Set(['Prep','S1','S2','S3','SX',...all.map(r=>String(r.stage||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreStage||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:130px">Class time<select id="scc"><option value="">All</option>${[...new Set(['M3','M5','M7','T3','T5','T7',...all.map(r=>String(r.cls||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreCls||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="flex:1;min-width:200px;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:190px">Student name<input id="scn" type="search" value="${esc(S.scoreName||'')}" placeholder="e.g. 김민지" autocomplete="off"></label><span class="note"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-right:4px;animation:scp 2s infinite"></span><b>Live</b> · updated <span id="scupd">${S.scoreAt?S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'…'}</span> · ${rows.length} ${rows.length===1?'record':'records'} · newest first · <span style="background:#d9f7d6;padding:1px 6px;border-radius:6px">100</span> <span style="background:#fff6c4;padding:1px 6px;border-radius:6px">90–99</span></span></div>
+  <div class="scfil"><label class="f" style="width:130px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="width:120px">Stage<select id="scg"><option value="">All</option>${[...new Set(['Prep','S1','S2','S3','SX',...all.map(r=>String(r.stage||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreStage||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:130px">Class time<select id="scc"><option value="">All</option>${[...new Set(['M3','M5','M7','T3','T5','T7',...all.map(r=>String(r.cls||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreCls||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="flex:1;min-width:200px;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:190px">Student name<input id="scn" type="search" value="${esc(S.scoreName||'')}" placeholder="e.g. 김민지" autocomplete="off"></label>${S.scoreBranch||S.scoreStage||S.scoreCls||S.scoreFilter||S.scoreName?'<button class="screset" data-a="screset">Reset</button>':''}<span class="note"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-right:4px;animation:scp 2s infinite"></span><b>Live</b> · updated <span id="scupd">${S.scoreAt?S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'…'}</span> · ${rows.length} ${rows.length===1?'record':'records'} · newest first · <span class="sc100">100</span> <span class="sc90">90–99</span></span></div>
   ${['대치','압구정'].map(b=>{const x=(S.sheets||{})[b];return`<p class="note" style="margin:2px 0">${b} scores are recorded to <b>${x?esc(x.title):'a new file (made at the first score)'}</b>${x?` · <a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit" target="_blank" rel="noopener">Open</a>`:''} · <button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick" data-b="${b}">Change file</button></p>`}).join('')}
   ${S.scoreErr?`<p class="note" style="color:var(--bad)">${esc(S.scoreErr)}</p>`:''}<div style="height:10px"></div>
-  ${rows.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Time</th><th>Branch</th><th>Stage</th><th>Class time</th><th>Name</th><th>Set</th><th style="text-align:right">Score</th><th style="text-align:right">Correct</th><th>Mode</th><th>Left test page</th></tr></thead><tbody>${rows.map(r=>`<tr class="${S.scNew.has(scKey(r))?'scnew':''}"${+r.score>=100?' style="background:#d9f7d6"':+r.score>=90?' style="background:#fff6c4"':''}><td style="white-space:nowrap">${esc(r.time)}</td><td>${esc(r.branch)}</td><td>${esc(r.stage)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${esc(r.set)}</td><td style="text-align:right"><b>${r.score}</b></td><td style="text-align:right;white-space:nowrap">${r.ok} / ${r.total}</td><td>${esc(r.mode)}</td><td>${r.left?`<span style="color:#c62828;font-weight:800;background:#fde2e2;padding:2px 8px;border-radius:6px;white-space:nowrap">⚠ ${esc(r.left)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${scoreCache?'No test scores yet.':'Loading scores…'}</div>`}`;
+  ${rows.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Time</th><th>Branch</th><th>Stage</th><th>Class time</th><th>Name</th><th>Set</th><th style="text-align:right">Score</th><th style="text-align:right">Correct</th><th>Mode</th><th>Left test page</th></tr></thead><tbody>${rows.map(r=>`<tr class="${[S.scNew.has(scKey(r))?'scnew':'',+r.score>=100?'sc100':+r.score>=90?'sc90':''].filter(Boolean).join(' ')}"><td style="white-space:nowrap">${esc(r.time)}</td><td>${esc(r.branch)}</td><td>${esc(r.stage)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${esc(r.set)}</td><td style="text-align:right"><b>${r.score}</b></td><td style="text-align:right;white-space:nowrap">${r.ok} / ${r.total}</td><td>${esc(r.mode)}</td><td>${r.left?`<span class="scaway">⚠ ${esc(r.left)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${scoreCache?'No test scores yet.':'Loading scores…'}</div>`}`;
   $('#scf').onchange=e=>{S.scoreFilter=e.target.value;drawScores()};$('#scb').onchange=e=>{S.scoreBranch=e.target.value;drawScores()};
   $('#scg').onchange=e=>{S.scoreStage=e.target.value;drawScores()};$('#scc').onchange=e=>{S.scoreCls=e.target.value;drawScores()};
   let scT=0;$('#scn').oninput=e=>{S.scoreName=e.target.value;clearTimeout(scT);scT=setTimeout(drawScores,150)};
@@ -1085,9 +1133,9 @@ function drawSpell(){
   ${meanHtml(w,true)}
   <button class="spk" data-a="say" aria-label="Listen">${SPK}</button>
   <div id="diff" class="diff"></div>
-  <input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word" enterkeyhint="done">
+  <input class="ans" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word" enterkeyhint="done">
   <div class="msg" id="msg"></div>
-  <div class="row" style="justify-content:center"><button data-a="idk">I don't know</button><button class="pri" data-a="check">Check</button></div></div>
+  <div class="row" style="justify-content:center">${P.phase==='copy'?'':'<button data-a="idk">I don\'t know</button>'}<button class="pri" data-a="check">Check</button></div></div>
   <p class="note" style="text-align:center">Correct ${P.done} / ${P.total}${P.miss.size?` · Missed ${P.miss.size}`:''}</p>`;
   $('#ans').focus();
 }
@@ -1104,7 +1152,7 @@ function spellCheck(){
   }else wrong(v,w);
 }
 function wrong(v,w){
-  const a=$('#ans');P.phase='copy';P.miss.add(P.q[0]);
+  const a=$('#ans');P.phase='copy';P.miss.add(P.q[0]);{const ib=document.querySelector('#app [data-a=idk]');if(ib)ib.style.display='none'}
   $('#diff').innerHTML=v.trim()?'<div class="note">Your answer</div>'+[...w.w].map((c,i)=>{const u=v[i]??'';return `<span class="${norm(u)===norm(c)?'o':'x'}">${esc(u||'_')}</span>`}).join('')+(v.length>w.w.length?`<span class="x">${esc(v.slice(w.w.length))}</span>`:''):'';
   const m=$('#msg');m.className='msg bad';m.innerHTML=`Answer: <span class="en" style="font-size:24px">${esc(w.w)}</span> — type it to continue`;
   a.value='';a.classList.add('bad');a.focus();say(w.w);
@@ -1147,7 +1195,7 @@ function drawQ(){
   $('#stage').innerHTML=`<div class="prog"><i style="width:${T.i/T.order.length*100}%"></i></div>
   <div class="q">${!T.noPic&&img(w.img)?`<div class="pic">${med(w.img)}</div>`:''}
   ${meanHtml(w,T.showEn)}
-  <input class="ans${lock?(c&&g?' ok':' bad'):''}" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling" enterkeyhint="done" ${lock?'disabled':''}>
+  <input class="ans${lock?(c&&g?' ok':' bad'):''}" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling" enterkeyhint="done" ${lock?'disabled':''}>
   ${fb}
   <div class="row" style="justify-content:center">${lock?'':'<button data-a="tidk">I don\'t know</button>'}<button class="pri" data-a="tnext">${lock?(last?'See score':'Next'):'Check'}</button></div></div>
   <p class="cnt" style="text-align:center">${T.i+1} / ${T.order.length}</p>`;
@@ -1255,7 +1303,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset)return
   if(t.dataset.k==='w'&&v&&v.length<=60){dictFetch(v);krLook(v).then(L=>{if(!L.length)koBase(v)})}
   if(t.dataset.k==='en'&&v)koEn(v)});
 function koDraw(){const w=E.words[KO.i];if(!w)return;
-  openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">Korean meaning of “${esc(KO.word)}”</h3><button data-a="koown">Type my own</button></div>
+  openModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">Korean meaning of “${esc(KO.word)}”</h3><button data-a="close">Close</button></div>
   ${dictLinks(KO.word,1)}${KO.en?`<p class="note" style="margin:0">English meaning: ${esc(KO.en)}</p>`:''}<p class="note" id="km" style="margin:0">${esc(KO.msg)}</p>
   <div class="dlist" style="max-height:min(50vh,420px);overflow-y:auto;padding:3px">${KO.opts.map((o,k)=>`<button class="dopt" data-a="kouse" data-k="${k}">${esc(o.ko)}${o.from?`<i>${esc(o.from)}</i>`:''}</button>`).join('')}</div>
   ${KO.opts.some(o=>o.kr)?'<p class="note" style="margin:0;font-size:12px">Korean meanings: 국립국어원 「한국어기초사전」 (CC BY-SA 2.0 KR)</p>':''}<div class="row"><label class="row" style="gap:6px;font-size:14px;cursor:pointer;margin-right:auto"><input type="checkbox" id="dauto" ${dictAuto()?'checked':''} style="width:18px;min-height:18px;accent-color:var(--p)"> Open automatically</label><button data-a="koown">Type my own</button></div>`);
@@ -1510,6 +1558,7 @@ async function act(a,b){
   case'dictgo':dictLook();break;
   case'kodict':pullEdit();koLook(+b.dataset.i);break;
   case'kouse':{const o=KO.opts[+b.dataset.k];if(o&&E&&E.words[KO.i]){pullEdit();E.words[KO.i].ko=o.ko;closeModal();drawEdit();const f=document.querySelector(`[data-k=ko][data-i="${KO.i}"]`);if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}break}
+  case'screset':S.scoreBranch=S.scoreStage=S.scoreCls=S.scoreFilter=S.scoreName='';drawScores();break;
   case'koown':{closeModal();const f=document.querySelector(`[data-k=ko][data-i="${KO.i}"]`);if(f){f.focus();f.select()}break}
   case'dictown':{closeModal();const f=document.querySelector(`[data-k=en][data-i="${DI.i}"]`);if(f)f.focus();break}
   case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){pullEdit();E.words[DI.i].en=d.def;closeModal();drawEdit();koNext(DI.i)}break}
