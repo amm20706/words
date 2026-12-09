@@ -271,6 +271,11 @@ span.sc100,span.sc90{padding:1px 6px;border-radius:6px}span.sc100{background:#d9
 .sitefo b{font-weight:800}.sitefo .sfn{display:block;margin-top:4px;color:var(--mute)}.sitefo .sfk{display:block;margin-top:2px;color:var(--mute);word-break:keep-all}
 .dicb{min-width:92px}
 #gbar .gnew{font-weight:800;padding:0 20px!important;font-size:15.5px;box-shadow:0 4px 12px rgba(91,45,144,.32)!important}
+html:root{--bg:#e6edf6;--glass2:rgba(230,237,246,.85)}
+@media(prefers-color-scheme:dark){html:root:not([data-theme=light]){--bg:#0b1322;--glass2:rgba(11,19,34,.82)}}
+html:root[data-theme=dark]{--bg:#0b1322;--glass2:rgba(11,19,34,.82)}
+@media(max-width:480px){.top .rb .lg{display:none}}
+#role{margin-left:auto}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -388,7 +393,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 CD</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 CE</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -824,7 +829,7 @@ function setUnlocked(on){
   roleBar();
   if(!on){S.scoresOpen=false;S.trashOpen=false;E=null;S.set=null;S.remote.clear();S.folders.clear();S.loaded=false;wcache.clear();gate()}
 }
-function roleBar(){const r=$('#role');const sp='<a class="rb" href="./" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:700;white-space:nowrap">Move to Student Page</a>';r.innerHTML=S.unlocked?sp+'<button class="rb" data-a="pwchange">Change password</button><button class="rb on" data-a="lock">Lock</button>':sp;}
+function roleBar(){const r=$('#role');const sp='<a class="rb" href="./" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:700;white-space:nowrap"><span class="lg">Move to&nbsp;</span>Student Page</a>';r.innerHTML=S.unlocked?'<button class="rb" data-a="pwchange">Change password</button><button class="rb on" data-a="lock">Lock</button>'+sp:sp;}
 const afterLogin=()=>{const a=S.after;S.after=null;if(a==='new')edit()};
 function gate(){
   closeModal();
