@@ -278,6 +278,13 @@ html:root[data-theme=dark]{--bg:#0e1d38;--glass:rgba(20,38,70,.85);--glass2:rgba
 @media(max-width:480px){.top .rb .lg{display:none}}
 #role{margin-left:auto}
 .q .ko.tq{font-size:clamp(20px,4.6vw,27px)!important;font-weight:800;line-height:1.35}.q .tq+.en{font-size:19px;font-weight:600}
+#fmenu{width:300px!important}
+#fmenu .sw{grid-template-columns:repeat(6,1fr)!important;gap:8px}
+#fmenu .fmgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+#fmenu .fmgrid button{min-height:38px;font-size:13px;padding:0 8px;justify-content:flex-start;white-space:nowrap}
+.swm{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;justify-items:center;margin:6px 0}
+.swm button{width:40px;height:40px;min-height:0!important;padding:0!important;border-radius:50%;border:2px solid #fff!important;box-shadow:0 0 0 1px var(--line)!important;cursor:pointer}
+@media(max-width:480px){.swm{grid-template-columns:repeat(6,1fr)}}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -395,7 +402,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 CH</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 CI</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -1103,14 +1110,18 @@ document.addEventListener('drop',async e=>{if(!DG)return;const t=e.target.closes
   try{await patchSets(ss,{folder:to});for(const f of fs)await saveFolder(f,S.folders.get(f).name,to);for(const k of items)S.sel.delete(k);siteInherit([...ss,...fs.flatMap(f=>folderSets(f).map(x=>x.id))],to);
     toast((N===1?'Moved':N+' items moved')+' to '+(to?'"'+S.folders.get(to).name+'"':'Word Sets Home'))}catch(err){dbFail(err)}home()});
 
-const FCOL=[['','Purple (default)','#5b2d90'],['#2f6fdb','Blue'],['#1592b8','Sky'],['#138a7a','Teal'],['#2e8b3e','Green'],['#7a8f12','Olive'],['#e07a1f','Orange'],['#d23b4b','Red'],['#d0458f','Pink'],['#8a5a2b','Brown'],['#24346b','Navy'],['#5f6b7a','Gray']];
+const FCOL=[['','Purple (default)','#5b2d90'],['#7c4dcc','Violet'],['#3f51b5','Indigo'],['#2f6fdb','Blue'],['#1592b8','Sky'],['#0e7c86','Cyan'],
+  ['#138a7a','Teal'],['#2e8b3e','Green'],['#4f8a1f','Leaf'],['#7a8f12','Olive'],['#a87b00','Mustard'],['#e07a1f','Orange'],
+  ['#c2410c','Rust'],['#d23b4b','Red'],['#a61e3a','Crimson'],['#d0458f','Pink'],['#b03a8a','Magenta'],['#8e44ad','Orchid'],
+  ['#8a5a2b','Brown'],['#6d4c41','Cocoa'],['#24346b','Navy'],['#3d2a5c','Plum'],['#2d3a4a','Charcoal'],['#5f6b7a','Gray']];
+const swHtml=(act,cur,extra,dis)=>FCOL.map(([c,n,d])=>`<button data-a="${act}" ${extra} data-c="${c}" title="${n}" aria-label="${n}" class="${c===cur?'on':''}" style="background:${c||d}" ${dis?'disabled':''}></button>`).join('');
 const fcol=id=>{const c=(S.folders.get(id)||{}).color;return c?` style="--p:${c}"`:''};
 function fmenuClose(){const m=document.getElementById('fmenu');if(m)m.remove()}
 function fmenuOpen(id,b){fmenuClose();const f=S.folders.get(id);if(!f)return;const cur=f.color||'',old=S.sv<9;
   const m=document.createElement('div');m.id='fmenu';
-  m.innerHTML=`<h4>Folder color · ${esc(f.name)}</h4><div class="sw">${FCOL.map(([c,n,d])=>`<button data-a="fcolor" data-id="${esc(id)}" data-c="${c}" title="${n}" aria-label="${n}" class="${c===cur?'on':''}" style="background:${c||d}" ${old?'disabled':''}></button>`).join('')}</div>
+  m.innerHTML=`<h4>Folder color · ${esc(f.name)}</h4><div class="sw">${swHtml('fcolor',cur,`data-id="${esc(id)}"`,old)}</div>
   ${old?'<p class="fmn">To save folder colors, update the Apps Script code first (NE Words Apps Script.txt → Deploy → New version).</p>':''}
-  <div class="fmrow"><button data-a="openfolder" data-id="${esc(id)}">Open folder</button><button data-a="fmove" data-id="${esc(id)}">Move</button><button class="ghost" data-a="fmclose">Close</button></div>`;
+  <div class="fmgrid"><button data-a="openfolder" data-id="${esc(id)}">📂 Open folder</button><button data-a="fren" data-id="${esc(id)}">✏️ Rename</button><button data-a="foldersite" data-fid="${esc(id)}">👀 Student site</button><button data-a="fnewset" data-id="${esc(id)}">＋ New set here</button></div><div class="fmrow" style="justify-content:flex-end"><button class="ghost" data-a="fmclose">Close</button></div>`;
   document.body.appendChild(m);const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   let x=Math.min(r.right-w,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);m.style.left=Math.max(8,x)+'px';m.style.top=y+'px'}
 document.addEventListener('pointerdown',e=>{const m=document.getElementById('fmenu');if(m&&!m.contains(e.target)&&!e.target.closest('.fmore'))fmenuClose()},true);
@@ -1524,7 +1535,7 @@ const selS=()=>[...S.sel].filter(k=>k[0]==='s').map(k=>k.slice(2)),selF=()=>[...
 const selSets=()=>{const o=new Set(selS().filter(i=>S.remote.has(i)));for(const f of selF())for(const x of folderSets(f))o.add(x.id);return[...o]};
 function selBar(){const el=document.getElementById('selbar');if(!el)return;const all=[...document.querySelectorAll('[data-sel]')],n=S.sel.size;
   el.className='selbar'+(n?' on':'');
-  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b style="color:var(--p)">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
+  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b style="color:var(--p)">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
 function hmoveUpd(){const b=document.getElementById('hmove');if(!b)return;const n=S.sel.size;b.textContent=n?`Move ${n} selected`:'Move selected';b.classList.toggle('pri',n>0)}
 function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];const have=new Set(all.map(e=>e.dataset.sel));for(const k of [...S.sel])if(!have.has(k))S.sel.delete(k);
   if(!all.length||!S.canEdit)return;const g=document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
@@ -1598,6 +1609,13 @@ async function act(a,b){
   switch(a){
   case'fmenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for===id){fmenuClose();break}fmenuOpen(id,b);const m=document.getElementById('fmenu');if(m)m.dataset.for=id;break}
   case'fmclose':break;
+  case'fren':{const f=S.folders.get(id);if(!f)break;fmenuClose();
+    openModal(`<h3 style="margin:0">Rename folder</h3><label class="f">Folder name<input id="mfn" value="${esc(f.name)}" autocomplete="off"></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="foldok" data-id="${esc(id)}">Rename</button></div>`);const x=$('#mfn');x.focus();x.select();break}
+  case'fnewset':{if(!S.folders.has(id))break;fmenuClose();S.folder=id;edit();break}
+  case'selcolor':{const fs=selF();if(!fs.length){toast('Select at least one folder');break}if(S.sv<9){toast('Update the Apps Script code first to save folder colors');break}
+    openModal(`<h3 style="margin:0">Color for ${fs.length} ${fs.length===1?'folder':'folders'}</h3><p class="note" style="margin:0">Tap a color. Every selected folder changes at once. Selected sets are not changed.</p><div class="sw swm">${swHtml('selcolorok','',"",false)}</div><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);break}
+  case'selcolorok':{const fs=selF(),c=b.dataset.c||'';closeModal();let n=0;
+    try{for(const f of fs){const x=S.folders.get(f);if(!x)continue;if((x.color||'')!==c){await saveFolder(f,x.name,undefined,undefined,c)}n++}S.sel.clear();toast(`${n} ${n===1?'folder':'folders'}: ${c?'color changed':'set back to purple'}`)}catch(e){dbFail(e)}home();break}
   case'hsclear':S.hq='';home();setTimeout(()=>{const i=document.getElementById('hsq');if(i)i.focus()},0);break;
   case'smenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for==='s:'+id){fmenuClose();break}fmenuClose();const x=setsList().find(y=>y.id===id);if(!x)break;
     const m=document.createElement('div');m.id='fmenu';m.dataset.for='s:'+id;
@@ -1677,7 +1695,7 @@ async function act(a,b){
   case'screfresh':loadScores();break;
   case'reload':loadAll();break;
   case'site':{const cur=setsList().find(x=>x.id===id);siteAsk(cur?cur.title:'',onSite(id)?siteOf(id):BR,`data-id="${esc(id)}"`);break}
-  case'sitesave':{const bulk=!!b.dataset.bulk,L=BR.filter((x,i)=>$('#sb'+i).checked),T=bulk?selSets().map(i=>({id:i})):id?[{id}]:folderSets(S.folder);b.disabled=true;b.textContent='Saving…';let sn=0;
+  case'sitesave':{const bulk=!!b.dataset.bulk,L=BR.filter((x,i)=>$('#sb'+i).checked),T=bulk?selSets().map(i=>({id:i})):b.dataset.fid?folderSets(b.dataset.fid):id?[{id}]:folderSets(S.folder);b.disabled=true;b.textContent='Saving…';let sn=0;
     try{await patchSets(T.map(x=>x.id),{site:L});if(bulk)S.sel.clear();closeModal();toast((id&&!bulk?'':T.length+(T.length===1?' set: ':' sets: '))+(L.length?(L.length===BR.length?'Shown to both branches':'Shown to '+L.join(', ')+' only'):'Hidden from the student site'))}catch(e){closeModal();dbFail(e)}home();break}
   case'sitesheet':pickSheet('site');break;
   case'siteshset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
@@ -1685,8 +1703,8 @@ async function act(a,b){
       try{const g=await sheets('get_values',{spreadsheetId:f.id,range:'A1:J1'});const p=g&&g.payload;if(!(p&&Array.isArray(p.values)&&p.values.length))await sheets('append_values',{spreadsheetId:f.id,range:'A1',values:[HDR]})}catch{}
       $('#dlist').innerHTML='';const m=$('#dmsg');m.className='msg ok';m.textContent='Student-site and homework scores will be recorded to "'+f.title+'" (within about a minute).'}
     catch(e){dlog(sheetErr(e))}dbusy(false);break}
-  case'foldersite':{const L=folderSite(),f=S.folders.get(S.folder);const fs=folderSets(S.folder),cnt=b=>fs.filter(x=>(x.site||[]).includes(b)).length,hid=fs.filter(x=>!(x.site||[]).length).length;
-    siteAsk('folder "'+(f?f.name:'')+'"',L&&L.length?L:(L?BR:[...new Set(fs.flatMap(x=>x.site||[]))]),'',`<div class="sitefo"><b>Saving changes ${fs.length} ${fs.length===1?'set':'sets'}</b> (every set in this folder and the folders inside it).<span class="sfn">Now: ${BR.map(b=>`${b} ${cnt(b)}`).join(' · ')} · hidden ${hid}${L?'':' (mixed)'}</span><span class="sfn">Sets you add to this folder later start hidden. Open this window again to share them.</span><span class="sfk">지금 폴더 안에 있는 세트에만 적용돼요. 나중에 넣은 세트는 숨김으로 시작해요.</span></div>`);break}
+  case'foldersite':{const FID=(b&&b.dataset.fid)||S.folder;fmenuClose();const f=S.folders.get(FID);const fs=folderSets(FID);if(!fs.length){toast('This folder has no sets yet');break}const L=(()=>{const k=fs.map(x=>(x.site||[]).join('|'));return k.every(v=>v===k[0])?(fs[0].site||[]):null})(),cnt=b=>fs.filter(x=>(x.site||[]).includes(b)).length,hid=fs.filter(x=>!(x.site||[]).length).length;
+    siteAsk('folder "'+(f?f.name:'')+'"',L&&L.length?L:(L?BR:[...new Set(fs.flatMap(x=>x.site||[]))]),`data-fid="${esc(FID)}"`,`<div class="sitefo"><b>Saving changes ${fs.length} ${fs.length===1?'set':'sets'}</b> (every set in this folder and the folders inside it).<span class="sfn">Now: ${BR.map(b=>`${b} ${cnt(b)}`).join(' · ')} · hidden ${hid}${L?'':' (mixed)'}</span><span class="sfn">Sets you add to this folder later start hidden. Open this window again to share them.</span><span class="sfk">지금 폴더 안에 있는 세트에만 적용돼요. 나중에 넣은 세트는 숨김으로 시작해요.</span></div>`);break}
   case'shpick':S.pickBranch=(b&&b.dataset.b)||'';openModal(`<h3 style="margin:0">Choose the score file</h3><p class="note" style="margin:0">New test scores are added to the bottom of this Google Sheet, one row each, in time order.</p><div class="prog" id="dpg" hidden><i></i></div><div class="msg" id="dmsg"></div><div id="dlist" class="ed"></div><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);pickSheet();break;
   case'shset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
     try{const j=await api('setSheet',{id:f.id,branch:S.pickBranch||''});S.sheets=j.sheets||S.sheets;closeModal();toast((S.pickBranch||'')+' scores will be recorded to "'+j.sheet.title+'"');loadScores()}catch(e){dbusy(false);dlog(apiErrMsg(e&&e.code))}break}
