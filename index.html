@@ -199,7 +199,7 @@ a{color:var(--p)}
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p class="foot"><span id="ver">Version 2026-12-09 BR</span><a class="tplf" href="teacher.html">Teachers Page</a></p>
+<p class="foot"><span id="ver">Version 2026-12-09 BS</span><a class="tplf" href="teacher.html">Teachers Page</a></p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -345,7 +345,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-09 BR · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-09 BS · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}

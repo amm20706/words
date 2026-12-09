@@ -228,6 +228,23 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 .fpe{padding:10px;color:var(--mute);font-size:14px}
 .enw textarea{flex:1;min-width:0;resize:none;overflow:hidden;line-height:1.35;padding:8px 12px;min-height:calc(2.7em + 18px);font-size:15px;field-sizing:content;max-height:9em}
 .edsave{margin-left:auto}
+.hsearch{position:relative;margin:4px 0 6px;max-width:640px}
+.hsearch input{padding-left:42px;min-height:46px;font-size:16px;border-radius:12px}
+.hsearch::before{content:"";position:absolute;left:15px;top:50%;width:13px;height:13px;margin-top:-9px;border:2.2px solid var(--mute);border-radius:50%}
+.hsearch::after{content:"";position:absolute;left:28px;top:50%;width:7px;height:2.2px;margin-top:4px;background:var(--mute);transform:rotate(45deg);border-radius:2px}
+.hsearch .hsx{position:absolute;right:6px;top:50%;transform:translateY(-50%)!important;min-height:32px!important;padding:0 12px!important;border-radius:99px;font-size:13px}
+.hsr h3{margin:18px 0 8px;font-size:15px;color:var(--mute);font-weight:600}
+.hsr .hl{display:grid;gap:6px}
+.hrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:6px 8px 6px 6px;box-shadow:var(--shadow,0 1px 3px rgba(0,0,0,.08))}
+.hrow .hmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:transparent!important;text-align:left;justify-content:flex-start;padding:6px 10px!important;min-height:48px}
+.hrow .hmain b{display:block;font-size:16px;overflow-wrap:anywhere}.hrow .hmain small{display:block;color:var(--mute);font-weight:500;font-size:13px;overflow-wrap:anywhere}
+.hrow .hic{flex:none;width:26px;height:20px;border-radius:3px 7px 7px 7px;background:linear-gradient(180deg,color-mix(in srgb,var(--fc,var(--p)) 82%,#fff),var(--fc,var(--p)))}
+.hrow .hic.st{width:26px;height:26px;border-radius:8px;background:var(--p2);color:var(--p);display:grid;place-items:center;font-weight:800;font-size:13px}
+.hrow .hb{display:flex;gap:6px;flex:none}.hrow .hb button{min-height:36px;padding:0 12px;font-size:14px}
+.hsr mark{background:rgba(255,200,61,.45);color:inherit;border-radius:3px;padding:0 1px}
+.scfil{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}.scfil label.f{margin:0}
+.set .smore{min-height:40px;padding:0 12px!important;font-weight:900;letter-spacing:1px}
+@media(max-width:640px){.hrow{flex-wrap:wrap}.hrow .hb{width:100%;justify-content:flex-end}}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -337,7 +354,7 @@ a{color:var(--p)}
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 BR</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 BS</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -796,16 +813,22 @@ async function loadScores(quiet){
 function drawScores(){
   const all=scoreCache||[],sets=[...new Set(all.map(r=>r.set))].sort(),f=S.scoreFilter&&sets.includes(S.scoreFilter)?S.scoreFilter:'';
   const bf=S.scoreBranch||'';
-  const rows=all.filter(r=>(!f||r.set===f)&&(!bf||r.branch===bf)).reverse();
+  const scF=document.activeElement&&document.activeElement.id==='scn'?document.activeElement.selectionStart:null;
+  const rows=scoreRows(all,f).reverse();
   app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>Score log</h2>
   <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button></div></div>
-  <div class="row" style="margin-bottom:10px"><label class="f" style="width:150px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="flex:1;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><span class="note"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-right:4px;animation:scp 2s infinite"></span><b>Live</b> · updated <span id="scupd">${S.scoreAt?S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'…'}</span> · ${rows.length} ${rows.length===1?'record':'records'} · newest first · <span style="background:#d9f7d6;padding:1px 6px;border-radius:6px">100</span> <span style="background:#fff6c4;padding:1px 6px;border-radius:6px">90–99</span></span></div>
+  <div class="scfil"><label class="f" style="width:130px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="width:120px">Stage<select id="scg"><option value="">All</option>${[...new Set(['Prep','S1','S2','S3','SX',...all.map(r=>String(r.stage||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreStage||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:130px">Class time<select id="scc"><option value="">All</option>${[...new Set(['M3','M5','M7','T3','T5','T7',...all.map(r=>String(r.cls||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreCls||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="flex:1;min-width:200px;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:190px">Student name<input id="scn" type="search" value="${esc(S.scoreName||'')}" placeholder="e.g. 김민지" autocomplete="off"></label><span class="note"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-right:4px;animation:scp 2s infinite"></span><b>Live</b> · updated <span id="scupd">${S.scoreAt?S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'…'}</span> · ${rows.length} ${rows.length===1?'record':'records'} · newest first · <span style="background:#d9f7d6;padding:1px 6px;border-radius:6px">100</span> <span style="background:#fff6c4;padding:1px 6px;border-radius:6px">90–99</span></span></div>
   ${['대치','압구정'].map(b=>{const x=(S.sheets||{})[b];return`<p class="note" style="margin:2px 0">${b} scores are recorded to <b>${x?esc(x.title):'a new file (made at the first score)'}</b>${x?` · <a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit" target="_blank" rel="noopener">Open</a>`:''} · <button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick" data-b="${b}">Change file</button></p>`}).join('')}
   ${S.scoreErr?`<p class="note" style="color:var(--bad)">${esc(S.scoreErr)}</p>`:''}<div style="height:10px"></div>
   ${rows.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Time</th><th>Branch</th><th>Stage</th><th>Class time</th><th>Name</th><th>Set</th><th style="text-align:right">Score</th><th style="text-align:right">Correct</th><th>Mode</th><th>Left test page</th></tr></thead><tbody>${rows.map(r=>`<tr class="${S.scNew.has(scKey(r))?'scnew':''}"${+r.score>=100?' style="background:#d9f7d6"':+r.score>=90?' style="background:#fff6c4"':''}><td style="white-space:nowrap">${esc(r.time)}</td><td>${esc(r.branch)}</td><td>${esc(r.stage)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${esc(r.set)}</td><td style="text-align:right"><b>${r.score}</b></td><td style="text-align:right;white-space:nowrap">${r.ok} / ${r.total}</td><td>${esc(r.mode)}</td><td>${r.left?`<span style="color:#c62828;font-weight:800;background:#fde2e2;padding:2px 8px;border-radius:6px;white-space:nowrap">⚠ ${esc(r.left)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${scoreCache?'No test scores yet.':'Loading scores…'}</div>`}`;
   $('#scf').onchange=e=>{S.scoreFilter=e.target.value;drawScores()};$('#scb').onchange=e=>{S.scoreBranch=e.target.value;drawScores()};
+  $('#scg').onchange=e=>{S.scoreStage=e.target.value;drawScores()};$('#scc').onchange=e=>{S.scoreCls=e.target.value;drawScores()};
+  let scT=0;$('#scn').oninput=e=>{S.scoreName=e.target.value;clearTimeout(scT);scT=setTimeout(drawScores,150)};
+  if(scF!=null){const i=$('#scn');if(i){i.focus();try{i.setSelectionRange(scF,scF)}catch{}}}
 }
-const scoreTable=()=>{const f=S.scoreFilter;return[['Time','Branch','Stage','Class time','Name','Set','Score','Correct','Total','Mode','Left test page'],...(scoreCache||[]).filter(r=>(!f||r.set===f)&&(!S.scoreBranch||r.branch===S.scoreBranch)).map(r=>[r.time,r.branch,r.stage,r.cls,r.name,r.set,r.score,r.ok,r.total,r.mode,r.left])]};
+function scoreRows(all,f){const n=String(S.scoreName||'').trim().toLowerCase().replace(/\s+/g,'');
+  return all.filter(r=>(!f||r.set===f)&&(!S.scoreBranch||r.branch===S.scoreBranch)&&(!S.scoreStage||String(r.stage)===S.scoreStage)&&(!S.scoreCls||String(r.cls)===S.scoreCls)&&(!n||String(r.name||'').toLowerCase().replace(/\s+/g,'').includes(n)))}
+const scoreTable=()=>{const all=scoreCache||[],sets=new Set(all.map(r=>r.set)),f=S.scoreFilter&&sets.has(S.scoreFilter)?S.scoreFilter:'';return[['Time','Branch','Stage','Class time','Name','Set','Score','Correct','Total','Mode','Left test page'],...scoreRows(all,f).map(r=>[r.time,r.branch,r.stage,r.cls,r.name,r.set,r.score,r.ok,r.total,r.mode,r.left])]};
 async function pickSheet(){
   dbusy(true);dlog('Looking for Google Sheets in the main Drive folder…',null);
   try{
@@ -901,10 +924,9 @@ const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class=
     <div class="cov">${(s.cover||[]).length?s.cover.slice(0,3).map(c=>img(c)?`<img alt="" src="${esc(img(c))}">`:'').join(''):`<div class="no">${esc((s.title||'?').slice(0,1).toUpperCase())}</div>`}</div>
     <div class="b"><h3>${esc(s.title)}</h3>${s.desc?`<div class="note">${esc(s.desc)}</div>`:''}
     <div class="chips"><span class="chip">${Number(s.count)||0} words</span>${s.saved?'<span class="chip y">Downloaded</span>':''}${s.onlyLocal?'<span class="chip">This device only</span>':''}${bestOf(s.id)!=null?`<span class="chip">Best ${bestOf(s.id)}</span>`:''}</div>
-    <div class="row" style="margin-top:auto"><button class="pri grow" data-a="open" data-id="${esc(s.id)}">Study</button><button class="acc" data-a="opentest" data-id="${esc(s.id)}">Test</button>${dl?`<button data-a="hwfile" data-id="${esc(s.id)}">Share</button>`:''}
-    ${s.remote&&s.saved?`<button data-a="unsave" data-id="${esc(s.id)}">Remove download</button>`:''}
-    ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>${S.folders.size?`<button data-a="move" data-id="${esc(s.id)}">Move</button>`:''}`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?siteOn:''}>${onSite(s.id)?'✓ '+siteTxt(siteOf(s.id)):'Add to student site'}</button>`:''}${S.canEdit&&s.remote?`<button data-a="cardel" data-id="${esc(s.id)}" style="color:var(--bad)">Delete</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
-function home(){
+    <div class="row" style="margin-top:auto"><button class="pri grow" data-a="open" data-id="${esc(s.id)}">Study</button><button class="acc" data-a="opentest" data-id="${esc(s.id)}">Test</button>
+    ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?siteOn:''}>${onSite(s.id)?'✓ '+siteTxt(siteOf(s.id)):'Add to student site'}</button>`:''}${S.canEdit&&s.remote?`<button data-a="cardel" data-id="${esc(s.id)}" style="color:var(--bad)">Delete</button>`:''}${dl||(((S.canEdit&&s.remote)||s.onlyLocal)&&S.folders.size)||(s.remote&&s.saved)?`<button class="fmore smore" data-a="smenu" data-id="${esc(s.id)}" title="More: Share, Move" aria-label="More actions">⋯</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
+function home(){const hsF=document.activeElement&&document.activeElement.id==='hsq'?document.activeElement.selectionStart:null;setTimeout(()=>{if(hsF==null)return;const i=document.getElementById('hsq');if(i){i.focus();try{i.setSelectionRange(hsF,hsF)}catch{}}},0);
   if(S.scoresOpen&&S.canEdit)return drawScores();S.scoresOpen=false;
   if(S.trashOpen&&S.canEdit)return drawTrash();S.trashOpen=false;
   S.set=null;const L=setsList();
@@ -917,8 +939,12 @@ function home(){
   if(!fid){
     app.innerHTML=`<div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
     ${S.canEdit?'':'<div class="row"><button data-a="openfile">Open word set file</button></div>'}</div>
+    <div class="hsearch"><input id="hsq" type="text" placeholder="Search folders or sets…" value="${esc(S.hq||'')}" autocomplete="off" spellcheck="false">${S.hq?'<button class="hsx" data-a="hsclear">Clear</button>':''}</div>
+    <div class="hsr" id="hsr"${S.hq?'':' hidden'}></div>
+    <div id="hmain"${S.hq?' hidden':''}>
     ${fl.length?`<h3 class="sec">Folders</h3>${fgrid}`:''}
-    ${fl.length&&!shown.length?'':`${fl.length?'<h3 class="sec">Unfiled sets</h3>':''}${setGrid(shown,loading||(S.canEdit?'No word sets yet. Use <b>+ New folder</b> to create a topic folder, then add sets.':'Your teacher has not posted any word sets yet.'))}`}`;
+    ${fl.length&&!shown.length?'':`${fl.length?'<h3 class="sec">Unfiled sets</h3>':''}${setGrid(shown,loading||(S.canEdit?'No word sets yet. Use <b>+ New folder</b> to create a topic folder, then add sets.':'Your teacher has not posted any word sets yet.'))}`}</div>`;
+    if(S.hq)hsDraw();
   }else{
     const f=S.folders.get(fid),up=parentOf(fid),path=pathOf(fid);
     app.innerHTML=`<div class="head"><button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>
@@ -975,6 +1001,24 @@ const siteFor=(fid,skip)=>{const sk=new Set(skip||[]);for(const f of [...chainOf
 async function siteInherit(ids,fid){ids=[...new Set(ids)].filter(i=>S.remote.has(i));if(!ids.length||!fid)return;const L=siteFor(fid,ids);if(!L)return;
   const ch=ids.filter(i=>((S.remote.get(i)||{}).site||[]).join('|')!==L.join('|'));if(!ch.length)return;
   try{await patchSets(ch,{site:L});setTimeout(()=>toast((ch.length===1?'This set is':ch.length+' sets are')+(L.length?' now shown to '+L.join(' · ')+' students':' now hidden from students')+', like the other sets in "'+S.folders.get(fid).name+'".'),1700);if(!E&&!S.set&&!S.scoresOpen&&!S.trashOpen)home()}catch(e){dbFail(e)}}
+
+/* home search: folders and sets, with their path */
+const hsMark=(t,ws)=>{let h=esc(t);for(const w of ws){if(!w)continue;h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')}return h};
+function hsDraw(){const r=document.getElementById('hsr'),m=document.getElementById('hmain');if(!r)return;const q=String(S.hq||'').trim().toLowerCase();
+  if(m)m.hidden=!!q;r.hidden=!q;if(!q){r.innerHTML='';return}
+  const ws=q.split(/\s+/).filter(Boolean),all=setsList(),has=(t,w)=>t.toLowerCase().includes(w);
+  const F=[...S.folders.keys()].filter(k=>!gone(k)).map(k=>{const n=S.folders.get(k).name,p=pathOf(k).join(' / ');return{k,n,p,ok:ws.every(w=>has(p,w)),top:ws.every(w=>has(n,w))}}).filter(x=>x.ok).sort((a,b)=>(b.top-a.top)||a.p.localeCompare(b.p,'ko'));
+  const Sx=all.map(x=>{const f=folderOf(x),p=f?pathOf(f).join(' / '):'',t=x.title||'';return{x,f,p,ok:ws.every(w=>has(t+' '+p,w)),top:ws.every(w=>has(t,w))}}).filter(o=>o.ok).sort((a,b)=>(b.top-a.top)||(a.x.title||'').localeCompare(b.x.title||'','ko'));
+  const fl=F.slice(0,40),sl=Sx.slice(0,80);
+  r.innerHTML=(F.length||Sx.length?'':'<div class="empty">Nothing matches “'+esc(S.hq)+'”. Try fewer or shorter words.</div>')+
+   (F.length?`<h3>Folders · ${F.length}${F.length>fl.length?' (first '+fl.length+')':''}</h3><div class="hl">${fl.map(o=>{const c=S.folders.get(o.k).color,t=treeOf(o.k),n=all.filter(x=>t.includes(folderOf(x))).length;
+     return`<div class="hrow"><button class="hmain" data-a="openfolder" data-id="${esc(o.k)}"><span class="hic"${c?` style="--fc:${c}"`:''}></span><span><b>${hsMark(o.n,ws)}</b><small>${esc(o.p)} · ${n} ${n===1?'set':'sets'}</small></span></button><div class="hb"><button data-a="openfolder" data-id="${esc(o.k)}">Open</button></div></div>`}).join('')}</div>`:'')+
+   (Sx.length?`<h3>Word sets · ${Sx.length}${Sx.length>sl.length?' (first '+sl.length+')':''}</h3><div class="hl">${sl.map(o=>{const x=o.x;
+     return`<div class="hrow"><button class="hmain" data-a="open" data-id="${esc(x.id)}" title="Study this set"><span class="hic st">${esc((x.title||'?').slice(0,1).toUpperCase())}</span><span><b>${hsMark(x.title||'',ws)}</b><small>${esc(o.p||'No folder')} · ${Number(x.count)||0} words${onSite(x.id)?' · '+esc(siteTxt(siteOf(x.id))):''}</small></span></button><div class="hb">${o.f?`<button data-a="openfolder" data-id="${esc(o.f)}" title="Show it in its folder">Folder</button>`:''}${S.canEdit&&(x.remote||x.onlyLocal)?`<button data-a="edit" data-id="${esc(x.id)}">Edit</button>`:''}<button class="pri" data-a="open" data-id="${esc(x.id)}">Study</button></div></div>`}).join('')}</div>`:'')}
+let hsT=0;
+document.addEventListener('input',e=>{if(e.target.id!=='hsq')return;S.hq=e.target.value;clearTimeout(hsT);hsT=setTimeout(()=>{hsDraw();const b=document.querySelector('.hsearch'),x=b&&b.querySelector('.hsx');if(S.hq&&!x)b.insertAdjacentHTML('beforeend','<button class="hsx" data-a="hsclear">Clear</button>');if(!S.hq&&x)x.remove()},120)});
+document.addEventListener('keydown',e=>{if(e.target.id==='hsq'&&e.key==='Escape'){S.hq='';e.target.value='';hsDraw();const x=document.querySelector('.hsx');if(x)x.remove()}
+  if(e.target.id==='hsq'&&e.key==='Enter'){e.preventDefault();const f=document.querySelector('#hsr .hmain');if(f)f.click()}});
 
 async function openSet(id,testOnly){
   try{S.set=await loadWords(id)}catch(e){toast('Could not open the set. Check your internet connection.');return}
@@ -1429,10 +1473,16 @@ addEventListener('popstate',async e=>{const k=e.state&&e.state.ne;if(typeof k!==
   navLock=false;clearTimeout(navT);try{history.replaceState({ne:viewKey()},'')}catch{}});
 async function act(a,b){
   const id=b?.dataset.id;
-  if(a!=='fmenu'&&a!=='fcolor')fmenuClose();
+  if(a!=='fmenu'&&a!=='fcolor'&&a!=='smenu')fmenuClose();
+  if(['openfolder','open','opentest','edit','upfolder','gnav'].includes(a))S.hq='';
   switch(a){
   case'fmenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for===id){fmenuClose();break}fmenuOpen(id,b);const m=document.getElementById('fmenu');if(m)m.dataset.for=id;break}
   case'fmclose':break;
+  case'hsclear':S.hq='';home();setTimeout(()=>{const i=document.getElementById('hsq');if(i)i.focus()},0);break;
+  case'smenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for==='s:'+id){fmenuClose();break}fmenuClose();const x=setsList().find(y=>y.id===id);if(!x)break;
+    const m=document.createElement('div');m.id='fmenu';m.dataset.for='s:'+id;
+    m.innerHTML=`<h4>${esc(x.title)}</h4><div style="display:grid;gap:6px">${dl?`<button data-a="hwfile" data-id="${esc(id)}" style="justify-content:flex-start">Share as homework file</button>`:''}${(S.canEdit&&x.remote||x.onlyLocal)&&S.folders.size?`<button data-a="move" data-id="${esc(id)}" style="justify-content:flex-start">Move to another folder</button>`:''}${x.remote&&x.saved?`<button data-a="unsave" data-id="${esc(id)}" style="justify-content:flex-start">Remove download</button>`:''}</div>`;
+    document.body.appendChild(m);const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;let X=Math.min(r.right-w,innerWidth-w-8),Y=r.bottom+6;if(Y+h>innerHeight-8)Y=Math.max(8,r.top-h-6);m.style.left=Math.max(8,X)+'px';m.style.top=Y+'px';break}
   case'movesel':{if(S.sel.size){act('selmove',b);break}
     const f=S.folders.get(S.folder),up=parentOf(S.folder);
     openModal(`<h3 style="margin:0">Choose what to move</h3><p class="note" style="margin:0;line-height:1.6">Tick the box on each folder or set you want to move (top right of each one), then tap <b>Move selected</b>.<br>You can tick 2 or more and send them to the same place in one go.</p><p class="note" style="margin:0;line-height:1.6">To move the whole "${esc(f?f.name:'')}" folder, go back to "${esc(up?S.folders.get(up).name:'Word Sets Home')}" and use the <b>…</b> button on it.</p><div class="row" style="justify-content:flex-end"><button class="pri" data-a="close">OK</button></div>`);break}
