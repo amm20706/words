@@ -285,6 +285,17 @@ html:root[data-theme=dark]{--bg:#1d1433;--glass:rgba(42,28,70,.85);--glass2:rgba
 .swm{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;justify-items:center;margin:6px 0}
 .swm button{width:40px;height:40px;min-height:0!important;padding:0!important;border-radius:50%;border:2px solid #fff!important;box-shadow:0 0 0 1px var(--line)!important;cursor:pointer}
 @media(max-width:480px){.swm{grid-template-columns:repeat(6,1fr)}}
+.vfbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 4px}
+.vfbar .vfl{font-size:13px;font-weight:700;color:var(--mute)}
+.vfseg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:var(--fill,rgba(118,118,128,.12))}
+.vfseg button{min-height:34px!important;padding:0 12px!important;font-size:13.5px;border-radius:9px!important;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--ink)!important;font-weight:600}
+.vfseg button.on{background:var(--card)!important;box-shadow:0 1px 4px rgba(0,0,0,.12)!important;color:var(--p)!important;font-weight:800}
+.vfbar .vfn{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}.vfbar .vfn button{min-height:30px!important;padding:0 8px!important;font-size:13px;color:var(--p)}
+.vfk i{display:inline-block;width:18px;height:12px;border-radius:4px;margin-left:6px}.vfk .k1{outline:3px solid #ffc83d;outline-offset:-1px}.vfk .k2{outline:3px dashed #ffc83d;outline-offset:-1px}
+.fwrap.pubf .fold{outline:4px solid #ffc83d;outline-offset:3px}
+.fwrap.pubp .fold{outline:4px dashed #ffc83d;outline-offset:3px}
+article.set.pubset{outline:3px solid #ffc83d;outline-offset:1px}
+.fold .fpub{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:#fff1c2;color:#6b4a00;font-style:normal;font-weight:800;font-size:12px;vertical-align:1px}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -402,7 +413,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 CL</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 CN</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -1053,28 +1064,33 @@ async function importSets(sets){
 
 /* ---------- views ---------- */
 const folderOf=s=>s.folder&&S.folders.has(s.folder)?s.folder:'';
-const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class="set">${S.canEdit&&s.remote?ck('s:'+s.id):''}
+const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class="set${S.canEdit&&(s.site||[]).length?' pubset':''}">${S.canEdit&&s.remote?ck('s:'+s.id):''}
     <div class="cov">${(s.cover||[]).length?s.cover.slice(0,3).map(c=>img(c)?`<img alt="" src="${esc(img(c))}">`:'').join(''):`<div class="no">${esc((s.title||'?').slice(0,1).toUpperCase())}</div>`}</div>
     <div class="b"><h3>${esc(s.title)}</h3>${s.desc?`<div class="note">${esc(s.desc)}</div>`:''}
     <div class="chips"><span class="chip">${Number(s.count)||0} words</span>${s.saved?'<span class="chip y">Downloaded</span>':''}${s.onlyLocal?'<span class="chip">This device only</span>':''}${bestOf(s.id)!=null?`<span class="chip">Best ${bestOf(s.id)}</span>`:''}</div>
     <div class="row" style="margin-top:auto"><button class="pri grow" data-a="open" data-id="${esc(s.id)}">Study</button><button class="acc" data-a="opentest" data-id="${esc(s.id)}">Test</button>
     ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?siteOn:''}>${onSite(s.id)?'✓ '+siteTxt(siteOf(s.id)):'Add to student site'}</button>`:''}${S.canEdit&&s.remote?`<button data-a="cardel" data-id="${esc(s.id)}" style="color:var(--bad)">Delete</button>`:''}${dl||(((S.canEdit&&s.remote)||s.onlyLocal)&&S.folders.size)||(s.remote&&s.saved)?`<button class="fmore smore" data-a="smenu" data-id="${esc(s.id)}" title="More: Share, Move" aria-label="More actions">⋯</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
+const VF=[['','All'],['on','👀 On student site'],['대치','대치'],['압구정','압구정'],['off','🙈 Hidden']];
+const vfOk=(x,v)=>{const L=x.site||[];return v==='on'?L.length>0:v==='off'?!L.length:L.includes(v)};
+function vfBar(n){if(!S.canEdit)return'';const v=S.vf||'';
+  return `<div class="vfbar"><span class="vfl">Show</span><div class="vfseg">${VF.map(([k,l])=>`<button data-a="vf" data-v="${k}" class="${v===k?'on':''}">${l}</button>`).join('')}</div>${v?`<span class="vfn"><b>${n}</b> ${n===1?'set':'sets'} · <button class="ghost" data-a="vf" data-v="">Show all</button></span>`:'<span class="vfn vfk"><i class="k1"></i>all on site <i class="k2"></i>some on site</span>'}</div>`}
 function home(){const hsF=document.activeElement&&document.activeElement.id==='hsq'?document.activeElement.selectionStart:null;setTimeout(()=>{if(hsF==null)return;const i=document.getElementById('hsq');if(i){i.focus();try{i.setSelectionRange(hsF,hsF)}catch{}}},0);
   if(S.scoresOpen&&S.canEdit)return drawScores();S.scoresOpen=false;
   if(S.trashOpen&&S.canEdit)return drawTrash();S.trashOpen=false;
-  S.set=null;const L=setsList();
+  S.set=null;const L=setsList(),vf=S.canEdit?(S.vf||''):'',LV=vf?L.filter(x=>vfOk(x,vf)):L;
   if(S.folder&&(!S.folders.has(S.folder)||gone(S.folder)))S.folder=null;
   const fid=S.folder;
-  const fl=kidsOf(fid||'').map(id=>{const t=treeOf(id);return{id,name:S.folders.get(id).name,count:L.filter(x=>t.includes(folderOf(x))).length,subs:t.length-1}}).sort((x,y)=>x.name.localeCompare(y.name,'ko'));
-  const shown=L.filter(s=>folderOf(s)===(fid||''));
+  const fl=kidsOf(fid||'').map(id=>{const t=treeOf(id),all=L.filter(x=>t.includes(folderOf(x)));return{id,name:S.folders.get(id).name,count:(vf?all.filter(x=>vfOk(x,vf)):all).length,tot:all.length,pub:all.filter(x=>(x.site||[]).length).length,subs:t.length-1}}).filter(f=>!vf||f.count).sort((x,y)=>x.name.localeCompare(y.name,'ko'));
+  const shown=LV.filter(s=>folderOf(s)===(fid||''));
   const loading=!S.loaded?'Loading…':'';
-  const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<div class="fwrap"><button class="fold" data-a="openfolder" data-id="${esc(f.id)}"${fcol(f.id)}><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}</span></button>${S.canEdit?ck('f:'+f.id)+`<button class="fmore" data-a="fmenu" data-id="${esc(f.id)}" title="Folder options" aria-label="Folder options">…</button>`:''}</div>`).join('')}</div>`:'';
+  const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<div class="fwrap${S.canEdit&&f.pub?(f.pub===f.tot?' pubf':' pubp'):''}"><button class="fold" data-a="openfolder" data-id="${esc(f.id)}"${fcol(f.id)}><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}${S.canEdit&&f.pub?`<em class="fpub" title="${f.pub} of ${f.tot} sets are on the student site">👀 ${f.pub===f.tot?'All':f.pub+'/'+f.tot}</em>`:''}</span></button>${S.canEdit?ck('f:'+f.id)+`<button class="fmore" data-a="fmenu" data-id="${esc(f.id)}" title="Folder options" aria-label="Folder options">…</button>`:''}</div>`).join('')}</div>`:'';
   if(!fid){
     app.innerHTML=`<div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
     ${S.canEdit?'':'<div class="row"><button data-a="openfile">Open word set file</button></div>'}</div>
     <div class="hsearch"><input id="hsq" type="text" placeholder="Search folders or sets…" value="${esc(S.hq||'')}" autocomplete="off" spellcheck="false">${S.hq?'<button class="hsx" data-a="hsclear">Clear</button>':''}</div>
     <div class="hsr" id="hsr"${S.hq?'':' hidden'}></div>
     <div id="hmain"${S.hq?' hidden':''}>
+    ${vfBar(LV.length)}
     ${fl.length?`<h3 class="sec">Folders</h3>${fgrid}`:''}
     ${fl.length&&!shown.length?'':`${fl.length?'<h3 class="sec">Unfiled sets</h3>':''}${setGrid(shown,loading||(S.canEdit?'No word sets yet. Use <b>+ New folder</b> to create a topic folder, then add sets.':'Your teacher has not posted any word sets yet.'))}`}</div>`;
     if(S.hq)hsDraw();
@@ -1083,8 +1099,9 @@ function home(){const hsF=document.activeElement&&document.activeElement.id==='h
     app.innerHTML=`<div class="head"><button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>
     ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
     ${path.length>1?`<p class="note" style="margin:-6px 0 10px">${esc(path.join(' / '))}</p>`:''}
+    ${vfBar(LV.filter(x=>treeOf(fid).includes(folderOf(x))).length)}
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
-    ${fl.length&&!shown.length?'':setGrid(shown,S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}`;
+    ${fl.length&&!shown.length?'':setGrid(shown,vf?'No sets here match this view.':S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}`;
   }
   selMount();dndMount();hmoveUpd();
 }
@@ -1615,6 +1632,7 @@ async function act(a,b){
   switch(a){
   case'fmenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for===id){fmenuClose();break}fmenuOpen(id,b);const m=document.getElementById('fmenu');if(m)m.dataset.for=id;break}
   case'fmclose':break;
+  case'vf':S.vf=b.dataset.v||'';S.sel.clear();home();break;
   case'fren':{const f=S.folders.get(id);if(!f)break;fmenuClose();
     openModal(`<h3 style="margin:0">Rename folder</h3><label class="f">Folder name<input id="mfn" value="${esc(f.name)}" autocomplete="off"></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="foldok" data-id="${esc(id)}">Rename</button></div>`);const x=$('#mfn');x.focus();x.select();break}
   case'fnewset':{if(!S.folders.has(id))break;fmenuClose();S.folder=id;edit();break}
