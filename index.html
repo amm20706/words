@@ -112,6 +112,20 @@ body.locked .tplf{pointer-events:none;opacity:.35}
 .best.lo{background:var(--fill,rgba(118,118,128,.12));color:var(--mute,#6e6e73)}.best.b100{background:#fff1c2;color:#6b4a00}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .awb{background:#3d1c22;color:#ff8594}:root:not([data-theme=light]) .chon,:root:not([data-theme=light]) .best.b100{background:#3a3115!important;color:#ffe08a!important;border-color:#5a4a1c!important}:root:not([data-theme=light]) .best.lo{background:var(--fill)!important;color:var(--mute)!important;border-color:transparent!important}:root:not([data-theme=light]) .c100{background:#3a3115;border-color:#6b5a22;color:#ffe08a}:root:not([data-theme=light]) .ch100 b{color:#c9a6f5}}
 :root[data-theme=dark] .awb{background:#3d1c22;color:#ff8594}:root[data-theme=dark] .chon,:root[data-theme=dark] .best.b100{background:#3a3115!important;color:#ffe08a!important}:root[data-theme=dark] .best.lo{background:var(--fill)!important;color:var(--mute)!important}:root[data-theme=dark] .c100{background:#3a3115;border-color:#6b5a22;color:#ffe08a}:root[data-theme=dark] .ch100 b{color:#c9a6f5}
+
+/* BY: slow audio, meaning first, red warning, my class */
+.sopt{display:flex;justify-content:flex-end;margin:0 0 8px}
+.sopt label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--mute,#6e6e73);cursor:pointer;white-space:nowrap;padding:4px 10px;border-radius:99px;background:var(--fill,rgba(118,118,128,.12))}
+.sopt input{width:18px!important;min-height:18px!important;height:18px;margin:0;accent-color:var(--p,#5b2d90)}
+.cardopt{flex-wrap:wrap;justify-content:center}.cardopt button{flex:1 1 130px;max-width:220px}
+.lkinfo{background:#fdecee!important;border-color:#f5b5bd!important;color:#9b1c2c!important;word-break:keep-all}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lkinfo{background:#3d1c22!important;border-color:#6b2a35!important;color:#ff8594!important}}
+:root[data-theme=dark] .lkinfo{background:#3d1c22!important;border-color:#6b2a35!important;color:#ff8594!important}
+
+.grp.mycls{color:var(--p,#5b2d90);display:flex;align-items:center;gap:8px}.grp.mycls span{font-size:12px;padding:2px 9px;border-radius:99px;background:#fff1c2;color:#6b4a00}
+.fds.mine .fd{outline:3px solid #ffc83d;outline-offset:2px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .grp.mycls{color:#c9a6f5}:root:not([data-theme=light]) .grp.mycls span{background:#3a3115;color:#ffe08a}}
+:root[data-theme=dark] .grp.mycls{color:#c9a6f5}:root[data-theme=dark] .grp.mycls span{background:#3a3115;color:#ffe08a}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -206,7 +220,7 @@ a{color:var(--p)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dlinks{background:#241a33!important;border-color:#3a2b52!important}
   :root:not([data-theme=light]) .dlinks span{color:#c9a8f5!important}
   :root:not([data-theme=light]) .dlink{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#3a3a3c!important}
-  :root:not([data-theme=light]) .lkinfo,:root:not([data-theme=light]) .kbh{background:#3a3115!important;border-color:#6b5a1f!important;color:#ffe08a!important}
+  :root:not([data-theme=light]) .kbh{background:#3a3115!important;border-color:#6b5a1f!important;color:#ffe08a!important}
   :root:not([data-theme=light]) .kbh b{color:#fff2c2!important}}
 :root[data-theme=dark] .dlinks{background:#241a33!important;border-color:#3a2b52!important}:root[data-theme=dark] .dlink{background:#2c2c2e!important;color:#f5f5f7!important}
 /* BU: narrower welcome form; flashcard turns like a card */
@@ -222,7 +236,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p class="foot"><span id="ver">Version 2026-12-09 BX</span><a class="tplf" href="teacher.html">Teachers Page</a></p>
+<p class="foot"><span id="ver">Version 2026-12-09 BZ</span><a class="tplf" href="teacher.html">Teachers Page</a></p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -241,12 +255,13 @@ function med(s){return isVid(s)?'<video src="'+esc(s)+'" autoplay muted loop pla
 function norm(s){return String(s||'').trim().toLowerCase().replace(/[‘’`]/g,"'").replace(/\s+/g,' ')}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function range(n){var a=[];for(var i=0;i<n;i++)a.push(i);return a}
-function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;var v=speechSynthesis.getVoices().filter(function(x){return/^en/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+var SLOW=false,MF=false;try{SLOW=localStorage.getItem('ne-slow')==='1';MF=localStorage.getItem('ne-mf')==='1'}catch(e){}
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=SLOW?.65:.9;var v=speechSynthesis.getVoices().filter(function(x){return/^en/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function pic(w){return img(w.img)?'<div class="pic">'+med(w.img)+'</div>':''}
 function mean(w,en){return w.ko?'<div class="ko">'+esc(w.ko)+'</div>'+(en&&w.en?'<div class="en">'+esc(w.en)+'</div>':''):'<div class="ko">'+esc(w.en)+'</div>'}
 var key='ne-best:'+(D.id||D.title);
 var mode=startMode||'cards',C,P,T;
-function shell(){app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px"><a class="back backbtn" href="'+esc(neBack().h)+'"><i>\u2190</i>Back to '+esc(neBack().n)+'</a><b>'+esc(D.title)+'</b></div><div class="tabs"'+(testOnly?' hidden':'')+'>'+[['list','Word List'],['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({list:wordList,cards:cards,spell:spell,test:test})[mode]()}
+function shell(){app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px"><a class="back backbtn" href="'+esc(neBack().h)+'"><i>\u2190</i>Back to '+esc(neBack().n)+'</a><b>'+esc(D.title)+'</b></div><div class="sopt"><label><input type="checkbox" id="slow"'+(SLOW?' checked':'')+'> Slow audio</label></div><div class="tabs"'+(testOnly?' hidden':'')+'>'+[['list','Word List'],['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({list:wordList,cards:cards,spell:spell,test:test})[mode]()}
 function wordList(){var np=!W.some(function(w){return img(w.img)});
  $('#st').innerHTML='<div class="wlh"><b>Words in this set ('+W.length+')</b><span>Tap a word to hear it.</span></div><div class="wl'+(np?' np':'')+'">'+W.map(function(w,i){var m=img(w.img);
   return '<div class="wli">'+(np?'':'<div class="wp">'+(m?(isVid(m)?'<video src="'+esc(m)+'" muted loop playsinline preload="metadata"></video>':'<img alt="" loading="lazy" decoding="async" src="'+esc(m)+'">'):'')+'</div>')+
@@ -256,7 +271,7 @@ function wordList(){var np=!W.some(function(w){return img(w.img)});
 function cards(){C={o:range(W.length),i:0,f:false};drawC()}
 function flipC(){var f=document.getElementById('fc');var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!f||rm||f.getAttribute('data-busy')){C.f=!C.f;drawC();return}f.setAttribute('data-busy','1');f.style.transition='transform .17s ease-in';f.style.transform='perspective(1400px) rotateY(90deg)';setTimeout(function(){C.f=!C.f;drawC();var g=document.getElementById('fc');if(!g)return;g.style.transition='none';g.style.transform='perspective(1400px) rotateY(-90deg)';void g.offsetWidth;g.style.transition='transform .22s cubic-bezier(.2,.8,.3,1.15)';g.style.transform='perspective(1400px) rotateY(0deg)'},170)}
 function drawC(){var w=W[C.o[C.i]];
- $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f?pic(w)+mean(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row" style="margin-top:10px"><button data-a="shuf">Shuffle</button></div>'}
+ $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f!==MF?pic(w)+mean(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row cardopt" style="margin-top:10px"><button data-a="shuf">Shuffle</button><button data-a="side" aria-pressed="'+MF+'">'+(MF?'Word first':'Meaning first')+'</button></div>'}
 function spell(sub){var ix=sub||range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
 function missN(){return Object.keys(P.miss).length}
 function drawS(){var st=$('#st');
@@ -326,8 +341,10 @@ function act(a,b){
  case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=fixAns();T.i--;drawQ();break;
  case't100':T.o=shuffle(T.o.slice());T.ch=1;T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();try{window.scrollTo(0,0)}catch(e){}break;
  case't100no':var cc=document.querySelector('.ch100');if(cc)cc.style.display='none';break;
+ case'side':MF=!MF;C.f=false;try{localStorage.setItem('ne-mf',MF?'1':'')}catch(e){}drawC();break;
  case'tmissp':var mm=T.miss;mode='spell';shell();spell(mm);break;case'tmisst':var mt=T.miss;mode='test';shell();test(mt);break;
  }}
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='slow'){SLOW=e.target.checked;try{localStorage.setItem('ne-slow',SLOW?'1':'')}catch(x){}}});
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled){act(b.getAttribute('data-a'),b);return}var f=e.target.closest('#fc');if(f){flipC()}});
 var KB_T={},KB_C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',KB_V='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',KB_F='-ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ',KB_S={'ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ','ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
 'rㄱ Rㄲ sㄴ eㄷ Eㄸ fㄹ aㅁ qㅂ Qㅃ tㅅ Tㅆ dㅇ wㅈ Wㅉ cㅊ zㅋ xㅌ vㅍ gㅎ kㅏ oㅐ Oㅒ iㅑ jㅓ pㅔ Pㅖ uㅕ hㅗ yㅛ nㅜ bㅠ mㅡ lㅣ'.split(' ').forEach(function(p){KB_T[p.charAt(1)]=p.charAt(0)});
@@ -380,7 +397,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-09 BX · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-09 BZ · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
@@ -394,7 +411,11 @@ function list(){LISTDRAW=null;
       names.sort(function(p,q){return p.localeCompare(q,'ko')});
       var h='';
       if(cur.length)h+='<div class="crumb"><button id="up" class="backbtn"><i>←</i>Back to '+esc(cur.length>1?cur[cur.length-2]:'All folders')+'</button><b>'+esc(cur[cur.length-1])+'</b></div>';
-      if(names.length)h+='<div class="grp">Folders</div><div class="fds">'+names.map(function(n,i){var fc=(ix&&ix.fc)||{},c=fc[cur.concat([n]).join(' / ')];return'<button class="fd" data-i="'+i+'"'+(c&&/^#[0-9a-f]{6}$/i.test(c)?' style="--p:'+c+';border-color:'+c+';box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 rgba(0,0,0,.28),0 6px 10px rgba(0,0,0,.18)"':'')+'><b>'+esc(n)+'</b><span>'+subs[n]+(subs[n]===1?' set':' sets')+'</span></button>'}).join('')+'</div>';
+      var fh=names.map(function(n,i){var fc=(ix&&ix.fc)||{},c=fc[cur.concat([n]).join(' / ')];return'<button class="fd" data-i="'+i+'"'+(c&&/^#[0-9a-f]{6}$/i.test(c)?' style="--p:'+c+';border-color:'+c+';box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 rgba(0,0,0,.28),0 6px 10px rgba(0,0,0,.18)"':'')+'><b>'+esc(n)+'</b><span>'+subs[n]+(subs[n]===1?' set':' sets')+'</span></button>'}),sgm=String(me().stage||''),mre=sgm?new RegExp('(^|[^a-z0-9])'+sgm.replace(/[^\w]/g,'\\$&')+'([^a-z0-9]|$)','i'):null,mine=[],rest=[];
+      if(mre&&!cur.some(function(c){return mre.test(c)}))names.forEach(function(n,i){if(mre.test(n))mine.push(i)});if(mine.length===names.length)mine=[];
+      names.forEach(function(n,i){if(mine.indexOf(i)<0)rest.push(i)});
+      if(mine.length)h+='<div class="grp mycls">&#11088; My class<span>'+esc(sgm)+'</span></div><div class="fds mine">'+mine.map(function(i){return fh[i]}).join('')+'</div>';
+      if(rest.length)h+='<div class="grp">Folders</div><div class="fds">'+rest.map(function(i){return fh[i]}).join('')+'</div>';
       if(sets.length)h+='<div class="grp">Word sets</div><div class="sets">'+sets.map(row).join('')+'</div>';
       try{sessionStorage.setItem('ne-lastf',JSON.stringify({h:hof(cur)||'#',n:cur.length?cur[cur.length-1]:'All folders'}))}catch(e){}
       $('#sl').innerHTML=h;
