@@ -228,6 +228,8 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 .fpe{padding:10px;color:var(--mute);font-size:14px}
 .enw textarea{flex:1;min-width:0;resize:none;overflow:hidden;line-height:1.35;padding:8px 12px;min-height:calc(2.7em + 18px);font-size:15px;field-sizing:content;max-height:9em}
 .edsave{margin-left:auto}
+.edtools{display:flex;gap:10px;flex-wrap:nowrap;margin-left:auto;align-items:center}.edtools button{white-space:nowrap}
+@media(max-width:640px){.edtools{flex-wrap:wrap;margin-left:0}}
 .hsearch{position:relative;margin:4px 0 6px;max-width:640px}
 .hsearch input{padding-left:42px;min-height:46px;font-size:16px;border-radius:12px}
 .hsearch::before{content:"";position:absolute;left:15px;top:50%;width:13px;height:13px;margin-top:-9px;border:2.2px solid var(--mute);border-radius:50%}
@@ -317,11 +319,12 @@ table{box-shadow:var(--shadow);border-radius:16px}th{font-weight:600;color:var(-
 .wli .wlm{border-left-color:var(--line)}
 a{color:var(--p)}
 /* folder tiles: wider than tall, slightly smaller names (BO, width -30% in BP) */
-.fgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;gap:14px 16px!important}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;gap:14px 14px!important}
 .fold{min-height:100px!important;padding:30px 18px 14px!important}
-.fold b{font-size:16.5px!important;line-height:1.25!important}
+.fwrap:has(.fmore) .fold{padding-right:44px!important}
+.fold b{font-size:16.5px!important;line-height:1.25!important;overflow-wrap:anywhere}
 .fold span{font-size:13px!important}
-.fds{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+.fds{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important}
 .fd{min-height:68px!important}.fd b{font-size:15px!important}
 @media(max-width:640px){.fgrid{grid-template-columns:1fr!important}.fds{grid-template-columns:1fr 1fr!important}}
 /* BR: dark mode contrast for green and red buttons */
@@ -341,6 +344,13 @@ a{color:var(--p)}
   :root:not([data-theme=light]) .lkinfo,:root:not([data-theme=light]) .kbh{background:#3a3115!important;border-color:#6b5a1f!important;color:#ffe08a!important}
   :root:not([data-theme=light]) .kbh b{color:#fff2c2!important}}
 :root[data-theme=dark] .dlinks{background:#241a33!important;border-color:#3a2b52!important}:root[data-theme=dark] .dlink{background:#2c2c2e!important;color:#f5f5f7!important}
+/* BU: narrower welcome form; flashcard turns like a card */
+.card.entry{max-width:364px;margin:8px auto 0;width:100%}
+#fc{will-change:transform;transform-origin:50% 50%;backface-visibility:hidden}
+/* BV: typed text and chosen values are dark and easy to see; hints stay light grey */
+input,select,textarea{color:var(--ink)!important;font-weight:600;-webkit-text-fill-color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--mute)!important;-webkit-text-fill-color:var(--mute);font-weight:400;opacity:.8}
+input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-webkit-text-fill-color:var(--mute)}
 </style>
 </head>
 <body>
@@ -354,7 +364,7 @@ a{color:var(--p)}
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 BS</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 BV</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -466,6 +476,7 @@ function wordList(){var np=!W.some(function(w){return img(w.img)});
   '<div class="wlm">'+(w.en?'<div class="e">'+esc(w.en)+'</div>':'')+(w.ko?'<div class="k">'+esc(w.ko)+'</div>':'')+'</div></div>'}).join('')+'</div><div class="row" style="justify-content:center;margin-bottom:20px"><button class="pri" data-a="golist" data-m="cards">Start Flashcards</button></div>';
  var vs=document.querySelectorAll('.wli video');if(vs.length){if('IntersectionObserver' in window){var o=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})});for(var k=0;k<vs.length;k++)o.observe(vs[k])}else for(var k2=0;k2<vs.length;k2++)vs[k2].autoplay=true}}
 function cards(){C={o:range(W.length),i:0,f:false};drawC()}
+function flipC(){var f=document.getElementById('fc');var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!f||rm||f.getAttribute('data-busy')){C.f=!C.f;drawC();return}f.setAttribute('data-busy','1');f.style.transition='transform .17s ease-in';f.style.transform='perspective(1400px) rotateY(90deg)';setTimeout(function(){C.f=!C.f;drawC();var g=document.getElementById('fc');if(!g)return;g.style.transition='none';g.style.transform='perspective(1400px) rotateY(-90deg)';void g.offsetWidth;g.style.transition='transform .22s cubic-bezier(.2,.8,.3,1.15)';g.style.transform='perspective(1400px) rotateY(0deg)'},170)}
 function drawC(){var w=W[C.o[C.i]];
  $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f?pic(w)+mean(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row" style="margin-top:10px"><button data-a="shuf">Shuffle</button></div>'}
 function spell(sub){var ix=sub||range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
@@ -533,7 +544,7 @@ function act(a,b){
  case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=fixAns();T.i--;drawQ();break;
  case'tmissp':var mm=T.miss;mode='spell';shell();spell(mm);break;case'tmisst':var mt=T.miss;mode='test';shell();test(mt);break;
  }}
-document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled){act(b.getAttribute('data-a'),b);return}var f=e.target.closest('#fc');if(f){C.f=!C.f;drawC()}});
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled){act(b.getAttribute('data-a'),b);return}var f=e.target.closest('#fc');if(f){flipC()}});
 var KB_T={},KB_C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',KB_V='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',KB_F='-ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ',KB_S={'ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ','ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
 'rㄱ Rㄲ sㄴ eㄷ Eㄸ fㄹ aㅁ qㅂ Qㅃ tㅅ Tㅆ dㅇ wㅈ Wㅉ cㅊ zㅋ xㅌ vㅍ gㅎ kㅏ oㅐ Oㅒ iㅑ jㅓ pㅔ Pㅖ uㅕ hㅗ yㅛ nㅜ bㅠ mㅡ lㅣ'.split(' ').forEach(function(p){KB_T[p.charAt(1)]=p.charAt(0)});
 function kbJ(j){var s=KB_S[j];return s?KB_T[s.charAt(0)]+KB_T[s.charAt(1)]:(KB_T[j]||j)}
@@ -544,7 +555,7 @@ document.addEventListener('input',function(e){var t=e.target;if(t.id!=='ans')ret
  if(!on){if(h)h.parentNode.removeChild(h);return}
  if(!h){h=document.createElement('div');h.id='kbh';h.className='kbh';t.parentNode.insertBefore(h,t.nextSibling)}
  h.innerHTML='&#9000; Korean keyboard is on (한/영). Your answer will be read as: <b>'+esc(kbEn(t.value))+'</b>'});
-document.addEventListener('keydown',function(e){if(e.target.id==='ans'&&e.key==='Enter'){e.preventDefault();if(mode==='spell')checkS();else if(mode==='test')act('tnext')}else if(mode==='cards'&&e.target.tagName!=='INPUT'){if(e.key==='ArrowRight')act('next');if(e.key==='ArrowLeft')act('prev');if(e.key===' '){e.preventDefault();C.f=!C.f;drawC()}}});
+document.addEventListener('keydown',function(e){if(e.target.id==='ans'&&e.key==='Enter'){e.preventDefault();if(mode==='spell')checkS();else if(mode==='test')act('tnext')}else if(mode==='cards'&&e.target.tagName!=='INPUT'){if(e.key==='ArrowRight')act('next');if(e.key==='ArrowLeft')act('prev');if(e.key===' '){e.preventDefault();flipC()}}});
 shell();
 })();
 <\/script>
@@ -1165,7 +1176,7 @@ async function edit(id){
 }
 function drawEdit(){
   app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>${E.isNew?'New Word Set':'Edit Set'}</h2>
-  ${E.isNew?'':'<button data-a="delset" style="color:var(--bad)">Delete set</button>'}<button data-a="edimp">Import</button>${dl?'<button data-a="export">Export file</button>':''}<button class="pri" data-a="saveset">Save</button></div>
+  <div class="edtools">${E.isNew?'':'<button data-a="delset" style="color:var(--bad)">Delete set</button>'}<button data-a="edimp">Import</button>${dl?'<button data-a="export">Export file</button>':''}<button class="pri" data-a="saveset">Save</button></div></div>
   <div class="ed" style="margin-bottom:16px"><label class="f">Set name<input id="et" value="${esc(E.title)}" placeholder="e.g. Unit 3 · Animals"></label>
   <label class="f">Description (optional)<input id="ed" value="${esc(E.desc)}" placeholder="e.g. Grade 3 · Week 2 of December"></label>
   <label class="f">Folder${folderSelect('ef',E.folder||'')}</label></div>
