@@ -227,6 +227,77 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 .fpcur button{min-height:34px;font-size:14px}
 .fpe{padding:10px;color:var(--mute);font-size:14px}
 </style>
+<style id="apple">
+/* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:rgba(60,60,67,.13);--p2:rgba(91,45,144,.09);--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.2);--glass:rgba(255,255,255,.72);--glass2:rgba(245,245,247,.8);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.06);--shadow2:0 2px 8px rgba(0,0,0,.05),0 20px 44px rgba(0,0,0,.1);
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR","Segoe UI",system-ui,sans-serif;--sfd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Apple SD Gothic Neo","Noto Sans KR","Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:rgba(84,84,88,.55);--p2:rgba(167,120,230,.18);--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.34);--glass:rgba(22,22,23,.72);--glass2:rgba(0,0,0,.72);--shadow:0 0 0 1px rgba(255,255,255,.07);--shadow2:0 0 0 1px rgba(255,255,255,.08),0 20px 44px rgba(0,0,0,.6)}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:rgba(84,84,88,.55);--p2:rgba(167,120,230,.18);--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.34);--glass:rgba(22,22,23,.72);--glass2:rgba(0,0,0,.72);--shadow:0 0 0 1px rgba(255,255,255,.07);--shadow2:0 0 0 1px rgba(255,255,255,.08),0 20px 44px rgba(0,0,0,.6)}
+body{font-family:var(--sf);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,h2,h3,.en,.cnt,.ans,.bar h1,.word,.ko,.fold b,.fd b,.crumb b,.wlh b,.score b,.logo,.cov .no,.diff span,.wr .n{font-family:var(--sfd)!important;letter-spacing:-.02em}
+h2{font-weight:700}
+/* top bar: frosted glass */
+.top{background:var(--glass)!important;color:var(--ink)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding-top:12px!important;padding-bottom:12px!important}
+.top .logo{background:var(--p);color:#fff;width:40px;height:40px;font-size:16px;box-shadow:0 2px 6px rgba(91,45,144,.3)}
+.bar h1{font-weight:700;font-size:20px}.bar small{color:var(--mute);opacity:1}
+.top .rb,.top .tpl,.top .role button{background:var(--fill)!important;border:0!important;color:var(--ink)!important;box-shadow:none!important;font-weight:600}
+.top .rb.on{background:var(--y)!important;color:#2a1a00!important}
+.top .role{background:var(--fill);color:var(--ink)}
+#gbar{background:var(--glass2)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+#gbar button{border-radius:99px;min-height:36px;font-size:14px}
+#gbar .on{outline-width:2px!important;outline-offset:2px}
+#app>.head{background:var(--glass2)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 1px 0 var(--line)!important}
+/* buttons: flat, soft gray fill, accent text weight */
+button{border:0;background:var(--fill);background-image:none!important;box-shadow:none!important;margin-bottom:0!important;font-weight:600;border-radius:12px;transition:background-color .15s,transform .12s,filter .15s,opacity .15s}
+button:active:not(:disabled){transform:scale(.97)!important}
+.pri{background:var(--p);color:#fff}.acc{background:var(--y);color:#2a1a00}
+.ghost{background:transparent}
+/* the colours the teacher chose stay, only the shape is Apple-like */
+.backbtn.backbtn{background:#d4f3de!important;color:#0f5132!important;border:0!important;box-shadow:none!important;border-radius:99px!important;min-height:44px;padding:0 18px 0 6px!important;font-weight:600}
+.backbtn.backbtn i{background:#fff!important;color:#1c7a45!important;width:32px;height:32px;box-shadow:0 1px 2px rgba(0,0,0,.08)!important}
+#gbar .gy{background:var(--y)!important;color:#2a1a00!important;border:0!important;box-shadow:none!important}
+#gbar .gr{background:rgba(255,59,48,.13)!important;color:#c0182b!important;border:0!important;box-shadow:none!important;background-image:none!important}
+.psbusy{border-radius:14px!important;box-shadow:none!important}
+/* inputs */
+input,textarea,select{border:1px solid var(--line);border-radius:10px;background:var(--card);transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{outline:none!important;border-color:var(--p);box-shadow:0 0 0 4px rgba(91,45,144,.16)}
+input[type=checkbox],input[type=radio]{accent-color:var(--p)}
+/* cards and lists */
+.set,.st,.who,.wli,.q,.card,.selbar,.lkbox{border:0!important;box-shadow:var(--shadow)!important}
+.set{border-radius:18px}.st{border-radius:16px}
+.face{border:0!important;box-shadow:var(--shadow2)!important;border-radius:26px}
+.card,.q{border-radius:26px}
+.selbar{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.selbar.on{box-shadow:0 0 0 2px var(--p),var(--shadow)!important}
+.empty{border:1.5px dashed var(--line)!important;background:transparent!important}
+table{box-shadow:var(--shadow);border-radius:16px}th{font-weight:600;color:var(--mute)}
+.chip{background:var(--fill)}
+.ck{background:rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 3px rgba(0,0,0,.18)!important;border-radius:10px}
+/* segmented control tabs */
+.tabs{background:var(--fill)!important;border-radius:12px!important;padding:3px!important;gap:2px!important}
+.tabs button{border-radius:10px!important;min-height:38px;color:var(--ink)!important;background:transparent!important;font-weight:600}
+.tabs button.on,.tabs button[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)!important}
+/* folders: smooth Files-app style, custom colours still work (--p) */
+.fold::after,.fold::before{background:linear-gradient(180deg,color-mix(in srgb,var(--p) 82%,#fff),var(--p))}
+.fold{box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 26px rgba(0,0,0,.1)!important;border-radius:6px 18px 18px 18px}
+.fold i{transform:none;border-radius:8px 8px 0 0;opacity:.92}
+.fold b{font-weight:700!important;font-size:19px!important}
+.fd{background:linear-gradient(180deg,color-mix(in srgb,var(--p) 82%,#fff),var(--p))!important;border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.08),0 10px 22px rgba(0,0,0,.1)!important;border-radius:8px 18px 18px 18px}
+.fd b{font-weight:700}
+/* sheets, toasts, progress */
+.modal{background:rgba(0,0,0,.26)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal .box{border-radius:22px!important;box-shadow:0 24px 64px rgba(0,0,0,.28);padding:22px}
+.toast{background:rgba(29,29,31,.9)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:99px!important;padding:11px 20px!important;font-weight:500}
+#fmenu{border:0!important;box-shadow:0 12px 40px rgba(0,0,0,.2)!important;border-radius:16px!important;background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px)}
+.prog{height:6px!important;background:var(--fill)!important}
+.score{border-radius:26px}
+.spk{background:var(--p2)!important}
+.fpick .fplist{background:var(--fill)!important;border:0!important}
+.fprow .fpn{background:var(--card)!important}
+.wli .wlm{border-left-color:var(--line)}
+a{color:var(--p)}
+</style>
 </head>
 <body>
 <header class="top"><div class="bar">
@@ -239,7 +310,7 @@ body.dnd .dropcan{outline:2px dashed #6db585;outline-offset:4px}
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-08 BM</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 BN</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
