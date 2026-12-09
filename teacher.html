@@ -271,17 +271,17 @@ span.sc100,span.sc90{padding:1px 6px;border-radius:6px}span.sc100{background:#d9
 .sitefo b{font-weight:800}.sitefo .sfn{display:block;margin-top:4px;color:var(--mute)}.sitefo .sfk{display:block;margin-top:2px;color:var(--mute);word-break:keep-all}
 .dicb{min-width:92px}
 #gbar .gnew{font-weight:800;padding:0 20px!important;font-size:15.5px;box-shadow:0 4px 12px rgba(91,45,144,.32)!important}
-html:root{--bg:#cfdcf0;--glass:rgba(226,235,249,.88);--glass2:rgba(207,220,240,.9)}
-header.top{border-bottom:3px solid #3b6fb6!important}
-@media(prefers-color-scheme:dark){html:root:not([data-theme=light]){--bg:#0e1d38;--glass:rgba(20,38,70,.85);--glass2:rgba(14,29,56,.88)}}
-html:root[data-theme=dark]{--bg:#0e1d38;--glass:rgba(20,38,70,.85);--glass2:rgba(14,29,56,.88)}
+html:root{--bg:#e3d7f5;--glass:rgba(241,234,251,.9);--glass2:rgba(227,215,245,.9)}
+header.top{border-bottom:3px solid #7a4fc0!important}
+@media(prefers-color-scheme:dark){html:root:not([data-theme=light]){--bg:#1d1433;--glass:rgba(42,28,70,.85);--glass2:rgba(29,20,51,.88)}}
+html:root[data-theme=dark]{--bg:#1d1433;--glass:rgba(42,28,70,.85);--glass2:rgba(29,20,51,.88)}
 @media(max-width:480px){.top .rb .lg{display:none}}
 #role{margin-left:auto}
 .q .ko.tq{font-size:clamp(20px,4.6vw,27px)!important;font-weight:800;line-height:1.35}.q .tq+.en{font-size:19px;font-weight:600}
 #fmenu{width:300px!important}
 #fmenu .sw{grid-template-columns:repeat(6,1fr)!important;gap:8px}
 #fmenu .fmgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
-#fmenu .fmgrid button{min-height:38px;font-size:13px;padding:0 8px;justify-content:flex-start;white-space:nowrap}
+#fmenu .fmgrid button{min-height:38px;font-size:13px;padding:0 8px;justify-content:flex-start;white-space:nowrap}#fmenu .fmgrid .fmwide{grid-column:1/-1}
 .swm{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;justify-items:center;margin:6px 0}
 .swm button{width:40px;height:40px;min-height:0!important;padding:0!important;border-radius:50%;border:2px solid #fff!important;box-shadow:0 0 0 1px var(--line)!important;cursor:pointer}
 @media(max-width:480px){.swm{grid-template-columns:repeat(6,1fr)}}
@@ -402,7 +402,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 CI</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 CL</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -529,6 +529,12 @@ body.locked .tplf{pointer-events:none;opacity:.35}
 /* CG: test shows the English meaning first */
 #st .card .ko.tq{font-size:clamp(20px,4.6vw,27px)!important;font-weight:800;line-height:1.35}
 #st .card .tq+.en{font-size:19px;font-weight:600}
+
+/* CJ: student pages have a calm blue background (teacher page is lavender) */
+html:root{--bg:#dbe9f9;--glass:rgba(237,244,253,.9);--glass2:rgba(219,233,249,.9)}
+header.top{border-bottom:3px solid #3b78c4!important}
+@media(prefers-color-scheme:dark){html:root:not([data-theme=light]){--bg:#0b1a2e;--glass:rgba(16,36,62,.85);--glass2:rgba(11,26,46,.88)}}
+html:root[data-theme=dark]{--bg:#0b1a2e;--glass:rgba(16,36,62,.85);--glass2:rgba(11,26,46,.88)}
 </style></head>
 <body>
 <header class="top"><div class="bar"><div class="logo">NE</div><div><h1>__TITLE__</h1><small>NE Words · __COUNT__ words</small></div></div></header>
@@ -1121,7 +1127,7 @@ function fmenuOpen(id,b){fmenuClose();const f=S.folders.get(id);if(!f)return;con
   const m=document.createElement('div');m.id='fmenu';
   m.innerHTML=`<h4>Folder color · ${esc(f.name)}</h4><div class="sw">${swHtml('fcolor',cur,`data-id="${esc(id)}"`,old)}</div>
   ${old?'<p class="fmn">To save folder colors, update the Apps Script code first (NE Words Apps Script.txt → Deploy → New version).</p>':''}
-  <div class="fmgrid"><button data-a="openfolder" data-id="${esc(id)}">📂 Open folder</button><button data-a="fren" data-id="${esc(id)}">✏️ Rename</button><button data-a="foldersite" data-fid="${esc(id)}">👀 Student site</button><button data-a="fnewset" data-id="${esc(id)}">＋ New set here</button></div><div class="fmrow" style="justify-content:flex-end"><button class="ghost" data-a="fmclose">Close</button></div>`;
+  <div class="fmgrid"><button data-a="fmove" data-id="${esc(id)}">📦 Move</button><button data-a="fren" data-id="${esc(id)}">✏️ Rename</button><button class="fmwide" data-a="foldersite" data-fid="${esc(id)}">👀 Student site</button></div><div class="fmrow" style="justify-content:flex-end"><button class="ghost" data-a="fmclose">Close</button></div>`;
   document.body.appendChild(m);const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   let x=Math.min(r.right-w,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);m.style.left=Math.max(8,x)+'px';m.style.top=y+'px'}
 document.addEventListener('pointerdown',e=>{const m=document.getElementById('fmenu');if(m&&!m.contains(e.target)&&!e.target.closest('.fmore'))fmenuClose()},true);
