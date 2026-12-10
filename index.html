@@ -307,7 +307,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="rb" href="teacher.html"><span class="lg">Move to&nbsp;</span>Teacher Page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p class="foot"><span id="ver">Version 2026-12-10 CV</span></p>
+<p class="foot"><span id="ver">Version 2026-12-10 CW</span></p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -402,11 +402,12 @@ window.addEventListener('beforeunload',function(e){if(LK.on){e.preventDefault();
 var AW={on:false,n:0,ms:0,t0:0};
 var AWG=0;function awStart(){clearTimeout(AWG);AW={on:true,n:0,ms:0,t0:0,s:Date.now()}}
 function awAway(t){clearTimeout(AWG);if(!AW.on||AW.t0)return;if(!document.hidden&&Date.now()-(AW.s||0)<1500)return;AW.n++;AW.t0=t||Date.now();lkShow()}
-function awBlur(){if(lkIOS()||!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
+function awBlur(){if(!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);if(lkIOS()){AWG=setTimeout(function(){awIos(t,1)},1200);return}AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
 function awBack(){if(!AW.t0)return;AW.ms+=Date.now()-AW.t0;AW.t0=0;if(!AW.on)return;var w=document.getElementById('awarn');if(!w){w=document.createElement('div');w.id='awarn';w.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#c62828;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;line-height:1.4';document.body.appendChild(w)}w.textContent='⚠ You left the test page ('+AW.n+(AW.n===1?' time':' times')+'). Your teacher will see this.';clearTimeout(w._t);w.style.display='block';w._t=setTimeout(function(){w.style.display='none'},6000)}
 function awStop(){if(AW.t0){AW.ms+=Date.now()-AW.t0;AW.t0=0}if(!AW.on)return;AW.on=false;if(AW.n)setTimeout(function(){var b=document.querySelector('.score');if(b){var x=document.createElement('div');x.className='awb';x.textContent='⚠ Left the test page '+AW.n+(AW.n===1?' time':' times')+' ('+Math.round(AW.ms/1000)+'s away)';b.appendChild(x)}},0)}
 var AWH=0;document.addEventListener('visibilitychange',function(){if(!lkIOS()){if(document.hidden)awAway();else awBack();return}if(document.hidden){AWH=Date.now();return}var h=AWH;AWH=0;if(h&&Date.now()-h>=1000)awIos(h)});
-var AWL=0,AWT=Date.now();function awIos(t){var n=Date.now();if(!AW.on||AW.t0||n-AWL<1500)return;AWL=n;awAway(t);awBack();AWL=Date.now()}
+var AWL=0,AWT=Date.now();function awIos(t,stay){var n=Date.now();if(!AW.on||AW.t0||n-AWL<1500)return;AWL=n;awAway(t);if(!stay)awBack();AWL=Date.now()}
+var AWR=Date.now();(function awRaf(){var n=Date.now();if(n-AWR>2000&&lkIOS())awIos(AWR);AWR=n;try{requestAnimationFrame(awRaf)}catch(e){}})();
 setInterval(function(){var n=Date.now(),g=n-AWT;AWT=n;if(g>2500&&lkIOS())awIos(n-g)},500);window.addEventListener('pageshow',function(e){if(e.persisted&&lkIOS())awIos(AWT)});
 window.addEventListener('blur',awBlur);window.addEventListener('focus',function(){clearTimeout(AWG);awBack()});
 function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
@@ -493,10 +494,7 @@ function shBuild(id,title){var br='';try{br=localStorage.getItem('ne-branch')||'
 function shClose(){var o=document.getElementById('shov');if(o&&o.parentNode)o.parentNode.removeChild(o)}
 function shOpen(id,title){shClose();var o=document.createElement('div');o.id='shov';o.className='shov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML='<div class="shbox"><h3>Share “'+shEsc(title)+'”</h3>'+
-  '<div class="shsec off"><b>📥 Save for offline</b><p>Save this set on this device. You can study and take the test without internet, on iPad too.<span class="kr">이 기기에 저장해 두면 인터넷 없이도 공부하고 시험 볼 수 있어요. 아이패드(크롬·사파리)에서도 돼요.</span></p><div class="shmsg" id="som"></div><div class="shrow" id="sob"><button class="pri" id="sosave">Save for offline</button></div></div><div class="shsec"><b>📄 Homework file</b><p>A practice file to send to someone. It works without internet.<span class="kr">다른 사람에게 보내는 연습 파일이에요. 카카오톡으로 보내서 열면 바로 연습할 수 있어요. 아이패드의 파일 앱에서는 열리지 않으니, 내 아이패드에서는 위의 Save for offline을 쓰세요.</span></p>'+
-  '<label class="shf">File name<span><input id="shn" value="'+shEsc(shName(title))+'" autocomplete="off"><em>.html</em></span></label>'+
-  '<div class="shmsg" id="shm"></div><div class="shrow" id="shb"><button class="pri" id="shmake">Make file</button></div></div>'+
-  '<div class="shsec"><b>🔗 Link</b><p>Send the link to this word set.<span class="kr">이 단어 세트로 바로 가는 링크를 보내요.</span></p><div class="shrow"><button id="shlink">Share link</button></div></div>'+
+  '<div class="shsec off"><b>📥 Save for offline</b><p>Save this set on this device. You can study and take the test without internet, on iPad too.<span class="kr">이 기기에 저장해 두면 인터넷 없이도 공부하고 시험 볼 수 있어요. 아이패드(크롬·사파리)에서도 돼요.</span></p><div class="shmsg" id="som"></div><div class="shrow" id="sob"><button class="pri" id="sosave">Save for offline</button></div></div><div class="shsec"><b>🔗 Link</b><p>Send the link to this word set.<span class="kr">이 단어 세트로 바로 가는 링크를 보내요.</span></p><div class="shrow"><button id="shlink">Share link</button></div></div>'+
   '<div class="shrow end"><button class="ghost" id="shx">Close</button></div></div>';
  document.body.appendChild(o);
  o.addEventListener('click',function(e){if(e.target===o)shClose()});
@@ -513,14 +511,6 @@ function shOpen(id,title){shClose();var o=document.createElement('div');o.id='sh
   if(navigator.share){navigator.share({title:title,url:url}).catch(function(){});return}
   var ok=function(){b.textContent='Link copied ✓'},bad=function(){prompt('Copy this link:',url)};
   try{navigator.clipboard.writeText(url).then(ok,bad)}catch(e){bad()}};
- o.querySelector('#shmake').onclick=function(){var b=this,n=shName(o.querySelector('#shn').value.replace(/\.html?$/i,''))+'.html';b.disabled=true;b.textContent='Making the file…';m.className='shmsg';m.textContent='This can take a few seconds.';
-  shBuild(id,title).then(function(html){var f=null;try{f=new File([html],n,{type:'text/html'})}catch(e){}
-   var row=o.querySelector('#shb');m.textContent='Ready: '+n;
-   var canShare=f&&navigator.canShare&&navigator.share&&(function(){try{return navigator.canShare({files:[f]})}catch(e){return false}})();
-   row.innerHTML=(canShare?'<button class="pri" id="shsend">📤 Share file</button>':'')+'<button'+(canShare?'':' class="pri"')+' id="shsave">⬇️ Save file</button>';
-   if(canShare)row.querySelector('#shsend').onclick=function(){navigator.share({files:[f],title:title}).catch(function(){})};
-   row.querySelector('#shsave').onclick=function(){var u=URL.createObjectURL(new Blob([html],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.parentNode.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},8000);m.textContent='Saved: '+n}
-  }).catch(function(){m.className='shmsg bad';m.textContent='Could not make the file. Check your internet connection and try again.';b.disabled=false;b.textContent='Make file'})};
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;e.preventDefault();shOpen(b.getAttribute('data-share'),b.getAttribute('data-title')||'')});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')shClose()});
@@ -606,7 +596,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-10 CV · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-10 CW · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}

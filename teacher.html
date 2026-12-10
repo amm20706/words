@@ -415,7 +415,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-10 CV</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-10 CW</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -649,11 +649,12 @@ window.addEventListener('beforeunload',function(e){if(LK.on){e.preventDefault();
 var AW={on:false,n:0,ms:0,t0:0};
 var AWG=0;function awStart(){clearTimeout(AWG);AW={on:true,n:0,ms:0,t0:0,s:Date.now()}}
 function awAway(t){clearTimeout(AWG);if(!AW.on||AW.t0)return;if(!document.hidden&&Date.now()-(AW.s||0)<1500)return;AW.n++;AW.t0=t||Date.now();lkShow()}
-function awBlur(){if(lkIOS()||!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
+function awBlur(){if(!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);if(lkIOS()){AWG=setTimeout(function(){awIos(t,1)},1200);return}AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
 function awBack(){if(!AW.t0)return;AW.ms+=Date.now()-AW.t0;AW.t0=0;if(!AW.on)return;var w=document.getElementById('awarn');if(!w){w=document.createElement('div');w.id='awarn';w.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#c62828;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;line-height:1.4';document.body.appendChild(w)}w.textContent='⚠ You left the test page ('+AW.n+(AW.n===1?' time':' times')+'). Your teacher will see this.';clearTimeout(w._t);w.style.display='block';w._t=setTimeout(function(){w.style.display='none'},6000)}
 function awStop(){if(AW.t0){AW.ms+=Date.now()-AW.t0;AW.t0=0}if(!AW.on)return;AW.on=false;if(AW.n)setTimeout(function(){var b=document.querySelector('.score');if(b){var x=document.createElement('div');x.className='awb';x.textContent='⚠ Left the test page '+AW.n+(AW.n===1?' time':' times')+' ('+Math.round(AW.ms/1000)+'s away)';b.appendChild(x)}},0)}
 var AWH=0;document.addEventListener('visibilitychange',function(){if(!lkIOS()){if(document.hidden)awAway();else awBack();return}if(document.hidden){AWH=Date.now();return}var h=AWH;AWH=0;if(h&&Date.now()-h>=1000)awIos(h)});
-var AWL=0,AWT=Date.now();function awIos(t){var n=Date.now();if(!AW.on||AW.t0||n-AWL<1500)return;AWL=n;awAway(t);awBack();AWL=Date.now()}
+var AWL=0,AWT=Date.now();function awIos(t,stay){var n=Date.now();if(!AW.on||AW.t0||n-AWL<1500)return;AWL=n;awAway(t);if(!stay)awBack();AWL=Date.now()}
+var AWR=Date.now();(function awRaf(){var n=Date.now();if(n-AWR>2000&&lkIOS())awIos(AWR);AWR=n;try{requestAnimationFrame(awRaf)}catch(e){}})();
 setInterval(function(){var n=Date.now(),g=n-AWT;AWT=n;if(g>2500&&lkIOS())awIos(n-g)},500);window.addEventListener('pageshow',function(e){if(e.persisted&&lkIOS())awIos(AWT)});
 window.addEventListener('blur',awBlur);window.addEventListener('focus',function(){clearTimeout(AWG);awBack()});
 function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
