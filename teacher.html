@@ -296,6 +296,8 @@ html:root[data-theme=dark]{--bg:#1d1433;--glass:rgba(42,28,70,.85);--glass2:rgba
 .fwrap.pubp .fold{outline:4px dashed #ffc83d;outline-offset:3px}
 article.set.pubset{outline:3px solid #ffc83d;outline-offset:1px}
 .fold .fpub{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:#fff1c2;color:#6b4a00;font-style:normal;font-weight:800;font-size:12px;vertical-align:1px}
+#app>.hsearch{margin:2px 0 14px}
+#gbar .loc{flex-basis:100%;max-width:none!important;margin:0!important;min-height:20px;line-height:20px}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -413,7 +415,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-09 CN</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-10 CR</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -597,7 +599,7 @@ function checkS(){var w=W[P.q[0]],a=$('#ans'),v=fixAns(),m=$('#msg');
  if(!v.trim())return;if(norm(v)===norm(w.w)){a.className='ans ok';m.className='msg ok';m.textContent='Correct!';say(w.w);P.q.shift();P.done++;a.disabled=true;setTimeout(function(){if(document.body.contains(a))drawS()},900)}else wrongS(v,w)}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
 function test(sub){T={pool:sub||range(W.length),part:!!sub};var n=T.pool.length,opts=[5,10,20,n].filter(function(x,i,a){return x<=n&&a.indexOf(x)===i});var nm='',br='',sg='',cl='';try{nm=localStorage.getItem('ne-name')||'';br=localStorage.getItem('ne-branch')||'';sg=localStorage.getItem('ne-stage')||'';cl=localStorage.getItem('ne-cls')||''}catch(e){}
- $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk"'+(tkOn()?' checked':'')+' style="width:22px;min-height:22px"> Also show the Korean meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: the test opens in full screen. Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>';teSync()}
+ $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk"'+(tkOn()?' checked':'')+' style="width:22px;min-height:22px"> Also show the Korean meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: '+(lkCanFs()?'the test opens in full screen. ':'')+'Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>';teSync()}
 var HWL=null;
 function teSync(){var p=document.getElementById('tp'),e=document.getElementById('te'),n=document.getElementById('ten');if(!p||!e)return;if(!p.checked){e.checked=true;e.disabled=true}else{if(e.disabled)e.checked=!!e._u;e.disabled=false}if(n)n.style.display=p.checked?'none':''}
 document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.id==='tp')teSync();if(t.id==='te'&&!t.disabled)t._u=t.checked});
@@ -622,7 +624,8 @@ function cele(ch,pt){chClose();var x=document.createElement('div');x.id='chov';x
 
 var LK={on:false,fs:false};
 function lkIsFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
-function lkCanFs(){var e=document.documentElement;return !!(e.requestFullscreen||e.webkitRequestFullscreen)&&document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false}
+function lkIOS(){var u=navigator.userAgent||'';return /iPad|iPhone|iPod|CriOS|FxiOS|EdgiOS/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function lkCanFs(){if(lkIOS())return false;var e=document.documentElement;return !!(e.requestFullscreen||e.webkitRequestFullscreen)&&document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false}
 function lkFs(){var e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f||lkIsFs())return;try{var p=f.call(e);if(p&&p.catch)p.catch(function(){})}catch(x){}}
 function lkNote(m){var n=document.getElementById('lknote');if(!n){n=document.createElement('div');n.id='lknote';document.body.appendChild(n)}n.textContent=m;n.style.display='block';clearTimeout(n._t);n._t=setTimeout(function(){n.style.display='none'},2500)}
 function lkShow(){if(!LK.on)return;var o=document.getElementById('lkov');if(!o){o=document.createElement('div');o.id='lkov';o.innerHTML='<div class="lkbox"><div style="font-size:46px;line-height:1">&#9208;&#65039;</div><h2 style="margin:6px 0 0">Test paused</h2><p style="margin:0">You left the test screen.<br>This is recorded, and your teacher will see it.</p><p class="lkn" style="margin:0;font-weight:800;color:#c62828"></p><button class="pri" id="lkback">Back to the test</button></div>';document.body.appendChild(o);
@@ -641,12 +644,13 @@ document.addEventListener('keydown',function(e){if(!LK.on)return;var k=e.key||''
 ['copy','cut','paste','contextmenu','dragstart','drop','selectstart'].forEach(function(t){document.addEventListener(t,function(e){if(!LK.on)return;if(t==='selectstart'&&e.target&&e.target.id==='ans')return;e.preventDefault();e.stopPropagation();if(t==='paste'||t==='copy'||t==='cut'||t==='drop')lkNote('Copy and paste are turned off during the test.')},true)});
 window.addEventListener('beforeunload',function(e){if(LK.on){e.preventDefault();e.returnValue=''}});
 var AW={on:false,n:0,ms:0,t0:0};
-function awStart(){AW={on:true,n:0,ms:0,t0:0}}
-function awAway(){if(!AW.on||AW.t0)return;AW.n++;AW.t0=Date.now();lkShow()}
+var AWG=0;function awStart(){clearTimeout(AWG);AW={on:true,n:0,ms:0,t0:0,s:Date.now()}}
+function awAway(t){clearTimeout(AWG);if(!AW.on||AW.t0)return;if(!document.hidden&&Date.now()-(AW.s||0)<1500)return;AW.n++;AW.t0=t||Date.now();lkShow()}
+function awBlur(){if(!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
 function awBack(){if(!AW.t0)return;AW.ms+=Date.now()-AW.t0;AW.t0=0;if(!AW.on)return;var w=document.getElementById('awarn');if(!w){w=document.createElement('div');w.id='awarn';w.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#c62828;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;line-height:1.4';document.body.appendChild(w)}w.textContent='⚠ You left the test page ('+AW.n+(AW.n===1?' time':' times')+'). Your teacher will see this.';clearTimeout(w._t);w.style.display='block';w._t=setTimeout(function(){w.style.display='none'},6000)}
 function awStop(){if(AW.t0){AW.ms+=Date.now()-AW.t0;AW.t0=0}if(!AW.on)return;AW.on=false;if(AW.n)setTimeout(function(){var b=document.querySelector('.score');if(b){var x=document.createElement('div');x.className='awb';x.textContent='⚠ Left the test page '+AW.n+(AW.n===1?' time':' times')+' ('+Math.round(AW.ms/1000)+'s away)';b.appendChild(x)}},0)}
 document.addEventListener('visibilitychange',function(){if(document.hidden)awAway();else awBack()});
-window.addEventListener('blur',awAway);window.addEventListener('focus',awBack);
+window.addEventListener('blur',awBlur);window.addEventListener('focus',function(){clearTimeout(AWG);awBack()});
 function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
  try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:D.title||'',score:sc,ok:ok,total:T.o.length,mode:(T.noPic?'No pictures':'With pictures')+(T.part?' · Missed words retest':T.o.length<W.length?' · '+T.o.length+' of '+W.length+' words':'')+(T.ch?' · 100 challenge':''),left:AW.n,away:Math.round(AW.ms/1000)})}).then(function(){m.textContent='Score sent to your teacher.'},function(){HWL=[sc,ok];m.innerHTML='Could not send the score. Check your internet connection.<span class="kr">점수를 보내지 못했어요. 인터넷 연결을 확인하고 다시 보내 주세요.</span><button class="hwre" data-a="hwre">Send again</button>'})}catch(e){m.textContent='Could not send the score.'}}
 function act(a,b){
@@ -861,7 +865,7 @@ function setUnlocked(on){
   roleBar();
   if(!on){S.scoresOpen=false;S.trashOpen=false;E=null;S.set=null;S.remote.clear();S.folders.clear();S.loaded=false;wcache.clear();gate()}
 }
-function roleBar(){const r=$('#role');const sp='<a class="rb" href="./" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:700;white-space:nowrap"><span class="lg">Move to&nbsp;</span>Student Page</a>';r.innerHTML=S.unlocked?'<button class="rb" data-a="pwchange">Change password</button><button class="rb on" data-a="lock">Lock</button>'+sp:sp;}
+function roleBar(){const r=$('#role');const sp='<a class="rb" href="./" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:700;white-space:nowrap"><span class="lg">Move to&nbsp;</span>Student Page</a>';r.innerHTML=S.unlocked?'<button class="rb" data-a="pwchange">Change password</button>'+sp:sp;}
 const afterLogin=()=>{const a=S.after;S.after=null;if(a==='new')edit()};
 function gate(){
   closeModal();
@@ -1074,6 +1078,7 @@ const VF=[['','All'],['on','👀 On student site'],['대치','대치'],['압구�
 const vfOk=(x,v)=>{const L=x.site||[];return v==='on'?L.length>0:v==='off'?!L.length:L.includes(v)};
 function vfBar(n){if(!S.canEdit)return'';const v=S.vf||'';
   return `<div class="vfbar"><span class="vfl">Show</span><div class="vfseg">${VF.map(([k,l])=>`<button data-a="vf" data-v="${k}" class="${v===k?'on':''}">${l}</button>`).join('')}</div>${v?`<span class="vfn"><b>${n}</b> ${n===1?'set':'sets'} · <button class="ghost" data-a="vf" data-v="">Show all</button></span>`:'<span class="vfn vfk"><i class="k1"></i>all on site <i class="k2"></i>some on site</span>'}</div>`}
+const hsBox=()=>`<div class="hsearch"><input id="hsq" type="text" placeholder="Search all folders or sets…" value="${esc(S.hq||'')}" autocomplete="off" spellcheck="false">${S.hq?'<button class="hsx" data-a="hsclear">Clear</button>':''}</div><div class="hsr" id="hsr"${S.hq?'':' hidden'}></div>`;
 function home(){const hsF=document.activeElement&&document.activeElement.id==='hsq'?document.activeElement.selectionStart:null;setTimeout(()=>{if(hsF==null)return;const i=document.getElementById('hsq');if(i){i.focus();try{i.setSelectionRange(hsF,hsF)}catch{}}},0);
   if(S.scoresOpen&&S.canEdit)return drawScores();S.scoresOpen=false;
   if(S.trashOpen&&S.canEdit)return drawTrash();S.trashOpen=false;
@@ -1085,23 +1090,21 @@ function home(){const hsF=document.activeElement&&document.activeElement.id==='h
   const loading=!S.loaded?'Loading…':'';
   const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<div class="fwrap${S.canEdit&&f.pub?(f.pub===f.tot?' pubf':' pubp'):''}"><button class="fold" data-a="openfolder" data-id="${esc(f.id)}"${fcol(f.id)}><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}${S.canEdit&&f.pub?`<em class="fpub" title="${f.pub} of ${f.tot} sets are on the student site">👀 ${f.pub===f.tot?'All':f.pub+'/'+f.tot}</em>`:''}</span></button>${S.canEdit?ck('f:'+f.id)+`<button class="fmore" data-a="fmenu" data-id="${esc(f.id)}" title="Folder options" aria-label="Folder options">…</button>`:''}</div>`).join('')}</div>`:'';
   if(!fid){
-    app.innerHTML=`<div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
+    app.innerHTML=`${hsBox()}<div id="hmain"${S.hq?' hidden':''}><div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
     ${S.canEdit?'':'<div class="row"><button data-a="openfile">Open word set file</button></div>'}</div>
-    <div class="hsearch"><input id="hsq" type="text" placeholder="Search folders or sets…" value="${esc(S.hq||'')}" autocomplete="off" spellcheck="false">${S.hq?'<button class="hsx" data-a="hsclear">Clear</button>':''}</div>
-    <div class="hsr" id="hsr"${S.hq?'':' hidden'}></div>
-    <div id="hmain"${S.hq?' hidden':''}>
     ${vfBar(LV.length)}
     ${fl.length?`<h3 class="sec">Folders</h3>${fgrid}`:''}
     ${fl.length&&!shown.length?'':`${fl.length?'<h3 class="sec">Unfiled sets</h3>':''}${setGrid(shown,loading||(S.canEdit?'No word sets yet. Use <b>+ New folder</b> to create a topic folder, then add sets.':'Your teacher has not posted any word sets yet.'))}`}</div>`;
     if(S.hq)hsDraw();
   }else{
     const f=S.folders.get(fid),up=parentOf(fid),path=pathOf(fid);
-    app.innerHTML=`<div class="head"><button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>
+    app.innerHTML=`${hsBox()}<div id="hmain"${S.hq?' hidden':''}><div class="head"><button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>
     ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
     ${path.length>1?`<p class="note" style="margin:-6px 0 10px">${esc(path.join(' / '))}</p>`:''}
     ${vfBar(LV.filter(x=>treeOf(fid).includes(folderOf(x))).length)}
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
-    ${fl.length&&!shown.length?'':setGrid(shown,vf?'No sets here match this view.':S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}`;
+    ${fl.length&&!shown.length?'':setGrid(shown,vf?'No sets here match this view.':S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}</div>`;
+    if(S.hq)hsDraw();
   }
   selMount();dndMount();hmoveUpd();
 }
@@ -1568,7 +1571,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 function gbarDraw(){const g=document.getElementById('gbar');if(!g)return;if(!S.unlocked||!S.canEdit||!S.loaded){g.hidden=true;return}g.hidden=false;
   const view=E?'edit':S.set?'study':S.trashOpen?'trash':S.scoresOpen?'scores':'home',n=trashItems().length,path=S.folder&&S.folders.get(S.folder)?pathOf(S.folder).join(' / '):'';
   const b=(to,label,cls)=>`<button class="${cls||''}${view===to?' on':''}" data-a="gnav" data-to="${to}">${label}</button>`;
-  const html=`<div class="in">${b('home','🏠 Word Sets Home')}${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}${b('import','Import file')}${b('scores','Score log','gy')}${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}${b('openfile','Open word set file')}<span class="loc">${view==='home'&&path?'New items go into: <b>'+esc(path)+'</b>':''}</span></div>`;
+  const html=`<div class="in">${b('home','🏠 Word Sets Home')}${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}${b('import','Import file')}${b('scores','Score log','gy')}${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}${b('openfile','Open word set file')}<span class="loc">${view==='home'?'New items go into: <b>'+esc(path||'Word Sets Home (top level)')+'</b>':''}</span></div>`;
   if(g.innerHTML!==html)g.innerHTML=html}
 new MutationObserver(()=>gbarDraw()).observe(document.getElementById('app'),{childList:true});
 /* keyboard help: 2-beolsik Korean <-> QWERTY */
@@ -1765,8 +1768,8 @@ async function act(a,b){
     try{await api('login',{pw:o})}catch(e){b.disabled=false;m.textContent=e&&e.code==='bad_password'?'The current password is wrong':apiErrMsg(e&&e.code);$('#pw0').value='';$('#pw0').focus();break}
     try{await api('changePw',{newPw:a,pw:o});S.pw=a;setUnlocked(true);closeModal();toast('Password changed for all teachers')}catch(e){b.disabled=false;m.textContent=apiErrMsg(e&&e.code)}break}
   case'root':S.folder=null;home();break;
-  case'upfolder':S.folder=parentOf(S.folder)||null;home();scrollTo(0,0);break;
-  case'openfolder':S.folder=id;home();scrollTo(0,0);break;
+  case'upfolder':S.folder=parentOf(S.folder)||null;S.hq='';home();scrollTo(0,0);break;
+  case'openfolder':S.folder=id;S.hq='';home();scrollTo(0,0);break;
   case'newfolder':case'renfolder':{const ren=a==='renfolder',f=ren?S.folders.get(S.folder):null;
     openModal(`<h3 style="margin:0">${ren?'Rename folder':'New folder'}</h3><label class="f">Folder name<input id="mfn" value="${esc(f?f.name:'')}" placeholder="e.g. Grade 3 · Animals" autocomplete="off"></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="foldok" data-id="${ren?esc(S.folder):''}">${ren?'Rename':'Create'}</button></div>`);$('#mfn').focus();break}
   case'foldok':{const name=$('#mfn').value.trim();if(!name){toast('Please enter a folder name');break}

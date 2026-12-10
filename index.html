@@ -166,6 +166,17 @@ html:root{--bg:#dbe9f9;--glass:rgba(237,244,253,.9);--glass2:rgba(219,233,249,.9
 header.top{border-bottom:3px solid #3b78c4!important}
 @media(prefers-color-scheme:dark){html:root:not([data-theme=light]){--bg:#0b1a2e;--glass:rgba(16,36,62,.85);--glass2:rgba(11,26,46,.88)}}
 html:root[data-theme=dark]{--bg:#0b1a2e;--glass:rgba(16,36,62,.85);--glass2:rgba(11,26,46,.88)}
+
+/* CQ: share a set */
+.st .bt .shbtn{background:var(--fill,rgba(118,118,128,.12))}
+.shov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.shbox{background:var(--card,#fff);color:var(--ink);width:100%;max-width:440px;max-height:92vh;overflow:auto;border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:grid;gap:12px}
+.shbox h3{margin:0;font-size:19px}
+.shsec{display:grid;gap:6px;padding:12px;border-radius:14px;background:var(--fill,rgba(118,118,128,.1))}
+.shsec>b{font-size:16px}.shsec p{margin:0;font-size:14px;color:var(--mute)}.shsec .kr{display:block;margin-top:2px;word-break:keep-all}
+.shf{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}.shf span{display:flex;gap:6px;align-items:center}.shf input{flex:1;min-width:0}.shf em{font-style:normal}
+.shrow{display:flex;flex-wrap:wrap;gap:8px}.shrow button{flex:1 1 140px;min-height:44px}.shrow.end{justify-content:flex-end}.shrow.end button{flex:0 0 auto}
+.shmsg{font-size:13.5px;color:var(--mute);min-height:0}.shmsg.bad{color:#c62828;font-weight:700}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -276,7 +287,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="rb" href="teacher.html"><span class="lg">Move to&nbsp;</span>Teacher Page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p class="foot"><span id="ver">Version 2026-12-09 CN</span></p>
+<p class="foot"><span id="ver">Version 2026-12-10 CR</span></p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -324,7 +335,7 @@ function checkS(){var w=W[P.q[0]],a=$('#ans'),v=fixAns(),m=$('#msg');
  if(!v.trim())return;if(norm(v)===norm(w.w)){a.className='ans ok';m.className='msg ok';m.textContent='Correct!';say(w.w);P.q.shift();P.done++;a.disabled=true;setTimeout(function(){if(document.body.contains(a))drawS()},900)}else wrongS(v,w)}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
 function test(sub){T={pool:sub||range(W.length),part:!!sub};var n=T.pool.length,opts=[5,10,20,n].filter(function(x,i,a){return x<=n&&a.indexOf(x)===i});var nm='',br='',sg='',cl='';try{nm=localStorage.getItem('ne-name')||'';br=localStorage.getItem('ne-branch')||'';sg=localStorage.getItem('ne-stage')||'';cl=localStorage.getItem('ne-cls')||''}catch(e){}
- $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk"'+(tkOn()?' checked':'')+' style="width:22px;min-height:22px"> Also show the Korean meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: the test opens in full screen. Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>';teSync()}
+ $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk"'+(tkOn()?' checked':'')+' style="width:22px;min-height:22px"> Also show the Korean meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: '+(lkCanFs()?'the test opens in full screen. ':'')+'Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>';teSync()}
 var HWL=null;
 function teSync(){var p=document.getElementById('tp'),e=document.getElementById('te'),n=document.getElementById('ten');if(!p||!e)return;if(!p.checked){e.checked=true;e.disabled=true}else{if(e.disabled)e.checked=!!e._u;e.disabled=false}if(n)n.style.display=p.checked?'none':''}
 document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.id==='tp')teSync();if(t.id==='te'&&!t.disabled)t._u=t.checked});
@@ -349,7 +360,8 @@ function cele(ch,pt){chClose();var x=document.createElement('div');x.id='chov';x
 
 var LK={on:false,fs:false};
 function lkIsFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
-function lkCanFs(){var e=document.documentElement;return !!(e.requestFullscreen||e.webkitRequestFullscreen)&&document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false}
+function lkIOS(){var u=navigator.userAgent||'';return /iPad|iPhone|iPod|CriOS|FxiOS|EdgiOS/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function lkCanFs(){if(lkIOS())return false;var e=document.documentElement;return !!(e.requestFullscreen||e.webkitRequestFullscreen)&&document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false}
 function lkFs(){var e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f||lkIsFs())return;try{var p=f.call(e);if(p&&p.catch)p.catch(function(){})}catch(x){}}
 function lkNote(m){var n=document.getElementById('lknote');if(!n){n=document.createElement('div');n.id='lknote';document.body.appendChild(n)}n.textContent=m;n.style.display='block';clearTimeout(n._t);n._t=setTimeout(function(){n.style.display='none'},2500)}
 function lkShow(){if(!LK.on)return;var o=document.getElementById('lkov');if(!o){o=document.createElement('div');o.id='lkov';o.innerHTML='<div class="lkbox"><div style="font-size:46px;line-height:1">&#9208;&#65039;</div><h2 style="margin:6px 0 0">Test paused</h2><p style="margin:0">You left the test screen.<br>This is recorded, and your teacher will see it.</p><p class="lkn" style="margin:0;font-weight:800;color:#c62828"></p><button class="pri" id="lkback">Back to the test</button></div>';document.body.appendChild(o);
@@ -368,12 +380,13 @@ document.addEventListener('keydown',function(e){if(!LK.on)return;var k=e.key||''
 ['copy','cut','paste','contextmenu','dragstart','drop','selectstart'].forEach(function(t){document.addEventListener(t,function(e){if(!LK.on)return;if(t==='selectstart'&&e.target&&e.target.id==='ans')return;e.preventDefault();e.stopPropagation();if(t==='paste'||t==='copy'||t==='cut'||t==='drop')lkNote('Copy and paste are turned off during the test.')},true)});
 window.addEventListener('beforeunload',function(e){if(LK.on){e.preventDefault();e.returnValue=''}});
 var AW={on:false,n:0,ms:0,t0:0};
-function awStart(){AW={on:true,n:0,ms:0,t0:0}}
-function awAway(){if(!AW.on||AW.t0)return;AW.n++;AW.t0=Date.now();lkShow()}
+var AWG=0;function awStart(){clearTimeout(AWG);AW={on:true,n:0,ms:0,t0:0,s:Date.now()}}
+function awAway(t){clearTimeout(AWG);if(!AW.on||AW.t0)return;if(!document.hidden&&Date.now()-(AW.s||0)<1500)return;AW.n++;AW.t0=t||Date.now();lkShow()}
+function awBlur(){if(!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
 function awBack(){if(!AW.t0)return;AW.ms+=Date.now()-AW.t0;AW.t0=0;if(!AW.on)return;var w=document.getElementById('awarn');if(!w){w=document.createElement('div');w.id='awarn';w.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#c62828;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;line-height:1.4';document.body.appendChild(w)}w.textContent='⚠ You left the test page ('+AW.n+(AW.n===1?' time':' times')+'). Your teacher will see this.';clearTimeout(w._t);w.style.display='block';w._t=setTimeout(function(){w.style.display='none'},6000)}
 function awStop(){if(AW.t0){AW.ms+=Date.now()-AW.t0;AW.t0=0}if(!AW.on)return;AW.on=false;if(AW.n)setTimeout(function(){var b=document.querySelector('.score');if(b){var x=document.createElement('div');x.className='awb';x.textContent='⚠ Left the test page '+AW.n+(AW.n===1?' time':' times')+' ('+Math.round(AW.ms/1000)+'s away)';b.appendChild(x)}},0)}
 document.addEventListener('visibilitychange',function(){if(document.hidden)awAway();else awBack()});
-window.addEventListener('blur',awAway);window.addEventListener('focus',awBack);
+window.addEventListener('blur',awBlur);window.addEventListener('focus',function(){clearTimeout(AWG);awBack()});
 function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
  try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:D.title||'',score:sc,ok:ok,total:T.o.length,mode:(T.noPic?'No pictures':'With pictures')+(T.part?' · Missed words retest':T.o.length<W.length?' · '+T.o.length+' of '+W.length+' words':'')+(T.ch?' · 100 challenge':''),left:AW.n,away:Math.round(AW.ms/1000)})}).then(function(){m.textContent='Score sent to your teacher.'},function(){HWL=[sc,ok];m.innerHTML='Could not send the score. Check your internet connection.<span class="kr">점수를 보내지 못했어요. 인터넷 연결을 확인하고 다시 보내 주세요.</span><button class="hwre" data-a="hwre">Send again</button>'})}catch(e){m.textContent='Could not send the score.'}}
 function act(a,b){
@@ -435,6 +448,53 @@ function cvLoad(){if(!SCRIPT_URL)return;var els=[].slice.call(document.querySele
   var q=part.map(function(e){e.setAttribute('data-ok','1');return e.getAttribute('data-cv')+':'+e.getAttribute('data-u')}).join(',');
   load(SCRIPT_URL+'?covers='+encodeURIComponent(q)+'&branch='+encodeURIComponent(br)).then(function(r){var c=r&&r.covers;if(!c)return;
    part.forEach(function(e){var id=e.getAttribute('data-cv');if(!c.hasOwnProperty(id))return;var v=/^data:image\//.test(String(c[id]))?c[id]:'';cvPut(id,e.getAttribute('data-u'),v);if(v&&e.isConnected)e.innerHTML='<img alt="" src="'+v+'">'})}).catch(function(){})})(els.slice(i,i+40))}
+/* CQ: Share a word set (homework file like the teacher page, or a link) */
+var SHTPL=null;
+function shEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function shName(v){return String(v||'').replace(/[\/\\:*?"<>|]/g,'-').trim().slice(0,120)||'Word set'}
+function shTpl(){if(SHTPL)return Promise.resolve(SHTPL);
+ return fetch('teacher.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var a=t.indexOf('<scr'+'ipt type="text/plain" id="tpl">');if(a<0)throw 0;a=t.indexOf('>',a)+1;var b=t.indexOf('<\/script>',a);SHTPL=t.slice(a,b).split('<\\/script').join('<\/script');return SHTPL})}
+function shImgOk(s){return typeof s==='string'&&(/^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/.test(s)||/^data:video\/(mp4|webm)[;,]/.test(s)||/^https:\/\/[^\s"'<>]+$/.test(s))?s:''}
+function shThumb(src,max){return new Promise(function(res){if(!src)return res('');
+ function draw(el,w,h){try{var k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(el,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))}catch(e){res('')}}
+ if(/^data:video\/|\.(mp4|webm)(\?|#|$)/i.test(src)){var v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';if(/^https?:/.test(src))v.crossOrigin='anonymous';var tm=setTimeout(function(){res('')},8000);
+  v.onloadeddata=function(){try{v.currentTime=Math.min(.2,(v.duration||1)/2)}catch(e){clearTimeout(tm);draw(v,v.videoWidth,v.videoHeight)}};v.onseeked=function(){clearTimeout(tm);draw(v,v.videoWidth,v.videoHeight)};v.onerror=function(){clearTimeout(tm);res('')};v.src=src;return}
+ var i=new Image();if(/^https?:/.test(src))i.crossOrigin='anonymous';var t2=setTimeout(function(){res('')},10000);i.onload=function(){clearTimeout(t2);draw(i,i.width,i.height)};i.onerror=function(){clearTimeout(t2);res('')};i.src=src})}
+function shBuild(id,title){var br='';try{br=localStorage.getItem('ne-branch')||''}catch(e){}
+ return Promise.all([shTpl(),load(SCRIPT_URL+'?set='+encodeURIComponent(id)+'&branch='+encodeURIComponent(br))]).then(function(r){var tpl=r[0],D=r[1]||{};
+  var ws=(D.words||[]).filter(function(w){return String(w.w||'').trim()});if(!ws.length)throw 0;
+  return Promise.all(ws.map(function(w){var s=shImgOk(w.img);return(s?shThumb(s,360):Promise.resolve('')).then(function(t){return{w:String(w.w).trim(),ko:w.ko||'',en:w.en||'',img:t}})})).then(function(out){
+   var tt=D.title||title||'Word set';
+   var data=JSON.stringify({format:'ne-words-set',version:1,id:D.id||id,title:tt,desc:D.desc||'',hw:SCRIPT_URL,words:out}).replace(/</g,'\\u003c');
+   var list=out.map(function(w){return'<tr><td>'+(w.img?'<img alt="" src="'+shEsc(w.img)+'">':'')+'</td><td><b>'+shEsc(w.w)+'</b></td><td>'+shEsc(w.ko||w.en)+'</td></tr>'}).join('');
+   return tpl.split('__TITLE__').join(shEsc(tt)).replace('__COUNT__',function(){return String(out.length)}).replace('__LIST__',function(){return list}).replace('__DATA__',function(){return data})})})}
+function shClose(){var o=document.getElementById('shov');if(o&&o.parentNode)o.parentNode.removeChild(o)}
+function shOpen(id,title){shClose();var o=document.createElement('div');o.id='shov';o.className='shov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML='<div class="shbox"><h3>Share “'+shEsc(title)+'”</h3>'+
+  '<div class="shsec"><b>📄 Homework file</b><p>A practice file with pictures, sound, flashcards, spelling and test. It works without internet.<span class="kr">인터넷 없이도 연습할 수 있는 파일이에요. 카카오톡으로 보내서 열면 바로 연습할 수 있어요.</span></p>'+
+  '<label class="shf">File name<span><input id="shn" value="'+shEsc(shName(title))+'" autocomplete="off"><em>.html</em></span></label>'+
+  '<div class="shmsg" id="shm"></div><div class="shrow" id="shb"><button class="pri" id="shmake">Make file</button></div></div>'+
+  '<div class="shsec"><b>🔗 Link</b><p>Send the link to this word set.<span class="kr">이 단어 세트로 바로 가는 링크를 보내요.</span></p><div class="shrow"><button id="shlink">Share link</button></div></div>'+
+  '<div class="shrow end"><button class="ghost" id="shx">Close</button></div></div>';
+ document.body.appendChild(o);
+ o.addEventListener('click',function(e){if(e.target===o)shClose()});
+ o.querySelector('#shx').onclick=shClose;
+ var url=location.origin+location.pathname+'#study-'+encodeURIComponent(id),m=o.querySelector('#shm');
+ o.querySelector('#shlink').onclick=function(){var b=this;
+  if(navigator.share){navigator.share({title:title,url:url}).catch(function(){});return}
+  var ok=function(){b.textContent='Link copied ✓'},bad=function(){prompt('Copy this link:',url)};
+  try{navigator.clipboard.writeText(url).then(ok,bad)}catch(e){bad()}};
+ o.querySelector('#shmake').onclick=function(){var b=this,n=shName(o.querySelector('#shn').value.replace(/\.html?$/i,''))+'.html';b.disabled=true;b.textContent='Making the file…';m.className='shmsg';m.textContent='This can take a few seconds.';
+  shBuild(id,title).then(function(html){var f=null;try{f=new File([html],n,{type:'text/html'})}catch(e){}
+   var row=o.querySelector('#shb');m.textContent='Ready: '+n;
+   var canShare=f&&navigator.canShare&&navigator.share&&(function(){try{return navigator.canShare({files:[f]})}catch(e){return false}})();
+   row.innerHTML=(canShare?'<button class="pri" id="shsend">📤 Share file</button>':'')+'<button'+(canShare?'':' class="pri"')+' id="shsave">⬇️ Save file</button>';
+   if(canShare)row.querySelector('#shsend').onclick=function(){navigator.share({files:[f],title:title}).catch(function(){})};
+   row.querySelector('#shsave').onclick=function(){var u=URL.createObjectURL(new Blob([html],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.parentNode.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},8000);m.textContent='Saved: '+n}
+  }).catch(function(){m.className='shmsg bad';m.textContent='Could not make the file. Check your internet connection and try again.';b.disabled=false;b.textContent='Make file'})};
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;e.preventDefault();shOpen(b.getAttribute('data-share'),b.getAttribute('data-title')||'')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')shClose()});
 function load(url){var ctl=window.AbortController?new AbortController():null;var t=setTimeout(function(){if(ctl)ctl.abort()},20000);
   return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})}
 function fail(msg){home.hidden=false;home.innerHTML='<div class="card"><b>'+esc(msg)+'</b><div class="row"><button class="pri" onclick="location.reload()">Try again</button><a class="back backbtn" href="#"><i>←</i>Back to word sets</a></div></div>'}
@@ -456,12 +516,12 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-09 CN · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-10 CR · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
     function under(x,c){var g=segs(x);if(g.length<c.length)return false;for(var i=0;i<c.length;i++)if(g[i]!==c[i])return false;return true}
-    function row(x){var id=encodeURIComponent(String(x.id)),bs=null;try{bs=localStorage.getItem('ne-best:'+x.id)}catch(e){}var bv=bs===null||bs===''?NaN:+bs;var cu=String(x.u||0),cc=cvGet(x.id,cu);return'<div class="st"><div class="scv" data-cv="'+esc(String(x.id))+'" data-u="'+esc(cu)+'"'+(cc!==null?' data-ok="1"':'')+'>'+(cc?'<img alt="" src="'+esc(cc)+'">':'<span class="no">'+esc(String(x.title||'?').charAt(0).toUpperCase())+'</span>')+'</div><div class="t"><b>'+esc(x.title)+(bv===bv?(bv>=100?'<span title="Best full-set test score on this device" class="best b100">&#127942; Best 100</span>':bv>=80?'<span title="Best full-set test score on this device" class="best">✓ Best '+bv+'</span>':'<span title="Best full-set test score on this device" class="best lo">Best '+bv+'</span>'):'')+'</b><span class="note">'+(Number(x.count)||0)+' words</span></div><div class="bt"><a href="#study-'+id+'"><button class="pri">Study</button></a><a href="#test-'+id+'"><button class="acc">Test</button></a></div></div>'}
+    function row(x){var id=encodeURIComponent(String(x.id)),bs=null;try{bs=localStorage.getItem('ne-best:'+x.id)}catch(e){}var bv=bs===null||bs===''?NaN:+bs;var cu=String(x.u||0),cc=cvGet(x.id,cu);return'<div class="st"><div class="scv" data-cv="'+esc(String(x.id))+'" data-u="'+esc(cu)+'"'+(cc!==null?' data-ok="1"':'')+'>'+(cc?'<img alt="" src="'+esc(cc)+'">':'<span class="no">'+esc(String(x.title||'?').charAt(0).toUpperCase())+'</span>')+'</div><div class="t"><b>'+esc(x.title)+(bv===bv?(bv>=100?'<span title="Best full-set test score on this device" class="best b100">&#127942; Best 100</span>':bv>=80?'<span title="Best full-set test score on this device" class="best">✓ Best '+bv+'</span>':'<span title="Best full-set test score on this device" class="best lo">Best '+bv+'</span>'):'')+'</b><span class="note">'+(Number(x.count)||0)+' words</span></div><div class="bt"><a href="#study-'+id+'"><button class="pri">Study</button></a><a href="#test-'+id+'"><button class="acc">Test</button></a><button class="shbtn" data-share="'+esc(String(x.id))+'" data-title="'+esc(x.title)+'">Share</button></div></div>'}
     function draw(){
       var here=S.filter(function(x){return under(x,cur)});
       if(!here.length&&cur.length){cur=[];here=S;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
