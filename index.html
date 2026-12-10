@@ -307,13 +307,19 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="rb" href="teacher.html"><span class="lg">Move to&nbsp;</span>Teacher Page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p class="foot"><span id="ver">Version 2026-12-10 CW</span></p>
+<p class="foot"><span id="ver">Version 2026-12-10 CX</span></p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
 var SCRIPT_URL='https://script.google.com/macros/s/AKfycbzEEc3QUF84JMmHBnhNAr5TIeeYkAScR8gtYtbsUCCPGnrAc0o1hrnaLcsmyQoT7JKc/exec';
 
 (function(){function set(){var h=document.querySelector('header.top');document.documentElement.style.setProperty('--hh',(h&&getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px')}set();window.addEventListener('resize',set);window.addEventListener('load',set);if(window.ResizeObserver){var h=document.querySelector('header.top');if(h)new ResizeObserver(set).observe(h)}})();
+(function(){if(!/[?&]debug=1/.test(location.search))return;var b=document.createElement('div');b.style.cssText='position:fixed;left:6px;bottom:6px;z-index:200;max-width:70vw;max-height:40vh;overflow:hidden;background:rgba(0,0,0,.78);color:#7CFC9A;font:11px/1.35 ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre';document.body.appendChild(b);var L=[],t0=Date.now();
+function log(m){L.push(((Date.now()-t0)/1000).toFixed(1)+'s '+m);if(L.length>16)L.shift();b.textContent='debug · '+(navigator.standalone?'app':'browser')+'\n'+L.join('\n')}
+log('start ua:'+(/CriOS/.test(navigator.userAgent)?'Chrome-iOS':/iPad|iPhone/.test(navigator.userAgent)?'iOS':navigator.platform)+' touch:'+navigator.maxTouchPoints);
+['blur','focus','pagehide','pageshow','resize'].forEach(function(e){window.addEventListener(e,function(){log(e+(e==='blur'||e==='focus'?' hasFocus:'+document.hasFocus():''))})});
+document.addEventListener('visibilitychange',function(){log('visibility:'+(document.hidden?'hidden':'visible'))});['freeze','resume'].forEach(function(e){document.addEventListener(e,function(){log(e)})});
+var h=Date.now();setInterval(function(){var n=Date.now();if(n-h>700)log('timer gap '+(n-h)+'ms');h=n},250);var r=Date.now();(function f(){var n=Date.now();if(n-r>700)log('draw gap '+(n-r)+'ms');r=n;requestAnimationFrame(f)})()})();
 function neBack(){var v=null;try{v=JSON.parse(sessionStorage.getItem('ne-lastf')||'null')}catch(e){}return v&&v.h?v:{h:'#',n:'All folders'}}
 function runSet(D,startMode,testOnly){
 var W=(D.words||[]).filter(function(w){return w&&w.w});if(!W.length)return;
@@ -402,14 +408,14 @@ window.addEventListener('beforeunload',function(e){if(LK.on){e.preventDefault();
 var AW={on:false,n:0,ms:0,t0:0};
 var AWG=0;function awStart(){clearTimeout(AWG);AW={on:true,n:0,ms:0,t0:0,s:Date.now()}}
 function awAway(t){clearTimeout(AWG);if(!AW.on||AW.t0)return;if(!document.hidden&&Date.now()-(AW.s||0)<1500)return;AW.n++;AW.t0=t||Date.now();lkShow()}
-function awBlur(){if(!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);if(lkIOS()){AWG=setTimeout(function(){awIos(t,1)},1200);return}AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
+function awBlur(){if(!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);if(lkIOS()){AWB=t;AWG=setTimeout(function(){awIos(t,1)},400);return}AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
 function awBack(){if(!AW.t0)return;AW.ms+=Date.now()-AW.t0;AW.t0=0;if(!AW.on)return;var w=document.getElementById('awarn');if(!w){w=document.createElement('div');w.id='awarn';w.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#c62828;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;line-height:1.4';document.body.appendChild(w)}w.textContent='⚠ You left the test page ('+AW.n+(AW.n===1?' time':' times')+'). Your teacher will see this.';clearTimeout(w._t);w.style.display='block';w._t=setTimeout(function(){w.style.display='none'},6000)}
 function awStop(){if(AW.t0){AW.ms+=Date.now()-AW.t0;AW.t0=0}if(!AW.on)return;AW.on=false;if(AW.n)setTimeout(function(){var b=document.querySelector('.score');if(b){var x=document.createElement('div');x.className='awb';x.textContent='⚠ Left the test page '+AW.n+(AW.n===1?' time':' times')+' ('+Math.round(AW.ms/1000)+'s away)';b.appendChild(x)}},0)}
-var AWH=0;document.addEventListener('visibilitychange',function(){if(!lkIOS()){if(document.hidden)awAway();else awBack();return}if(document.hidden){AWH=Date.now();return}var h=AWH;AWH=0;if(h&&Date.now()-h>=1000)awIos(h)});
+var AWH=0;document.addEventListener('visibilitychange',function(){if(!lkIOS()){if(document.hidden)awAway();else awBack();return}if(document.hidden){AWH=Date.now();return}var h=AWH;AWH=0;if(h)awIos(h)});document.addEventListener('pagehide',function(){if(lkIOS()&&!AWH)AWH=Date.now()});
 var AWL=0,AWT=Date.now();function awIos(t,stay){var n=Date.now();if(!AW.on||AW.t0||n-AWL<1500)return;AWL=n;awAway(t);if(!stay)awBack();AWL=Date.now()}
-var AWR=Date.now();(function awRaf(){var n=Date.now();if(n-AWR>2000&&lkIOS())awIos(AWR);AWR=n;try{requestAnimationFrame(awRaf)}catch(e){}})();
-setInterval(function(){var n=Date.now(),g=n-AWT;AWT=n;if(g>2500&&lkIOS())awIos(n-g)},500);window.addEventListener('pageshow',function(e){if(e.persisted&&lkIOS())awIos(AWT)});
-window.addEventListener('blur',awBlur);window.addEventListener('focus',function(){clearTimeout(AWG);awBack()});
+var AWR=Date.now();(function awRaf(){var n=Date.now();if(n-AWR>1000&&lkIOS())awIos(AWR);AWR=n;try{requestAnimationFrame(awRaf)}catch(e){}})();
+setInterval(function(){var n=Date.now(),g=n-AWT;AWT=n;if(g>1000&&lkIOS())awIos(n-g)},250);window.addEventListener('pageshow',function(e){if(e.persisted&&lkIOS())awIos(AWT)});
+window.addEventListener('blur',awBlur);var AWB=0;window.addEventListener('focus',function(){clearTimeout(AWG);if(AWB){var t=AWB;AWB=0;if(lkIOS()&&Date.now()-t>=400)awIos(t)}awBack()});
 function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
  try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:D.title||'',score:sc,ok:ok,total:T.o.length,mode:(T.noPic?'No pictures':'With pictures')+(T.part?' · Missed words retest':T.o.length<W.length?' · '+T.o.length+' of '+W.length+' words':'')+(T.ch?' · 100 challenge':''),left:AW.n,away:Math.round(AW.ms/1000)})}).then(function(){m.textContent='Score sent to your teacher.'},function(){HWL=[sc,ok];m.innerHTML='Could not send the score. Check your internet connection.<span class="kr">점수를 보내지 못했어요. 인터넷 연결을 확인하고 다시 보내 주세요.</span><button class="hwre" data-a="hwre">Send again</button>'})}catch(e){m.textContent='Could not send the score.'}}
 function act(a,b){
@@ -596,7 +602,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-10 CW · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-10 CX · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
