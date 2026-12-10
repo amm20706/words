@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" translate="no"><head><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NE Words · New Media English</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NE Words"><link rel="apple-touch-icon" href="ne-icon.png"><link rel="icon" href="ne-icon.png">
 <style>
 :root{--bg:#f6f3fb;--card:#fff;--ink:#1d1530;--mute:#6b6280;--line:#e4dcf0;--p:#5b2d90;--p2:#efe7fa;--y:#ffc83d;--ok:#16794a;--bad:#c0283d}
 @media(prefers-color-scheme:dark){:root{--bg:#140f22;--card:#211936;--ink:#efeaf8;--mute:#a79fbd;--line:#352a52;--p2:#2c2148;--ok:#5fd39a;--bad:#ff7f8f}}
@@ -177,6 +177,26 @@ html:root[data-theme=dark]{--bg:#0b1a2e;--glass:rgba(16,36,62,.85);--glass2:rgba
 .shf{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}.shf span{display:flex;gap:6px;align-items:center}.shf input{flex:1;min-width:0}.shf em{font-style:normal}
 .shrow{display:flex;flex-wrap:wrap;gap:8px}.shrow button{flex:1 1 140px;min-height:44px}.shrow.end{justify-content:flex-end}.shrow.end button{flex:0 0 auto}
 .shmsg{font-size:13.5px;color:var(--mute);min-height:0}.shmsg.bad{color:#c62828;font-weight:700}
+
+/* CU: saved on this device (offline) */
+.offnote{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff1c2;color:#5c4200;font-size:15px}.offnote .kr{display:block;font-size:13.5px;margin-top:2px;word-break:keep-all}
+.grp.offg{color:#1f5fa8}.grp.offg span{margin-left:8px;padding:1px 9px;border-radius:99px;background:#dbe9f9;color:#1f5fa8;font-size:12px}.offs{margin-bottom:14px}.offs .st{outline:2px solid rgba(59,120,196,.35);outline-offset:-2px}
+.offmk{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:99px;background:#dbe9f9;color:#1f5fa8;font-size:12px;font-weight:700;vertical-align:2px;white-space:nowrap}
+.offnew{font-style:normal;color:#c0283d;font-weight:700}
+.st .bt .offdel{flex:0 0 auto;min-width:44px;padding:0 10px;background:var(--fill,rgba(118,118,128,.12))}.st .bt .offdel.sure{background:#c0283d;color:#fff}
+.offov{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column}
+.offbar{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--glass2,var(--card));border-bottom:3px solid #3b78c4}
+.offbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}.offbar .backbtn{flex:none}
+.offtag{flex:none;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:#dbe9f9;color:#1f5fa8}
+.offfr{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}.offfr iframe{display:block;width:100%;height:100%;border:0}
+html.offon,html.offon body{overflow:hidden}
+.offtoast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:100;max-width:min(92vw,460px);padding:12px 16px;border-radius:14px;background:#1d1d1f;color:#fff;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:.25s}
+.offtoast.on{opacity:1;transform:translate(-50%,0)}.offtoast .kr{display:block;font-size:13.5px;opacity:.85;margin-top:2px;word-break:keep-all}
+.shsec.off{background:rgba(59,120,196,.12)}
+.offtip{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--card,#fff);border:2px dashed #3b78c4;font-size:14.5px}.offtip>div{flex:1}.offtip b:first-child{display:block;font-size:15.5px;margin-bottom:2px}.offtip .kr{display:block;font-size:13.5px;color:var(--mute);margin-top:3px;word-break:keep-all}.offtip button{flex:none;min-height:36px;min-width:36px;padding:0;border-radius:50%}
+
+/* CT: tabs are hidden while a test is running */
+body.locked .tabs{display:none!important}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -287,7 +307,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="rb" href="teacher.html"><span class="lg">Move to&nbsp;</span>Teacher Page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p class="foot"><span id="ver">Version 2026-12-10 CR</span></p>
+<p class="foot"><span id="ver">Version 2026-12-10 CV</span></p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -382,10 +402,12 @@ window.addEventListener('beforeunload',function(e){if(LK.on){e.preventDefault();
 var AW={on:false,n:0,ms:0,t0:0};
 var AWG=0;function awStart(){clearTimeout(AWG);AW={on:true,n:0,ms:0,t0:0,s:Date.now()}}
 function awAway(t){clearTimeout(AWG);if(!AW.on||AW.t0)return;if(!document.hidden&&Date.now()-(AW.s||0)<1500)return;AW.n++;AW.t0=t||Date.now();lkShow()}
-function awBlur(){if(!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
+function awBlur(){if(lkIOS()||!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
 function awBack(){if(!AW.t0)return;AW.ms+=Date.now()-AW.t0;AW.t0=0;if(!AW.on)return;var w=document.getElementById('awarn');if(!w){w=document.createElement('div');w.id='awarn';w.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#c62828;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;line-height:1.4';document.body.appendChild(w)}w.textContent='⚠ You left the test page ('+AW.n+(AW.n===1?' time':' times')+'). Your teacher will see this.';clearTimeout(w._t);w.style.display='block';w._t=setTimeout(function(){w.style.display='none'},6000)}
 function awStop(){if(AW.t0){AW.ms+=Date.now()-AW.t0;AW.t0=0}if(!AW.on)return;AW.on=false;if(AW.n)setTimeout(function(){var b=document.querySelector('.score');if(b){var x=document.createElement('div');x.className='awb';x.textContent='⚠ Left the test page '+AW.n+(AW.n===1?' time':' times')+' ('+Math.round(AW.ms/1000)+'s away)';b.appendChild(x)}},0)}
-document.addEventListener('visibilitychange',function(){if(document.hidden)awAway();else awBack()});
+var AWH=0;document.addEventListener('visibilitychange',function(){if(!lkIOS()){if(document.hidden)awAway();else awBack();return}if(document.hidden){AWH=Date.now();return}var h=AWH;AWH=0;if(h&&Date.now()-h>=1000)awIos(h)});
+var AWL=0,AWT=Date.now();function awIos(t){var n=Date.now();if(!AW.on||AW.t0||n-AWL<1500)return;AWL=n;awAway(t);awBack();AWL=Date.now()}
+setInterval(function(){var n=Date.now(),g=n-AWT;AWT=n;if(g>2500&&lkIOS())awIos(n-g)},500);window.addEventListener('pageshow',function(e){if(e.persisted&&lkIOS())awIos(AWT)});
 window.addEventListener('blur',awBlur);window.addEventListener('focus',function(){clearTimeout(AWG);awBack()});
 function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
  try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:D.title||'',score:sc,ok:ok,total:T.o.length,mode:(T.noPic?'No pictures':'With pictures')+(T.part?' · Missed words retest':T.o.length<W.length?' · '+T.o.length+' of '+W.length+' words':'')+(T.ch?' · 100 challenge':''),left:AW.n,away:Math.round(AW.ms/1000)})}).then(function(){m.textContent='Score sent to your teacher.'},function(){HWL=[sc,ok];m.innerHTML='Could not send the score. Check your internet connection.<span class="kr">점수를 보내지 못했어요. 인터넷 연결을 확인하고 다시 보내 주세요.</span><button class="hwre" data-a="hwre">Send again</button>'})}catch(e){m.textContent='Could not send the score.'}}
@@ -471,7 +493,7 @@ function shBuild(id,title){var br='';try{br=localStorage.getItem('ne-branch')||'
 function shClose(){var o=document.getElementById('shov');if(o&&o.parentNode)o.parentNode.removeChild(o)}
 function shOpen(id,title){shClose();var o=document.createElement('div');o.id='shov';o.className='shov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML='<div class="shbox"><h3>Share “'+shEsc(title)+'”</h3>'+
-  '<div class="shsec"><b>📄 Homework file</b><p>A practice file with pictures, sound, flashcards, spelling and test. It works without internet.<span class="kr">인터넷 없이도 연습할 수 있는 파일이에요. 카카오톡으로 보내서 열면 바로 연습할 수 있어요.</span></p>'+
+  '<div class="shsec off"><b>📥 Save for offline</b><p>Save this set on this device. You can study and take the test without internet, on iPad too.<span class="kr">이 기기에 저장해 두면 인터넷 없이도 공부하고 시험 볼 수 있어요. 아이패드(크롬·사파리)에서도 돼요.</span></p><div class="shmsg" id="som"></div><div class="shrow" id="sob"><button class="pri" id="sosave">Save for offline</button></div></div><div class="shsec"><b>📄 Homework file</b><p>A practice file to send to someone. It works without internet.<span class="kr">다른 사람에게 보내는 연습 파일이에요. 카카오톡으로 보내서 열면 바로 연습할 수 있어요. 아이패드의 파일 앱에서는 열리지 않으니, 내 아이패드에서는 위의 Save for offline을 쓰세요.</span></p>'+
   '<label class="shf">File name<span><input id="shn" value="'+shEsc(shName(title))+'" autocomplete="off"><em>.html</em></span></label>'+
   '<div class="shmsg" id="shm"></div><div class="shrow" id="shb"><button class="pri" id="shmake">Make file</button></div></div>'+
   '<div class="shsec"><b>🔗 Link</b><p>Send the link to this word set.<span class="kr">이 단어 세트로 바로 가는 링크를 보내요.</span></p><div class="shrow"><button id="shlink">Share link</button></div></div>'+
@@ -479,6 +501,13 @@ function shOpen(id,title){shClose();var o=document.createElement('div');o.id='sh
  document.body.appendChild(o);
  o.addEventListener('click',function(e){if(e.target===o)shClose()});
  o.querySelector('#shx').onclick=shClose;
+ (function(){var sm=o.querySelector('#som'),sb=o.querySelector('#sob');
+  function paint(x){if(!x){sm.textContent='';sb.innerHTML='<button class="pri" id="sosave">Save for offline</button>'}
+   else{sm.innerHTML='✓ Saved on this device ('+shEsc(offDate(x.t))+')'+(offStale(x)?' · <b class="offnew">Your teacher changed this set. Tap Update.</b>':'');sb.innerHTML='<button class="pri" id="soopen">Open</button><button id="sosave">Update</button><button id="sodel">Remove</button>'}
+   var a=sb.querySelector('#sosave');if(a)a.onclick=function(){offSaveUI(id,title,a,paint)};
+   var b=sb.querySelector('#soopen');if(b)b.onclick=function(){shClose();offOpen(id)};
+   var c=sb.querySelector('#sodel');if(c)c.onclick=function(){offDel(id).then(function(){paint(null);offDraw()})}}
+  paint(null);offMeta(id).then(function(x){if(x&&document.getElementById('shov')===o)paint(x)})})();
  var url=location.origin+location.pathname+'#study-'+encodeURIComponent(id),m=o.querySelector('#shm');
  o.querySelector('#shlink').onclick=function(){var b=this;
   if(navigator.share){navigator.share({title:title,url:url}).catch(function(){});return}
@@ -495,9 +524,70 @@ function shOpen(id,title){shClose();var o=document.createElement('div');o.id='sh
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;e.preventDefault();shOpen(b.getAttribute('data-share'),b.getAttribute('data-title')||'')});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')shClose()});
+/* CU: offline sets. A set is saved on this device as a ready-made practice page (pictures included)
+   and opens inside this page, so it works without internet in every browser, Chrome on iPad included. */
+var OFFDB=null;
+function offDb(){if(OFFDB)return OFFDB;
+ OFFDB=new Promise(function(res,rej){if(!window.indexedDB)return rej(0);var r;try{r=indexedDB.open('ne-offline',1)}catch(e){return rej(0)}
+  r.onupgradeneeded=function(){var db=r.result;if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'id'});if(!db.objectStoreNames.contains('html'))db.createObjectStore('html',{keyPath:'id'})};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(0)};r.onblocked=function(){rej(0)}});
+ OFFDB.catch(function(){OFFDB=null});return OFFDB}
+function offReq(store,mode,fn){return offDb().then(function(db){return new Promise(function(res,rej){var t=db.transaction(store,mode),q=fn(t.objectStore(store));
+ t.oncomplete=function(){res(q&&'result'in q?q.result:undefined)};t.onerror=t.onabort=function(){rej(t.error||0)}})})}
+function offList(){return offDb().then(function(db){return new Promise(function(res){var out=[],t=db.transaction('meta','readonly'),c=t.objectStore('meta').openCursor();
+ c.onsuccess=function(){var k=c.result;if(k){out.push(k.value);k.continue()}};t.oncomplete=function(){out.sort(function(a,b){return String(a.title).localeCompare(String(b.title),'ko')});res(out)};t.onerror=function(){res([])}})}).catch(function(){return[]})}
+function offMeta(id){return offReq('meta','readonly',function(s){return s.get(String(id))}).catch(function(){return null})}
+function offHtml(id){return offReq('html','readonly',function(s){return s.get(String(id))}).then(function(r){return r&&r.html||''}).catch(function(){return''})}
+function offDel(id){return offDb().then(function(db){return new Promise(function(res){var t=db.transaction(['meta','html'],'readwrite');t.objectStore('meta').delete(String(id));t.objectStore('html').delete(String(id));t.oncomplete=t.onerror=t.onabort=function(){res()}})}).catch(function(){})}
+function offIx(id){var br='',u=0,c=0,ti='';try{br=localStorage.getItem('ne-branch')||'';var ix=JSON.parse(localStorage.getItem('ne-ix:'+br)||'null');((ix&&ix.sets)||[]).forEach(function(x){if(String(x.id)===String(id)){u=Number(x.u)||0;c=Number(x.count)||0;ti=x.title||''}})}catch(e){}return{u:u,count:c,title:ti}}
+function offSave(id,title){return shBuild(id,title).then(function(html){var ix=offIx(id);
+ var n=0;try{var a=html.indexOf('id="ne-set">')+12,b=html.indexOf('<\/script>',a);n=(JSON.parse(html.slice(a,b)).words||[]).length}catch(e){n=ix.count}
+ var meta={id:String(id),title:title||ix.title||'Word set',u:ix.u,count:n,t:Date.now(),kb:Math.round(html.length/1024)};
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
+ return offDb().then(function(db){return new Promise(function(res,rej){var t=db.transaction(['meta','html'],'readwrite');t.objectStore('html').put({id:String(id),html:html});t.objectStore('meta').put(meta);
+  t.oncomplete=function(){res(meta)};t.onerror=t.onabort=function(){rej(t.error||0)}})})})}
+function offDate(t){try{var d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()}catch(e){return''}}
+function offStale(x){var ix=offIx(x.id);return !!(ix.u&&x.u&&ix.u!==x.u)}
+function offToast(msg){var o=document.getElementById('offtoast');if(!o){o=document.createElement('div');o.id='offtoast';o.className='offtoast';document.body.appendChild(o)}o.innerHTML=msg;o.classList.add('on');clearTimeout(offToast.t);offToast.t=setTimeout(function(){o.classList.remove('on')},4200)}
+/* the saved sets list on the home page */
+function offDraw(){var box=document.getElementById('offl');if(!box)return;var on=navigator.onLine!==false,deep=location.hash.indexOf('#f/')===0;
+ offList().then(function(L){box=document.getElementById('offl');if(!box)return;
+  var h='';
+  if(!on)h+='<div class="offnote">📴 <b>No internet.</b> Your saved sets still work.<span class="kr">인터넷이 연결되어 있지 않아요. 저장한 세트는 그대로 공부할 수 있어요.</span></div>';
+  var ios=/iPad|iPhone|iPod|CriOS|FxiOS|EdgiOS/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),hid='';try{hid=localStorage.getItem('ne-a2hs')||''}catch(e){}
+  if(ios&&!app&&!deep&&hid!=='1')h+='<div class="offtip"><div><b>📱 iPad tip: use NE Words like an app</b>Tap Share <span class="ic">⬆︎</span> → <b>Add to Home Screen</b>. The app opens in full screen with no browser tabs, and it opens without internet.<span class="kr">공유 버튼 → “홈 화면에 추가”를 누르세요. 탭과 주소창 없이 전체 화면으로 열리고, 인터넷이 없어도 열려요.</span></div><button id="offtipx" aria-label="Hide this tip">✕</button></div>';
+  if(L.length&&(!on||!deep)){h+='<div class="grp offg">📥 Saved on this device<span>'+L.length+'</span></div><div class="sets offs">'+L.map(function(x){var bs=null;try{bs=localStorage.getItem('ne-best:'+x.id)}catch(e){}var bv=bs===null||bs===''?NaN:+bs,cc=cvGet(x.id,String(x.u||0)),st=on&&offStale(x);
+   return'<div class="st"><div class="scv"'+(cc!==null?' data-ok="1"':'')+'>'+(cc?'<img alt="" src="'+esc(cc)+'">':'<span class="no">'+esc(String(x.title||'?').charAt(0).toUpperCase())+'</span>')+'</div><div class="t"><b>'+esc(x.title)+(bv===bv?(bv>=100?'<span class="best b100">&#127942; Best 100</span>':'<span class="best'+(bv>=80?'':' lo')+'">'+(bv>=80?'✓ ':'')+'Best '+bv+'</span>'):'')+'</b><span class="note">'+(Number(x.count)||0)+' words · saved '+esc(offDate(x.t))+(st?' · <em class="offnew">New version</em>':'')+'</span></div><div class="bt"><button class="pri" data-offopen="'+esc(x.id)+'">Study</button><button class="acc" data-offopen="'+esc(x.id)+'" data-m="test">Test</button>'+(st?'<button data-offupd="'+esc(x.id)+'" data-title="'+esc(x.title)+'">Update</button>':'')+'<button class="offdel" data-offdel="'+esc(x.id)+'" aria-label="Remove from this device" title="Remove from this device">🗑</button></div></div>'}).join('')+'</div>'}
+  box.innerHTML=h;var tx=document.getElementById('offtipx');if(tx)tx.onclick=function(){try{localStorage.setItem('ne-a2hs','1')}catch(e){}offDraw()};offMark(L)})}
+/* a small "Saved" mark on sets that are on this device */
+function offMark(L){function go(L){[].forEach.call(document.querySelectorAll('#sl .shbtn[data-share]'),function(b){var id=b.getAttribute('data-share'),hit=L.some(function(x){return String(x.id)===id}),t=b.closest('.st'),bb=t&&t.querySelector('.t b');if(!bb)return;var k=bb.querySelector('.offmk');if(hit&&!k)bb.insertAdjacentHTML('beforeend','<span class="offmk" title="Saved on this device">📥 Saved</span>');if(!hit&&k)k.parentNode.removeChild(k)})}
+ if(L)go(L);else offList().then(go)}
+/* open a saved set inside this page */
+function offOpen(id,mode){offMeta(id).then(function(x){return offHtml(id).then(function(html){if(!x||!html){offToast('This set is not saved on this device any more.');offDel(id).then(offDraw);return}
+ var o=document.createElement('div');o.id='offov';o.className='offov';
+ o.innerHTML='<div class="offbar"><button class="backbtn" id="offx"><i>←</i>Back</button><b>'+esc(x.title)+'</b><span class="offtag">📥 Saved</span></div><div class="offfr"><iframe id="offif" title="'+esc(x.title)+'"></iframe></div>';
+ document.body.appendChild(o);document.documentElement.classList.add('offon');
+ var f=o.querySelector('#offif');
+ f.onload=function(){try{var d=f.contentDocument;if(mode==='test'){var b=d.querySelector('.tabs [data-m=test]');if(b)b.click()}d.documentElement.classList.add('inoff')}catch(e){}};
+ f.srcdoc=html;
+ o.querySelector('#offx').onclick=function(){var w=null;try{w=f.contentWindow}catch(e){}
+  if(w&&w.NE_LOCKED){if(w.NE_LOCKNOTE)w.NE_LOCKNOTE('You cannot leave during the test.');try{w.focus()}catch(e){}return}
+  offClose()}})})}
+function offClose(){var o=document.getElementById('offov');if(o&&o.parentNode)o.parentNode.removeChild(o);document.documentElement.classList.remove('offon');try{speechSynthesis.cancel()}catch(e){}offDraw();if(LISTDRAW&&document.getElementById('sl'))LISTDRAW()}
+function offSaveUI(id,title,btn,done){var tx=btn.textContent;btn.disabled=true;btn.textContent='Saving…';
+ offSave(id,title).then(function(x){btn.disabled=false;btn.textContent=tx;offToast('📥 Saved “'+esc(x.title)+'” on this device. It works without internet now.<span class="kr">이 기기에 저장했어요. 이제 인터넷 없이도 공부할 수 있어요.</span>');offDraw();if(done)done(x)},
+ function(){btn.disabled=false;btn.textContent=tx;offToast(navigator.onLine===false?'Connect to the internet to save a set.<span class="kr">세트를 저장하려면 인터넷이 필요해요.</span>':'Could not save the set. There may not be enough space on this device.<span class="kr">저장하지 못했어요. 기기 저장 공간을 확인해 주세요.</span>')})}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-offopen],[data-offdel],[data-offupd],a[href^="#study-"],a[href^="#test-"]');if(!t)return;
+ if(t.hasAttribute('data-offopen')){e.preventDefault();offOpen(t.getAttribute('data-offopen'),t.getAttribute('data-m'));return}
+ if(t.hasAttribute('data-offupd')){e.preventDefault();offSaveUI(t.getAttribute('data-offupd'),t.getAttribute('data-title')||'',t);return}
+ if(t.hasAttribute('data-offdel')){e.preventDefault();var id=t.getAttribute('data-offdel');if(t.getAttribute('data-sure')!=='1'){t.setAttribute('data-sure','1');t.textContent='Remove?';t.classList.add('sure');setTimeout(function(){if(t.isConnected){t.removeAttribute('data-sure');t.textContent='🗑';t.classList.remove('sure')}},3500);return}offDel(id).then(offDraw);return}
+ /* no internet: a saved set opens from this device instead of loading the page again */
+ if(navigator.onLine===false){var m=t.getAttribute('href').match(/^#(study|test)-(.+)$/);if(!m)return;e.preventDefault();var id2=decodeURIComponent(m[2]);
+  offMeta(id2).then(function(x){if(x)offOpen(id2,m[1]==='test'?'test':'');else offToast('📴 No internet. This set is not saved on this device.<span class="kr">인터넷이 없어요. 이 세트는 저장되어 있지 않아요. 인터넷에 연결한 뒤 Share → Save for offline을 눌러 저장하세요.</span>')})}},true);
+window.addEventListener('online',offDraw);window.addEventListener('offline',offDraw);
 function load(url){var ctl=window.AbortController?new AbortController():null;var t=setTimeout(function(){if(ctl)ctl.abort()},20000);
   return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})}
-function fail(msg){home.hidden=false;home.innerHTML='<div class="card"><b>'+esc(msg)+'</b><div class="row"><button class="pri" onclick="location.reload()">Try again</button><a class="back backbtn" href="#"><i>←</i>Back to word sets</a></div></div>'}
+function fail(msg){home.hidden=false;setTimeout(offDraw,0);home.innerHTML='<div id="offl"></div><div class="card"><b>'+esc(msg)+'</b><div class="row"><button class="pri" onclick="location.reload()">Try again</button><a class="back backbtn" href="#"><i>←</i>Back to word sets</a></div></div>'}
 function entry(after){
   var m=me();home.hidden=false;document.getElementById('app').hidden=true;
   home.innerHTML='<div class="card entry" style="align-items:stretch;text-align:left"><h2 style="margin:0">Welcome!</h2><p class="note" style="margin:0">Tell us who you are, then pick a word set.</p><div class="form">'+
@@ -512,11 +602,11 @@ function hpath(){var h=location.hash;if(h.indexOf('#f/')!==0)return[];return h.s
 function hof(a){return a.length?'#f/'+a.map(encodeURIComponent).join('/'):''}
 function list(){LISTDRAW=null;
   var m=me();home.hidden=false;
-  home.innerHTML='<div class="who"><span>'+esc([m.branch,m.stage,m.cls,m.name].join(' · '))+'</span><button id="chg">Change</button></div><div id="sl"><p class="note">Loading word sets…</p></div>';
+  home.innerHTML='<div class="who"><span>'+esc([m.branch,m.stage,m.cls,m.name].join(' · '))+'</span><button id="chg">Change</button></div><div id="offl"></div><div id="sl"><p class="note">Loading word sets…</p></div>';offDraw();
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-10 CR · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-10 CV · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
@@ -537,7 +627,7 @@ function list(){LISTDRAW=null;
       if(rest.length)h+='<div class="grp">Folders</div><div class="fds">'+rest.map(function(i){return fh[i]}).join('')+'</div>';
       if(sets.length)h+='<div class="grp">Word sets</div><div class="sets">'+sets.map(row).join('')+'</div>';
       try{sessionStorage.setItem('ne-lastf',JSON.stringify({h:hof(cur)||'#',n:cur.length?cur[cur.length-1]:'All folders'}))}catch(e){}
-      $('#sl').innerHTML=h;cvLoad();
+      $('#sl').innerHTML=h;cvLoad();offMark();if(document.getElementById('offl'))offDraw();
       var up=$('#up');if(up)up.onclick=function(){location.hash=hof(cur.slice(0,-1))};
       [].forEach.call(document.querySelectorAll('.fd'),function(b){b.onclick=function(){location.hash=hof(cur.concat([names[+b.getAttribute('data-i')]]))}});
     }
@@ -568,11 +658,14 @@ function route(){
     if(!D||!Array.isArray(D.words)||!D.words.length){try{localStorage.removeItem(sk)}catch(e){}fail('This word set is not available any more.');return}
     if(u){var txt=JSON.stringify({u:u,d:D});try{localStorage.setItem(sk,txt)}catch(e){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ne-set:')===0)localStorage.removeItem(k)});localStorage.setItem(sk,txt)}catch(e2){}}}
     start(D);
-  }).catch(function(){fail('Could not load the word set. Check your internet connection.')});
+  }).catch(function(){offMeta(m[2]).then(function(x){if(x){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}list();offOpen(m[2],m[1]==='test'?'test':'');return}
+    if(cs&&cs.d&&Array.isArray(cs.d.words)&&cs.d.words.length){start(cs.d);return}
+    fail('Could not load the word set. Check your internet connection.')})});
 }
 window.addEventListener('hashchange',function(){if(window.NE_LOCKED){if(location.hash!==window.NE_LOCKHASH)history.replaceState(null,'',window.NE_LOCKHASH||'#');if(window.NE_LOCKNOTE)window.NE_LOCKNOTE('You cannot leave during the test.');return}if(LISTDRAW&&document.getElementById('sl')&&!/^#(study|test)-/.test(location.hash))LISTDRAW();else location.reload()});
 document.getElementById('gohome').addEventListener('click',function(e){e.preventDefault();try{sessionStorage.removeItem('ne-path')}catch(x){}if(location.hash)location.hash='';else location.reload()});
 route();
+window.addEventListener('load',function(){try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}});
 })();
 </script>
 </body></html>

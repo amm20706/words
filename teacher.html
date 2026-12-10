@@ -296,7 +296,7 @@ html:root[data-theme=dark]{--bg:#1d1433;--glass:rgba(42,28,70,.85);--glass2:rgba
 .fwrap.pubp .fold{outline:4px dashed #ffc83d;outline-offset:3px}
 article.set.pubset{outline:3px solid #ffc83d;outline-offset:1px}
 .fold .fpub{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:#fff1c2;color:#6b4a00;font-style:normal;font-weight:800;font-size:12px;vertical-align:1px}
-#app>.hsearch{margin:2px 0 14px}
+#app>.hsearch{margin:10px 0 6px}
 #gbar .loc{flex-basis:100%;max-width:none!important;margin:0!important;min-height:20px;line-height:20px}
 </style>
 <style id="apple">
@@ -415,7 +415,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-10 CR</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-10 CV</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -548,6 +548,9 @@ html:root{--bg:#dbe9f9;--glass:rgba(237,244,253,.9);--glass2:rgba(219,233,249,.9
 header.top{border-bottom:3px solid #3b78c4!important}
 @media(prefers-color-scheme:dark){html:root:not([data-theme=light]){--bg:#0b1a2e;--glass:rgba(16,36,62,.85);--glass2:rgba(11,26,46,.88)}}
 html:root[data-theme=dark]{--bg:#0b1a2e;--glass:rgba(16,36,62,.85);--glass2:rgba(11,26,46,.88)}
+
+/* CT: tabs are hidden while a test is running */
+body.locked .tabs{display:none!important}
 </style></head>
 <body>
 <header class="top"><div class="bar"><div class="logo">NE</div><div><h1>__TITLE__</h1><small>NE Words · __COUNT__ words</small></div></div></header>
@@ -646,10 +649,12 @@ window.addEventListener('beforeunload',function(e){if(LK.on){e.preventDefault();
 var AW={on:false,n:0,ms:0,t0:0};
 var AWG=0;function awStart(){clearTimeout(AWG);AW={on:true,n:0,ms:0,t0:0,s:Date.now()}}
 function awAway(t){clearTimeout(AWG);if(!AW.on||AW.t0)return;if(!document.hidden&&Date.now()-(AW.s||0)<1500)return;AW.n++;AW.t0=t||Date.now();lkShow()}
-function awBlur(){if(!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
+function awBlur(){if(lkIOS()||!AW.on||AW.t0)return;var t=Date.now();clearTimeout(AWG);AWG=setTimeout(function(){if(document.hidden||!document.hasFocus())awAway(t)},1500)}
 function awBack(){if(!AW.t0)return;AW.ms+=Date.now()-AW.t0;AW.t0=0;if(!AW.on)return;var w=document.getElementById('awarn');if(!w){w=document.createElement('div');w.id='awarn';w.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#c62828;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;line-height:1.4';document.body.appendChild(w)}w.textContent='⚠ You left the test page ('+AW.n+(AW.n===1?' time':' times')+'). Your teacher will see this.';clearTimeout(w._t);w.style.display='block';w._t=setTimeout(function(){w.style.display='none'},6000)}
 function awStop(){if(AW.t0){AW.ms+=Date.now()-AW.t0;AW.t0=0}if(!AW.on)return;AW.on=false;if(AW.n)setTimeout(function(){var b=document.querySelector('.score');if(b){var x=document.createElement('div');x.className='awb';x.textContent='⚠ Left the test page '+AW.n+(AW.n===1?' time':' times')+' ('+Math.round(AW.ms/1000)+'s away)';b.appendChild(x)}},0)}
-document.addEventListener('visibilitychange',function(){if(document.hidden)awAway();else awBack()});
+var AWH=0;document.addEventListener('visibilitychange',function(){if(!lkIOS()){if(document.hidden)awAway();else awBack();return}if(document.hidden){AWH=Date.now();return}var h=AWH;AWH=0;if(h&&Date.now()-h>=1000)awIos(h)});
+var AWL=0,AWT=Date.now();function awIos(t){var n=Date.now();if(!AW.on||AW.t0||n-AWL<1500)return;AWL=n;awAway(t);awBack();AWL=Date.now()}
+setInterval(function(){var n=Date.now(),g=n-AWT;AWT=n;if(g>2500&&lkIOS())awIos(n-g)},500);window.addEventListener('pageshow',function(e){if(e.persisted&&lkIOS())awIos(AWT)});
 window.addEventListener('blur',awBlur);window.addEventListener('focus',function(){clearTimeout(AWG);awBack()});
 function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
  try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:D.title||'',score:sc,ok:ok,total:T.o.length,mode:(T.noPic?'No pictures':'With pictures')+(T.part?' · Missed words retest':T.o.length<W.length?' · '+T.o.length+' of '+W.length+' words':'')+(T.ch?' · 100 challenge':''),left:AW.n,away:Math.round(AW.ms/1000)})}).then(function(){m.textContent='Score sent to your teacher.'},function(){HWL=[sc,ok];m.innerHTML='Could not send the score. Check your internet connection.<span class="kr">점수를 보내지 못했어요. 인터넷 연결을 확인하고 다시 보내 주세요.</span><button class="hwre" data-a="hwre">Send again</button>'})}catch(e){m.textContent='Could not send the score.'}}
@@ -1090,18 +1095,18 @@ function home(){const hsF=document.activeElement&&document.activeElement.id==='h
   const loading=!S.loaded?'Loading…':'';
   const fgrid=fl.length?`<div class="grid fgrid">${fl.map(f=>`<div class="fwrap${S.canEdit&&f.pub?(f.pub===f.tot?' pubf':' pubp'):''}"><button class="fold" data-a="openfolder" data-id="${esc(f.id)}"${fcol(f.id)}><i></i><b>${esc(f.name)}</b><span>${f.count} ${f.count===1?'set':'sets'}${f.subs?` · ${f.subs} ${f.subs===1?'folder':'folders'}`:''}${S.canEdit&&f.pub?`<em class="fpub" title="${f.pub} of ${f.tot} sets are on the student site">👀 ${f.pub===f.tot?'All':f.pub+'/'+f.tot}</em>`:''}</span></button>${S.canEdit?ck('f:'+f.id)+`<button class="fmore" data-a="fmenu" data-id="${esc(f.id)}" title="Folder options" aria-label="Folder options">…</button>`:''}</div>`).join('')}</div>`:'';
   if(!fid){
-    app.innerHTML=`${hsBox()}<div id="hmain"${S.hq?' hidden':''}><div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
+    app.innerHTML=`<div class="hero"><div><h2>Word Sets</h2><p class="note">${S.canEdit?'Create folders to organize sets by topic. Tap <b>Add to student site</b> on a set to show it to students.':'Open a folder, pick a set, and try Flashcards, Spell, or Test.'}${S.stale?' · Slow connection: the list may be out of date.':''}</p></div>
     ${S.canEdit?'':'<div class="row"><button data-a="openfile">Open word set file</button></div>'}</div>
-    ${vfBar(LV.length)}
+    ${vfBar(LV.length)}${hsBox()}<div id="hmain"${S.hq?' hidden':''}>
     ${fl.length?`<h3 class="sec">Folders</h3>${fgrid}`:''}
     ${fl.length&&!shown.length?'':`${fl.length?'<h3 class="sec">Unfiled sets</h3>':''}${setGrid(shown,loading||(S.canEdit?'No word sets yet. Use <b>+ New folder</b> to create a topic folder, then add sets.':'Your teacher has not posted any word sets yet.'))}`}</div>`;
     if(S.hq)hsDraw();
   }else{
     const f=S.folders.get(fid),up=parentOf(fid),path=pathOf(fid);
-    app.innerHTML=`${hsBox()}<div id="hmain"${S.hq?' hidden':''}><div class="head"><button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>
+    app.innerHTML=`<div class="head"><button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>
     ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
     ${path.length>1?`<p class="note" style="margin:-6px 0 10px">${esc(path.join(' / '))}</p>`:''}
-    ${vfBar(LV.filter(x=>treeOf(fid).includes(folderOf(x))).length)}
+    ${vfBar(LV.filter(x=>treeOf(fid).includes(folderOf(x))).length)}${hsBox()}<div id="hmain"${S.hq?' hidden':''}>
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
     ${fl.length&&!shown.length?'':setGrid(shown,vf?'No sets here match this view.':S.canEdit?'This folder is empty. Add a set or a folder here, or use <b>Move</b> on another set.':'This folder is empty.')}</div>`;
     if(S.hq)hsDraw();
@@ -1564,7 +1569,7 @@ function selBar(){const el=document.getElementById('selbar');if(!el)return;const
   el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b style="color:var(--p)">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
 function hmoveUpd(){const b=document.getElementById('hmove');if(!b)return;const n=S.sel.size;b.textContent=n?`Move ${n} selected`:'Move selected';b.classList.toggle('pri',n>0)}
 function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];const have=new Set(all.map(e=>e.dataset.sel));for(const k of [...S.sel])if(!have.has(k))S.sel.delete(k);
-  if(!all.length||!S.canEdit)return;const g=document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
+  if(!all.length||!S.canEdit)return;const g=document.querySelector('#app>.hsearch')||document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sel){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);selBar()}
   else if(t.id==='selall'){document.querySelectorAll('#app [data-sel]').forEach(c=>{c.checked=t.checked;t.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel)});selBar()}});
 {const _sb=selBar;selBar=function(){_sb();hmoveUpd()}}
