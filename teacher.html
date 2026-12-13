@@ -294,6 +294,8 @@ html:root[data-theme=dark]{--bg:#1d1433;--glass:rgba(42,28,70,.85);--glass2:rgba
 .vfk i{display:inline-block;width:18px;height:12px;border-radius:4px;margin-left:6px}.vfk .k1{outline:3px solid #ffc83d;outline-offset:-1px}.vfk .k2{outline:3px dashed #ffc83d;outline-offset:-1px}
 .fwrap.pubf .fold{outline:4px solid #ffc83d;outline-offset:3px}
 .fwrap.pubp .fold{outline:4px dashed #ffc83d;outline-offset:3px}
+.seln{color:var(--p)}:root[data-theme=dark] .seln{color:#c9a8f5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seln{color:#c9a8f5}}
 article.set.pubset{outline:3px solid #ffc83d;outline-offset:1px}
 .fold .fpub{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:#fff1c2;color:#6b4a00;font-style:normal;font-weight:800;font-size:12px;vertical-align:1px}
 #app>.hsearch{margin:10px 0 6px}
@@ -415,7 +417,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-10 CX</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-13 CY</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -577,7 +579,7 @@ var SLOW=false,MF=false;try{SLOW=localStorage.getItem('ne-slow')==='1';MF=localS
 function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=SLOW?.65:.9;var v=speechSynthesis.getVoices().filter(function(x){return/^en/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function pic(w){return img(w.img)?'<div class="pic">'+med(w.img)+'</div>':''}
 function mean(w,en){return w.ko?'<div class="ko">'+esc(w.ko)+'</div>'+(en&&w.en?'<div class="en">'+esc(w.en)+'</div>':''):'<div class="ko">'+esc(w.en)+'</div>'}
-var key='ne-best:'+(D.id||D.title);
+var key='ne-best:'+(D.id||D.title);function bestKey(){var g=function(k){try{return localStorage.getItem(k)||''}catch(e){return''}},n=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};return key+'|'+[g('ne-branch'),g('ne-stage'),g('ne-cls'),g('ne-name')].map(n).join('|')}
 var mode='list',C,P,T;
 function shell(){app.innerHTML='<div class="sopt"><label><input type="checkbox" id="slow"'+(SLOW?' checked':'')+'> Slow audio</label></div><div class="tabs">'+[['list','Word List'],['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({list:wordList,cards:cards,spell:spell,test:test})[mode]()}
 function wordList(){var np=!W.some(function(w){return img(w.img)});
@@ -614,7 +616,7 @@ function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
  $('#st').innerHTML=(T.ch?'<div class="chon">&#127942; 100점 도전 중</div>':'')+'<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+meanT(w,T.showKo)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row">'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?(last?'See score':'Next'):'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b></p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
 function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
- T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();if(!T.part&&T.o.length===W.length)try{var b=localStorage.getItem(key);if(b===null||b===''||+b<sc)localStorage.setItem(key,String(sc))}catch(e){}
+ T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();if(!T.part&&T.o.length===W.length)try{var bk=bestKey(),b=localStorage.getItem(bk);if(b===null||b===''||+b<sc)localStorage.setItem(bk,String(sc))}catch(e){}
  awStop();lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div>'+(T.part||T.o.length<W.length?'<div class="nb">'+(T.part?'Missed-words retest':T.o.length+' of '+W.length+' words')+' · Best에는 전체 단어 시험만 반영돼요</div>':'')+'<div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div>'+'<div class="row" style="margin-top:12px">'+(sc<100?'<button class="pri" data-a="t100">&#127942; 100점 도전</button>':'')+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';if(sc===100)cele(T.ch,T.part);else chAsk();sendHW(sc,ok)}
 function chClose(){var o=document.getElementById('chov');if(o&&o.parentNode)o.parentNode.removeChild(o)}
 function chAsk(){setTimeout(function(){if(!document.querySelector('.score')||document.getElementById('chov'))return;var o=document.createElement('div');o.id='chov';o.className='chov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
@@ -982,7 +984,7 @@ function drawScores(){
 }
 function scoreRows(all,f){const n=String(S.scoreName||'').trim().toLowerCase().replace(/\s+/g,'');
   return all.filter(r=>(!f||r.set===f)&&(!S.scoreBranch||r.branch===S.scoreBranch)&&(!S.scoreStage||String(r.stage)===S.scoreStage)&&(!S.scoreCls||String(r.cls)===S.scoreCls)&&(!n||String(r.name||'').toLowerCase().replace(/\s+/g,'').includes(n))&&(!S.scoreLv||(S.scoreLv==='100'?+r.score>=100:S.scoreLv==='90'?+r.score>=90&&+r.score<100:+r.score<90)))}
-const scoreTable=()=>{const all=scoreCache||[],sets=new Set(all.map(r=>r.set)),f=S.scoreFilter&&sets.has(S.scoreFilter)?S.scoreFilter:'';return[['Time','Branch','Stage','Class time','Name','Set','Score','Correct','Total','Mode','Left test page'],...scoreRows(all,f).map(r=>[r.time,r.branch,r.stage,r.cls,r.name,r.set,r.score,r.ok,r.total,r.mode,r.left])]};
+const scoreTable=()=>{const all=scoreCache||[],sets=new Set(all.map(r=>r.set)),f=S.scoreFilter&&sets.has(S.scoreFilter)?S.scoreFilter:'';return[['Time','Branch','Stage','Class time','Name','Set','Score','Correct','Total','Mode','Left test page'],...scoreRows(all,f).reverse().map(r=>[r.time,r.branch,r.stage,r.cls,r.name,r.set,r.score,r.ok,r.total,r.mode,r.left])]};
 async function pickSheet(){
   dbusy(true);dlog('Looking for Google Sheets in the main Drive folder…',null);
   try{
@@ -1567,7 +1569,7 @@ const selS=()=>[...S.sel].filter(k=>k[0]==='s').map(k=>k.slice(2)),selF=()=>[...
 const selSets=()=>{const o=new Set(selS().filter(i=>S.remote.has(i)));for(const f of selF())for(const x of folderSets(f))o.add(x.id);return[...o]};
 function selBar(){const el=document.getElementById('selbar');if(!el)return;const all=[...document.querySelectorAll('[data-sel]')],n=S.sel.size;
   el.className='selbar'+(n?' on':'');
-  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b style="color:var(--p)">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
+  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b class="seln">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
 function hmoveUpd(){const b=document.getElementById('hmove');if(!b)return;const n=S.sel.size;b.textContent=n?`Move ${n} selected`:'Move selected';b.classList.toggle('pri',n>0)}
 function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];const have=new Set(all.map(e=>e.dataset.sel));for(const k of [...S.sel])if(!have.has(k))S.sel.delete(k);
   if(!all.length||!S.canEdit)return;const g=document.querySelector('#app>.hsearch')||document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
