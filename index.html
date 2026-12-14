@@ -307,7 +307,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="rb" href="teacher.html"><span class="lg">Move to&nbsp;</span>Teacher Page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p class="foot"><span id="ver">Version 2026-12-14 DA</span></p>
+<p class="foot"><span id="ver">Version 2026-12-14 DB</span></p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -348,7 +348,7 @@ function wordList(){var np=!W.some(function(w){return img(w.img)});
 function cards(){C={o:range(W.length),i:0,f:false};drawC()}
 function flipC(){var f=document.getElementById('fc');var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!f||rm||f.getAttribute('data-busy')){C.f=!C.f;drawC();return}f.setAttribute('data-busy','1');f.style.transition='transform .17s ease-in';f.style.transform='perspective(1400px) rotateY(90deg)';setTimeout(function(){C.f=!C.f;drawC();var g=document.getElementById('fc');if(!g)return;g.style.transition='none';g.style.transform='perspective(1400px) rotateY(-90deg)';void g.offsetWidth;g.style.transition='transform .22s cubic-bezier(.2,.8,.3,1.15)';g.style.transform='perspective(1400px) rotateY(0deg)'},170)}
 function drawC(){var w=W[C.o[C.i]];
- $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f!==MF?pic(w)+mean(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row cardopt" style="margin-top:10px"><button data-a="shuf">Shuffle</button><button data-a="side" aria-pressed="'+MF+'">'+(MF?'Word first':'Meaning first')+'</button></div>'}
+ $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f!==MF?pic(w)+meanT(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row cardopt" style="margin-top:10px"><button data-a="shuf">Shuffle</button><button data-a="side" aria-pressed="'+MF+'">'+(MF?'Word first':'Meaning first')+'</button></div>'}
 function spell(sub){var ix=sub||range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
 function missN(){return Object.keys(P.miss).length}
 function drawS(){var st=$('#st');
@@ -603,7 +603,7 @@ function list(){LISTDRAW=null;
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
   function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-14 DA · server not updated'}
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-14 DB · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}

@@ -277,6 +277,7 @@ header.top{border-bottom:3px solid #7a4fc0!important}
 html:root[data-theme=dark]{--bg:#1d1433;--glass:rgba(42,28,70,.85);--glass2:rgba(29,20,51,.88)}
 @media(max-width:480px){.top .rb .lg{display:none}}
 #role{margin-left:auto}
+.face .ko.tq{font-size:clamp(20px,4.6vw,27px)!important;font-weight:800;line-height:1.35}.face .tq+.en{font-size:19px;font-weight:600}
 .q .ko.tq{font-size:clamp(20px,4.6vw,27px)!important;font-weight:800;line-height:1.35}.q .tq+.en{font-size:19px;font-weight:600}
 #fmenu{width:300px!important}
 #fmenu .sw{grid-template-columns:repeat(6,1fr)!important;gap:8px}
@@ -417,7 +418,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-14 DA</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-14 DB</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -591,7 +592,7 @@ function wordList(){var np=!W.some(function(w){return img(w.img)});
 function cards(){C={o:range(W.length),i:0,f:false};drawC()}
 function flipC(){var f=document.getElementById('fc');var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!f||rm||f.getAttribute('data-busy')){C.f=!C.f;drawC();return}f.setAttribute('data-busy','1');f.style.transition='transform .17s ease-in';f.style.transform='perspective(1400px) rotateY(90deg)';setTimeout(function(){C.f=!C.f;drawC();var g=document.getElementById('fc');if(!g)return;g.style.transition='none';g.style.transform='perspective(1400px) rotateY(-90deg)';void g.offsetWidth;g.style.transition='transform .22s cubic-bezier(.2,.8,.3,1.15)';g.style.transform='perspective(1400px) rotateY(0deg)'},170)}
 function drawC(){var w=W[C.o[C.i]];
- $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f!==MF?pic(w)+mean(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row cardopt" style="margin-top:10px"><button data-a="shuf">Shuffle</button><button data-a="side" aria-pressed="'+MF+'">'+(MF?'Word first':'Meaning first')+'</button></div>'}
+ $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f!==MF?pic(w)+meanT(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row cardopt" style="margin-top:10px"><button data-a="shuf">Shuffle</button><button data-a="side" aria-pressed="'+MF+'">'+(MF?'Word first':'Meaning first')+'</button></div>'}
 function spell(sub){var ix=sub||range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
 function missN(){return Object.keys(P.miss).length}
 function drawS(){var st=$('#st');
@@ -1214,7 +1215,7 @@ function drawCard(){
   const w=S.set.words[C.order[C.i]];
   const pic=img(w.img)?`<div class="pic">${med(w.img)}</div>`:'';
   const front=`<div class="word en" style="font-size:clamp(40px,7vw,64px)">${esc(w.w)}</div><button class="spk" data-a="say" aria-label="Listen">${SPK}</button>`;
-  const back=`${pic}${meanHtml(w,true)}`;
+  const back=`${pic}${w.en?`<div class="ko tq">${esc(w.en)}</div>${w.ko?`<div class="enm en">${esc(w.ko)}</div>`:''}`:meanHtml(w,false)}`;
   $('#stage').innerHTML=`<div class="prog"><i style="width:${(C.i+1)/C.order.length*100}%"></i></div>
   <div class="flip ${C.flip?'on':''}" id="flip" tabindex="0" aria-label="Flip card"><div class="fc">
   <div class="face front">${C.meanFirst?back:front}</div><div class="face back">${C.meanFirst?front:back}</div></div></div>
