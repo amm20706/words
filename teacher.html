@@ -315,6 +315,10 @@ article.set.pubset{outline:3px solid #ffc83d;outline-offset:1px}
 .telo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.telo span{flex:1;min-width:200px}.telo small{display:block;color:#7a3a3a}.telo select{max-width:240px}
 .tenote{font-size:13px;color:var(--mute);display:grid;gap:4px}
 @media(max-width:520px){.tetab th:nth-child(2),.tetab td:nth-child(2),.tetab small{display:none}.tetab th,.tetab td{padding:6px 8px}}
+#app>.head{margin-left:calc(50% - var(--vw,100vw)/2)!important;margin-right:calc(50% - var(--vw,100vw)/2)!important;padding-left:calc(var(--vw,100vw)/2 - 50%)!important;padding-right:calc(var(--vw,100vw)/2 - 50%)!important;border-radius:0!important}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+main#app:has(>.scfil){max-width:1640px;padding-left:max(2vw,14px);padding-right:max(2vw,14px)}
+#gbar .loc:empty{display:none}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -432,7 +436,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-16 DC</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-16 DD</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -1067,7 +1071,7 @@ function drawScores(){
   const scF=document.activeElement&&document.activeElement.id==='scn'?document.activeElement.selectionStart:null;
   const rows=scoreRows(all,f).reverse();
   app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>Score log</h2>
-  <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button><button class="tebtn" data-a="tend">■ Test end</button></div></div>
+  <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button></div></div>
   <div class="scfil"><label class="f" style="width:130px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="width:120px">Stage<select id="scg"><option value="">All</option>${[...new Set(['Prep','S1','S2','S3','SX',...all.map(r=>String(r.stage||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreStage||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:130px">Class time<select id="scc"><option value="">All</option>${[...new Set(['M3','M5','M7','T3','T5','T7',...all.map(r=>String(r.cls||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreCls||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="flex:1;min-width:200px;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:150px">Score<select id="scs"><option value="">All</option>${[['100','🏆 100 only'],['90','90–99'],['u90','Under 90']].map(([v,l])=>`<option value="${v}" ${S.scoreLv===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="f" style="width:190px">Student name<input id="scn" type="search" value="${esc(S.scoreName||'')}" placeholder="e.g. 김민지" autocomplete="off"></label>${S.scoreBranch||S.scoreStage||S.scoreCls||S.scoreFilter||S.scoreName||S.scoreLv?'<button class="screset" data-a="screset">Reset</button>':''}<span class="note"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-right:4px;animation:scp 2s infinite"></span><b>Live</b> · updated <span id="scupd">${S.scoreAt?S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'…'}</span> · ${rows.length} ${rows.length===1?'record':'records'}${S.scoreLv==='100'?(k=>` (🏆 ${k} ${k===1?'student':'students'})`)(new Set(rows.map(r=>r.branch+'|'+String(r.name||'').replace(/\s+/g,''))).size):''} · newest first · <span class="sc100">100</span> <span class="sc90">90–99</span></span></div>
   ${['대치','압구정'].map(b=>{const x=(S.sheets||{})[b];return`<p class="note" style="margin:2px 0">${b} scores are recorded to <b>${x?esc(x.title):'a new file (made at the first score)'}</b>${x?` · <a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit" target="_blank" rel="noopener">Open</a>`:''} · <button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick" data-b="${b}">Change file</button></p>`}).join('')}
   ${S.scoreErr?`<p class="note" style="color:var(--bad)">${esc(S.scoreErr)}</p>`:''}<div style="height:10px"></div>
@@ -1710,7 +1714,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!E||!t.dataset||!['w'
   if(nv!=null&&nv!==v){t.value=nv;const w=E.words[+t.dataset.i];if(w)w[k]=nv;toast(k==='ko'?'Changed to Korean: '+nv:'Changed to English: '+nv)}},true);
 /* sticky menus: measure the header and the menu bar */
 (()=>{const set=()=>{const h=document.querySelector('header.top'),g=document.getElementById('gbar'),r=document.documentElement.style;
-  r.setProperty('--hh',(h&&getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px');r.setProperty('--gh',(g&&!g.hidden?g.offsetHeight:0)+'px')};
+  r.setProperty('--vw',document.documentElement.clientWidth+'px');r.setProperty('--hh',(h&&getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px');r.setProperty('--gh',(g&&!g.hidden?g.offsetHeight:0)+'px')};
   set();addEventListener('resize',set);addEventListener('load',set);if(window.ResizeObserver){const ro=new ResizeObserver(set);const h=document.querySelector('header.top'),g=document.getElementById('gbar');if(h)ro.observe(h);if(g)ro.observe(g)}
   if(window.MutationObserver){const g=document.getElementById('gbar');if(g)new MutationObserver(set).observe(g,{attributes:true,attributeFilter:['hidden']})}})();
 /* browser Back / Forward move between folders, sets, Score log and Trash */
