@@ -301,6 +301,20 @@ article.set.pubset{outline:3px solid #ffc83d;outline-offset:1px}
 .fold .fpub{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:#fff1c2;color:#6b4a00;font-style:normal;font-weight:800;font-size:12px;vertical-align:1px}
 #app>.hsearch{margin:10px 0 6px}
 #gbar .loc{flex-basis:100%;max-width:none!important;margin:0!important;min-height:20px;line-height:20px}
+.tebtn{background:#c62828!important;color:#fff!important;border-color:#c62828!important;font-weight:800}.tebtn:disabled{opacity:.55}
+#gbar .tebtn{border:0!important;box-shadow:none!important}
+.terow{display:flex;flex-wrap:wrap;gap:10px}.terow label.f{flex:1;min-width:104px;margin:0}.terow label.f:last-child{min-width:158px}.terow select,.terow input{width:100%}
+.tecnt{font-size:14px;color:var(--ink);min-height:20px}
+.tewarn{display:flex;gap:8px;align-items:flex-start;background:#fff6c4;border:1px solid #e3c400;border-radius:12px;padding:10px 12px;font-size:14px;color:#3a2f00;line-height:1.45}.tewarn input{margin-top:3px;flex:none;width:18px;height:18px}
+.tesum{background:var(--p2);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.55}
+.tescroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+#tem:empty{min-height:0}
+.tetab{width:100%;border-collapse:collapse;font-size:14px;margin:0}.tetab th,.tetab td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.tetab th{font-size:13px;color:var(--mute)}.tetab tr:last-child td{border-bottom:0}.tetab small{color:var(--mute)}
+.tep{color:var(--ok)}.tef{color:var(--bad);font-weight:800}.ten{color:var(--mute)}.te-none td,.te-other td{color:var(--mute)}
+.teiss{background:#fde2e2;border:1px solid #f1b5b5;border-radius:12px;padding:10px 12px;font-size:14px;color:#5a1111;display:grid;gap:8px}
+.telo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.telo span{flex:1;min-width:200px}.telo small{display:block;color:#7a3a3a}.telo select{max-width:240px}
+.tenote{font-size:13px;color:var(--mute);display:grid;gap:4px}
+@media(max-width:520px){.tetab th:nth-child(2),.tetab td:nth-child(2),.tetab small{display:none}.tetab th,.tetab td{padding:6px 8px}}
 </style>
 <style id="apple">
 /* ===== Apple-style look (BN): light glass bars, soft cards, flat buttons; NE purple stays the accent ===== */
@@ -418,7 +432,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-14 DB</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-16 DC</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -967,13 +981,93 @@ async function loadScores(quiet){
   catch(e){S.scoreErr=apiErrMsg(e&&e.code)}
   S.scoreLoading=false;S.scoreAt=new Date();if(S.scoresOpen)drawScores();scLive();
 }
+/* ---------- Test end: write Q points for one class ---------- */
+const TE={b:'',g:'',c:'',d:'',today:'',force:false,busy:false,res:null};
+const TE_HOUR={3:15,5:17,7:19},TE_DAYS={M:[1],T:[2]},TE_DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const teDow=d=>new Date(d+'T00:00:00Z').getUTCDay();
+const teClock=m=>{const h=Math.floor(m/60),x=m%60;return(h%12||12)+':'+String(x).padStart(2,'0')+(h<12?' am':' pm')};
+const teHm=t=>{const p=String(t).split(':');return teClock(+p[0]*60+ +p[1])};
+const teUsual=()=>TE_DAYS[TE.c[0]].includes(teDow(TE.d));
+function teOpen(){
+  const k=new Date(Date.now()+9*3600e3),min=k.getUTCHours()*60+k.getUTCMinutes(),wd=k.getUTCDay();   // Korea time
+  TE.today=TE.d=k.toISOString().slice(0,10);TE.force=false;TE.res=null;
+  TE.b=BR.includes(ls.get('te:b',''))?ls.get('te:b',''):BR.includes(S.scoreBranch)?S.scoreBranch:BR[0];
+  TE.g=ls.get('te:g','')||S.scoreStage||'S3';
+  TE.c=([1,3].includes(wd)?'M':[2,4].includes(wd)?'T':String(ls.get('te:c','M3'))[0]==='T'?'T':'M')+(min>=19*60-5?'7':min>=17*60-5?'5':'3');
+  teDraw();
+  if(!scoreCache)loadScores(true).then(()=>teCount()).catch(()=>{});
+}
+function teDraw(){
+  const sel=(id,o,v)=>`<select id="${id}">${[...new Set([...o,v])].map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  openModal(`<h3 style="margin:0">Test end — record Q points</h3>
+  <p class="note" style="margin:0">Choose the class whose test has just ended. Each student's <b>highest score</b> up to this moment is turned into Q points and written to the points file. The number of tries does not matter.</p>
+  <div class="terow"><label class="f">Branch${sel('teb',BR,TE.b)}</label><label class="f">Stage${sel('teg',['S1','S2','S3','SX','Prep'],TE.g)}</label><label class="f">Class time${sel('tec',['M3','M5','M7','T3','T5','T7'],TE.c)}</label><label class="f">Test date<input id="ted" type="date" value="${esc(TE.d)}" max="${esc(TE.today)}"></label></div>
+  ${S.sv<10?'<div class="tewarn"><span><b>The server is not updated yet.</b> Test end works after the new Apps Script is deployed (Deploy → Manage deployments → New version).</span></div>':''}
+  <div id="tecnt" class="tecnt"></div><div id="tewarn"></div><div class="msg" id="tem"></div>
+  <div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="tebtn" id="tego" data-a="tego">■ End test &amp; record points</button></div>`);
+  $('#teb').onchange=e=>{TE.b=e.target.value;teCount()};$('#teg').onchange=e=>{TE.g=e.target.value;teCount()};
+  $('#tec').onchange=e=>{TE.c=e.target.value;TE.force=false;teCount()};$('#ted').onchange=e=>{TE.d=e.target.value||TE.today;TE.force=false;teCount()};
+  teCount();
+}
+function teCount(){
+  const el=$('#tecnt'),w=$('#tewarn');if(!el||!w)return;
+  const from=TE_HOUR[TE.c[1]]*60-5;
+  w.innerHTML=teUsual()?'':`<label class="tewarn"><input type="checkbox" id="tef" ${TE.force?'checked':''}> <span><b>${TE_DAY[teDow(TE.d)]}</b> is not the usual test day for ${esc(TE.c)} (${TE.c[0]==='M'?'Monday':'Tuesday'}). Tick this box only for a make-up test.</span></label>`;
+  const f=$('#tef');if(f)f.onchange=()=>{TE.force=f.checked};
+  if(!scoreCache){el.textContent='';return}
+  const by=new Map();
+  scoreCache.forEach(r=>{const m=String(r.time).match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})\D+(\d{1,2}):(\d{2})/);if(!m)return;
+    if(m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')!==TE.d||+m[4]*60+ +m[5]<from)return;
+    if(r.branch!==TE.b||String(r.stage).trim().toUpperCase()!==TE.g.toUpperCase()||String(r.cls).trim().toUpperCase()!==TE.c)return;
+    const k=String(r.name).trim().toLowerCase().replace(/\s+/g,' ');by.set(k,Math.max(by.get(k)||0,+r.score||0))});
+  const n=by.size,h=[...by.values()].filter(v=>v>=100).length;
+  el.innerHTML=n?`In the Score log now: <b>${n}</b> ${n===1?'student has':'students have'} a test since ${teClock(from)} · <b>${h}</b> reached 100`:`In the Score log now: no test for ${esc(TE.g)} · ${esc(TE.c)} since ${teClock(from)} on this day.`;
+}
+const teErr=e=>({q_no_file:`The points file for ${TE.b} is not set up yet.`,q_no_rule:`The points rule for ${TE.g} is not set up yet, so nothing was written.`,q_no_tab:`The tab “${(e&&e.message)||''}” was not found in the points file.`,q_no_block:`No class block for ${TE.c} was found in the tab “${(e&&e.message)||''}”.`,q_day:'This is not the usual test day for this class. Tick the make-up box to record anyway.',q_bad:'Please check the class time and the date.',unknown_action:'The server is not updated yet. Test end needs the new Apps Script (deploy a new version).',server:'The server could not finish. Nothing may have been written — check the points file. '+String((e&&e.message)||'').slice(0,160)})[e&&e.code]||apiErrMsg(e&&e.code);
+async function teGo(names){
+  if(TE.busy)return;const m=$('#tem');
+  if(!teUsual()&&!TE.force){if(m){m.className='msg bad';m.textContent='Tick the make-up box above first, or choose the right class and date.'}return}
+  TE.busy=S.driveBusy=true;document.querySelectorAll('#mbox button,#mbox select,#mbox input').forEach(x=>x.disabled=true);
+  if(m){m.className='msg';m.textContent='Recording the points… (a few seconds)'}
+  let j=null,err=null;
+  try{j=await api('testEnd',{branch:TE.b,stage:TE.g,cls:TE.c,date:TE.d,force:!!TE.force,names:names||[]})}catch(e){err=e}
+  TE.busy=S.driveBusy=false;
+  if(!$('#modal').classList.contains('on'))return;
+  if(err){document.querySelectorAll('#mbox button,#mbox select,#mbox input').forEach(x=>x.disabled=false);const x=$('#tem');if(x){x.className='msg bad';x.textContent=teErr(err)}return}
+  ls.set('te:b',TE.b);ls.set('te:g',TE.g);ls.set('te:c',TE.c);TE.res=j;teResult();
+}
+function teResult(){
+  const r=TE.res,n100=r.rows.filter(x=>x.state==='pass').length+r.loose.filter(x=>x.best>=100).length,nf=r.rows.filter(x=>x.state==='fail').length+r.loose.filter(x=>x.best<100).length;
+  const pts=x=>x.state==='conflict'?'<span class="tef">not written</span>':x.points===null?'<span class="ten">— (no test)</span>':`<b class="${x.points<0?'tef':'tep'}">${x.points>0?'+':''}${x.points}</b>`;
+  const link=`<a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(r.file.id))}/edit#gid=${esc(encodeURIComponent(r.file.gid))}" target="_blank" rel="noopener">Open the points file</a>`;
+  const iss=`${r.loose.length?`<div class="teiss"><b>${r.loose.length===1?'1 name':r.loose.length+' names'} did not match a student of this class — no points were written for ${r.loose.length===1?'it':'them'}.</b>
+  ${r.loose.map((x,i)=>`<div class="telo"><span>“${esc(x.name)}” · highest score ${x.best}${x.clash?` · two different names match “${esc(x.clash)}”`:''}${x.hint?`<small>${esc(x.hint)}</small>`:''}</span><select data-ten="${i}"><option value="">Who is this?</option>${r.students.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}<option value="ignore">Not a student of this class</option></select></div>`).join('')}
+  <div class="row" style="justify-content:flex-end"><button class="pri" data-a="tefix">Save and record again</button></div></div>`:''}
+  ${r.notes.length?`<div class="tenote">${r.notes.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}`;
+  openModal(`<h3 style="margin:0">Test ended · ${esc(r.stage)} · ${esc(r.cls)} · ${esc(r.date)}</h3>
+  ${r.wrote?`<p class="note" style="margin:0">Tests counted: ${teHm(r.from)} – ${teHm(r.until)}${r.set?` · <b>${esc(r.set)}</b>`:''}</p>
+  <div class="tesum"><b>${r.takers}</b> took the test · <b>${n100}</b> reached 100${nf?` · <b>${nf}</b> did not`:''}<br>${r.all100?`✅ Everyone reached 100 → class bonus <b>+${r.rule.bonus}</b> for each`:`No class bonus${r.missed.length?' — did not reach 100: '+esc(r.missed.join(', ')):''}`}</div>
+  ${iss}
+  <div class="tescroll"><table class="tetab"><thead><tr><th>Student</th><th>Name typed in the test</th><th style="text-align:right">Highest score</th><th style="text-align:right">Q points</th></tr></thead><tbody>${r.rows.map(x=>`<tr class="te-${x.state}"><td>${esc(x.name)}</td><td>${esc(x.typed)}</td><td style="text-align:right">${x.best===null?'':x.best}${x.tries>1?` <small>(${x.tries} tries)</small>`:''}</td><td style="text-align:right">${pts(x)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note" style="margin:0">Written to <b>${esc(r.file.title)}</b> → tab <b>${esc(r.file.tab)}</b> (${r.written} ${r.written===1?'cell':'cells'}${r.cleared?`, ${r.cleared} emptied for students with no test`:''}) · ${link}</p>`
+  :`<div class="tewarn"><span><b>Nothing was written.</b> ${r.takers?'None of the names in the tests matched a student of this class (see below).':`No test was found for ${esc(r.stage)} · ${esc(r.cls)} between ${teHm(r.from)} and ${teHm(r.until)} on ${esc(r.date)}.${r.early?` (${r.early} test${r.early===1?'':'s'} before class time ${r.early===1?'was':'were'} not counted.)`:''}`}</span></div>${iss}<p class="note" style="margin:0">${link}</p>`}
+  <div class="msg" id="tem"></div>
+  <div class="row" style="justify-content:flex-end"><button data-a="teback">Another class</button><button class="pri" data-a="close">Close</button></div>`);
+  const mb=$('#mbox');mb.style.maxWidth='680px';mb.style.maxHeight='94vh';mb.style.overflow='auto';
+}
+function teFix(){
+  const r=TE.res,names=[];if(!r)return;
+  document.querySelectorAll('#mbox select[data-ten]').forEach(s=>{const x=r.loose[+s.dataset.ten];if(x&&s.value)names.push([x.name,s.value])});
+  if(!names.length){const m=$('#tem');if(m){m.className='msg bad';m.textContent='Choose a student for at least one name first.'}return}
+  teGo(names);
+}
 function drawScores(){
   const all=scoreCache||[],sets=[...new Set(all.map(r=>r.set))].sort(),f=S.scoreFilter&&sets.includes(S.scoreFilter)?S.scoreFilter:'';
   const bf=S.scoreBranch||'';
   const scF=document.activeElement&&document.activeElement.id==='scn'?document.activeElement.selectionStart:null;
   const rows=scoreRows(all,f).reverse();
   app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>Score log</h2>
-  <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button></div></div>
+  <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button><button class="tebtn" data-a="tend">■ Test end</button></div></div>
   <div class="scfil"><label class="f" style="width:130px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="width:120px">Stage<select id="scg"><option value="">All</option>${[...new Set(['Prep','S1','S2','S3','SX',...all.map(r=>String(r.stage||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreStage||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:130px">Class time<select id="scc"><option value="">All</option>${[...new Set(['M3','M5','M7','T3','T5','T7',...all.map(r=>String(r.cls||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreCls||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="flex:1;min-width:200px;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:150px">Score<select id="scs"><option value="">All</option>${[['100','🏆 100 only'],['90','90–99'],['u90','Under 90']].map(([v,l])=>`<option value="${v}" ${S.scoreLv===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="f" style="width:190px">Student name<input id="scn" type="search" value="${esc(S.scoreName||'')}" placeholder="e.g. 김민지" autocomplete="off"></label>${S.scoreBranch||S.scoreStage||S.scoreCls||S.scoreFilter||S.scoreName||S.scoreLv?'<button class="screset" data-a="screset">Reset</button>':''}<span class="note"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-right:4px;animation:scp 2s infinite"></span><b>Live</b> · updated <span id="scupd">${S.scoreAt?S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'…'}</span> · ${rows.length} ${rows.length===1?'record':'records'}${S.scoreLv==='100'?(k=>` (🏆 ${k} ${k===1?'student':'students'})`)(new Set(rows.map(r=>r.branch+'|'+String(r.name||'').replace(/\s+/g,''))).size):''} · newest first · <span class="sc100">100</span> <span class="sc90">90–99</span></span></div>
   ${['대치','압구정'].map(b=>{const x=(S.sheets||{})[b];return`<p class="note" style="margin:2px 0">${b} scores are recorded to <b>${x?esc(x.title):'a new file (made at the first score)'}</b>${x?` · <a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit" target="_blank" rel="noopener">Open</a>`:''} · <button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick" data-b="${b}">Change file</button></p>`}).join('')}
   ${S.scoreErr?`<p class="note" style="color:var(--bad)">${esc(S.scoreErr)}</p>`:''}<div style="height:10px"></div>
@@ -1580,7 +1674,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 function gbarDraw(){const g=document.getElementById('gbar');if(!g)return;if(!S.unlocked||!S.canEdit||!S.loaded){g.hidden=true;return}g.hidden=false;
   const view=E?'edit':S.set?'study':S.trashOpen?'trash':S.scoresOpen?'scores':'home',n=trashItems().length,path=S.folder&&S.folders.get(S.folder)?pathOf(S.folder).join(' / '):'';
   const b=(to,label,cls)=>`<button class="${cls||''}${view===to?' on':''}" data-a="gnav" data-to="${to}">${label}</button>`;
-  const html=`<div class="in">${b('home','🏠 Word Sets Home')}${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}${b('import','Import file')}${b('scores','Score log','gy')}${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}${b('openfile','Open word set file')}<span class="loc">${view==='home'?'New items go into: <b>'+esc(path||'Word Sets Home (top level)')+'</b>':''}</span></div>`;
+  const html=`<div class="in">${b('home','🏠 Word Sets Home')}${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}${b('import','Import file')}${b('scores','Score log','gy')}<button class="tebtn" data-a="tend">■ Test end</button>${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}${b('openfile','Open word set file')}<span class="loc">${view==='home'?'New items go into: <b>'+esc(path||'Word Sets Home (top level)')+'</b>':''}</span></div>`;
   if(g.innerHTML!==html)g.innerHTML=html}
 new MutationObserver(()=>gbarDraw()).observe(document.getElementById('app'),{childList:true});
 /* keyboard help: 2-beolsik Korean <-> QWERTY */
@@ -1863,6 +1957,10 @@ async function act(a,b){
   case'cardel':{const m=S.remote.get(id);openModal(`<h3 style="margin:0">Move the set "${esc(m?m.title:'')}" to Trash?</h3><p class="note" style="margin:0">It will disappear from students' screens. You can bring it back from <b>Trash</b>.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" style="background:var(--bad);border-color:var(--bad)" data-a="cardelok" data-id="${esc(id)}">Move to Trash</button></div>`);break}
   case'cardelok':closeModal();try{siteFollow(id,true);await markSet(id,Date.now());toast('Moved to Trash')}catch{toast('Could not delete')}home();break;
   case'delyes':closeModal();try{siteFollow(E.id,true);await markSet(E.id,Date.now());toast('Moved to Trash');E=null;home()}catch{toast('Could not delete')}break;
+  case'tend':teOpen();break;
+  case'tego':teGo();break;
+  case'tefix':teFix();break;
+  case'teback':teDraw();break;
   case'close':closeModal();break;
   case'export':{pullEdit();const data=JSON.stringify({format:'ne-words',version:1,set:{title:E.title,desc:E.desc,words:E.words.filter(w=>w.w).map(({w,ko,en,img})=>({w,ko,en,img}))}});
     try{await dl.save({filename:(E.title||'words').replace(/[^\w가-힣 -]/g,'').trim()+'.json',data});}catch{toast('Could not save the file')}break}
