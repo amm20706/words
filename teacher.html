@@ -443,7 +443,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-16 DI</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-17 DJ</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -607,6 +607,149 @@ function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(
 function pic(w){return img(w.img)?'<div class="pic">'+med(w.img)+'</div>':''}
 function mean(w,en){return w.ko?'<div class="ko">'+esc(w.ko)+'</div>'+(en&&w.en?'<div class="en">'+esc(w.en)+'</div>':''):'<div class="ko">'+esc(w.en)+'</div>'}
 var key='ne-best:'+(D.id||D.title);function bestKey(){var g=function(k){try{return localStorage.getItem(k)||''}catch(e){return''}},n=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};return key+'|'+[g('ne-branch'),g('ne-stage'),g('ne-cls'),g('ne-name')].map(n).join('|')}
+/* DJ delivery */
+// One immutable submission per completed attempt. No passwords or answers are queued.
+// Only the current tab can restore unconfirmed scores, for at most 30 minutes.
+function createScoreDelivery(url) {
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url || '')) return null;
+  var prefix = 'ne-pending-14:' + url.split('/')[5] + ':';
+  var pending = new Map(), notice, limit = 1800000;
+  function remember(job) {
+    try { sessionStorage.setItem(prefix+job.data.id,JSON.stringify(job.data));job.stored=true; } catch (e) {}
+  }
+  function forget(job) {
+    clearTimeout(job.expiry);
+    try { sessionStorage.removeItem(prefix+job.data.id); } catch (e) {}
+  }
+  function updateNotice() {
+    var others = Array.from(pending.values()).filter(function(j){
+      return !j.views.some(function(n){return n.isConnected && n.ownerDocument.defaultView});
+    });
+    if (!notice && !others.length) return;
+    if (!notice) {
+      notice = document.createElement('aside');
+      notice.setAttribute('role','status');
+      notice.style.cssText='padding:9px;text-align:center;background:#fff0cb;color:#533602;font-weight:700';
+      document.body.insertBefore(notice,document.body.firstChild);
+    }
+    notice.hidden = !others.length;
+    notice.textContent = others.length ? '이전 시험 저장 미확인 '+others.length+'건 · 탭을 닫기 전에 선생님께 알려 주세요. ' : '';
+    if (others.some(function(j){return !j.busy && !j.review})) {
+      var b=document.createElement('button'); b.textContent='다시 보내기';
+      b.onclick=function(){others.forEach(function(j){send(j,true)})};
+      notice.appendChild(b);
+    }
+  }
+  function paint(job) {
+    job.views=job.views.filter(function(n){return n.isConnected && n.ownerDocument.defaultView});
+    job.views.forEach(function(n){
+      n.dataset.state=job.state;
+      n.textContent=job.message;
+      if (!job.busy && !job.saved && !job.review) {
+        var button=n.ownerDocument.createElement('button');
+        button.className='hwre';button.textContent='Send again · 다시 보내기';
+        button.onclick=function(){send(job,true)};
+        n.appendChild(button);
+      }
+    });
+    updateNotice();
+  }
+  function show(job,state,message) {
+    job.state=state;job.message=message;paint(job);
+  }
+  function make(data) {
+    var job={data:Object.freeze(data),views:[],tries:0,busy:false};
+    pending.set(data.id,job);
+    job.expiry=setTimeout(function(){
+      if(job.saved)return;
+      forget(job);job.review=true;clearTimeout(job.timer);
+      show(job,'review','저장 미확인 · 자동 전송 시간이 지났습니다. 선생님께 보여 주세요.');
+    }, Math.max(1,limit-(Date.now()-data.finishedAt)));
+    job.mount=function(el,onSaved){
+      if(!el)return;
+      el.setAttribute('role','status');
+      el.style.cssText='display:block;font-size:15px;font-weight:750;line-height:1.45;margin:8px auto;overflow-wrap:anywhere';
+      job.views.push(el);
+      if(onSaved)job.onSaved=onSaved;
+      paint(job);
+    };
+    return job;
+  }
+  function send(job,retry) {
+    if(job.busy || job.saved || job.review)return;
+    clearTimeout(job.timer);
+    job.busy=true;
+    job.tries++;
+    var data=job.data, ctrl=window.AbortController?new AbortController():null;
+    var slow=setTimeout(function(){show(job,'waiting','저장 확인 중 · 탭을 닫지 마세요.')},3500);
+    var timeout=setTimeout(function(){if(ctrl)ctrl.abort()},18000);
+    async function deliver(){
+      try {
+        var response=await fetch(url,{method:'POST',mode:'cors',credentials:'omit',keepalive:true,
+          headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctrl?ctrl.signal:undefined,
+          body:'NE14:'+JSON.stringify(Object.assign({},data,{retry:retry}))});
+        if(!response.ok)throw Error('http');
+        var result=await response.json();
+        if(result && result.ok===true && result.id===data.id){
+          job.saved=true;
+          pending.delete(data.id);forget(job);
+          show(job,'saved','✓ Score saved · 선생님 기록에 저장 완료');
+          if(job.onSaved){try{job.onSaved()}catch(e){}}
+          return;
+        }
+        if(result && ['review_time','id_conflict','invalid_score','column_in_use','sheet_changed'].indexOf(result.error)>=0){
+          job.review=true;forget(job);
+          show(job,'review',result.error==='review_time'?'수업 시간 변경 · 저장 미확인. 선생님께 보여 주세요.':'저장 미확인 · 선생님께 보여 주세요. ('+result.error+')');
+          return;
+        }
+        if(result && result.error==='bad_request'){
+          show(job,'upgrade','저장 미확인 · 선생님께 서버 업데이트를 요청한 뒤 다시 보내세요.');
+          return;
+        }
+        throw Error('not confirmed');
+      }catch(e){
+        if(job.review)return;
+        show(job,'failed',job.stored?'저장 미확인 · 연결을 확인하고 이 탭을 열어 두세요.':'저장 미확인 · 화면을 유지하고 다시 보내세요.');
+        if(job.tries<4 && navigator.onLine!==false){
+          job.timer=setTimeout(function(){send(job,true)},[1800,5000,12000][job.tries-1]+Math.random()*600);
+        }
+      }finally{
+        clearTimeout(slow);clearTimeout(timeout);job.busy=false;paint(job);
+      }
+    }
+    job.state='sending';job.message='Saving… · 저장 중입니다. 탭을 닫지 마세요.';
+    deliver();
+    paint(job);
+  }
+  function submit(fields) {
+    var id=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(n){return ('0'+n.toString(16)).slice(-2)}).join('');
+    var job=make(Object.assign({},fields,{id:id,finishedAt:Date.now()}));
+    remember(job);
+    send(job,false);
+    return job;
+  }
+  function resume(){
+    pending.forEach(function(job){if(job.state==='failed')send(job,true)});
+    updateNotice();
+  }
+  window.addEventListener('online',resume);
+  window.addEventListener('pageshow',function(e){if(e.persisted)resume()});
+  window.addEventListener('beforeunload',function(e){
+    if(Array.from(pending.values()).some(function(j){return !j.review})){e.preventDefault();e.returnValue=''}
+  });
+  try {
+    Object.keys(sessionStorage).filter(function(k){return k.indexOf(prefix)===0}).forEach(function(k){
+      var d;try { d=JSON.parse(sessionStorage.getItem(k)); }catch(e){sessionStorage.removeItem(k);return}
+      if(!d || k!==prefix+d.id || !Number.isFinite(d.finishedAt) || Math.abs(Date.now()-d.finishedAt)>limit){
+        sessionStorage.removeItem(k);return;
+      }
+      var restored=make(d);restored.stored=true;send(restored,true);
+    });
+  }catch(e){}
+  return {submit:submit,refresh:updateNotice};
+}
+/* end delivery */
+var delivery=D.hw && window.frameElement && window.frameElement.id==='offif' && parent.delivery || createScoreDelivery(D.hw);
 var mode='list',C,P,T;
 function shell(){app.innerHTML='<div class="sopt"><label><input type="checkbox" id="slow"'+(SLOW?' checked':'')+'> Slow audio</label></div><div class="tabs">'+[['list','Word List'],['cards','Flashcards'],['spell','Spell'],['test','Test']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"></div>';({list:wordList,cards:cards,spell:spell,test:test})[mode]()}
 function wordList(){var np=!W.some(function(w){return img(w.img)});
@@ -619,10 +762,10 @@ function cards(){C={o:range(W.length),i:0,f:false};drawC()}
 function flipC(){var f=document.getElementById('fc');var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!f||rm||f.getAttribute('data-busy')){C.f=!C.f;drawC();return}f.setAttribute('data-busy','1');f.style.transition='transform .17s ease-in';f.style.transform='perspective(1400px) rotateY(90deg)';setTimeout(function(){C.f=!C.f;drawC();var g=document.getElementById('fc');if(!g)return;g.style.transition='none';g.style.transform='perspective(1400px) rotateY(-90deg)';void g.offsetWidth;g.style.transition='transform .22s cubic-bezier(.2,.8,.3,1.15)';g.style.transform='perspective(1400px) rotateY(0deg)'},170)}
 function drawC(){var w=W[C.o[C.i]];
  $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f!==MF?pic(w)+meanT(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row cardopt" style="margin-top:10px"><button data-a="shuf">Shuffle</button><button data-a="side" aria-pressed="'+MF+'">'+(MF?'Word first':'Meaning first')+'</button></div>'}
-function spell(sub){var ix=sub||range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
+function spell(){var ix=range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
 function missN(){return Object.keys(P.miss).length}
 function drawS(){var st=$('#st');
- if(!P.q.length){var sc=Math.round((P.n-missN())/P.n*100);st.innerHTML='<div class="score"><div>Spelling practice complete</div><b>'+sc+'</b><div>Score (out of 100) · first try '+(P.n-missN())+' / '+P.n+'</div></div><div class="row" style="margin-top:12px">'+(missN()?'<button class="acc" data-a="spmiss">Practice missed words</button>':'')+'<button data-a="sp">Start over</button><button class="pri" data-a="gotest">Take the test</button></div>';return}
+ if(!P.q.length){var sc=Math.round((P.n-missN())/P.n*100);st.innerHTML='<div class="score"><div>Spelling practice complete · 연습 전용 (점수 미전송)</div><b>'+sc+'</b><div>Score (out of 100) · first try '+(P.n-missN())+' / '+P.n+'</div></div><div class="row" style="margin-top:12px">'+'<button data-a="sp">Start over</button><button class="pri" data-a="gotest">Take the test</button></div>';return}
  var w=W[P.q[0]];st.innerHTML='<div class="prog"><i style="width:'+(P.done/P.n*100)+'%"></i></div><div class="card spcard">'+pic(w)+mean(w,true)+'<button class="spk" data-a="sayq">&#128264;</button><div id="df" class="diff"></div><input class="ans" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word"><div class="msg" id="msg"></div><div class="row">'+(P.copy?'':'<button data-a="idk">I don\'t know</button>')+'<button class="pri" data-a="check">Check</button></div></div><p class="note" style="text-align:center">Correct '+P.done+' / '+P.n+(missN()?' · Missed '+missN():'')+'</p>';$('#ans').focus()}
 function wrongS(v,w){P.copy=true;var ib=document.querySelector('[data-a=idk]');if(ib)ib.style.display='none';P.miss[P.q[0]]=1;var d='';if(v.trim()){d='<div class="note">Your answer</div>';for(var i=0;i<w.w.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(w.w.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>w.w.length)d+='<span class="x">'+esc(v.slice(w.w.length))+'</span>'}$('#df').innerHTML=d;var m=$('#msg');m.className='msg bad';m.innerHTML='Answer: <span style="font-size:24px">'+esc(w.w)+'</span> — type it to continue<span class="kr">정답을 보고 똑같이 써 보세요</span>';var a=$('#ans');a.value='';a.className='ans bad';a.focus();say(w.w);try{var ck=document.querySelector('[data-a=check]');if(ck&&ck.getBoundingClientRect().bottom>innerHeight)ck.scrollIntoView({block:'end',behavior:'smooth'})}catch(e){}}
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='ans')setTimeout(function(){var ck=document.querySelector('[data-a=check],[data-a=tnext]');if(ck&&ck.getBoundingClientRect().bottom>innerHeight)ck.scrollIntoView({block:'end'})},30)});
@@ -632,7 +775,6 @@ function checkS(){var w=W[P.q[0]],a=$('#ans'),v=fixAns(),m=$('#msg');
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
 function test(sub){T={pool:sub||range(W.length),part:!!sub};var n=T.pool.length,opts=[5,10,20,n].filter(function(x,i,a){return x<=n&&a.indexOf(x)===i});var nm='',br='',sg='',cl='';try{nm=localStorage.getItem('ne-name')||'';br=localStorage.getItem('ne-branch')||'';sg=localStorage.getItem('ne-stage')||'';cl=localStorage.getItem('ne-cls')||''}catch(e){}
  $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk" style="width:22px;min-height:22px"> Also show the Korean meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: '+(lkCanFs()?'the test opens in full screen. ':'')+'Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>';teSync()}
-var HWL=null;
 function teSync(){var p=document.getElementById('tp'),e=document.getElementById('te'),n=document.getElementById('ten');if(!p||!e)return;if(!p.checked){e.checked=true;e.disabled=true}else{if(e.disabled)e.checked=!!e._u;e.disabled=false}if(n)n.style.display=p.checked?'none':''}
 document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.id==='tp')teSync();if(t.id==='te'&&!t.disabled)t._u=t.checked});
 
@@ -640,20 +782,27 @@ function dfh(v,word){var d='';for(var i=0;i<word.length;i++){var u=v.charAt(i);d
 function tkOn(){try{return localStorage.getItem('ne-tk')!=='0'}catch(e){return true}}
 function meanT(w,k){return w.en?'<div class="ko tq">'+esc(w.en)+'</div>'+(k&&w.ko?'<div class="en">'+esc(w.ko)+'</div>':''):mean(w,false)}
 function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
+ if(last&&lock)return result();
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
- $('#st').innerHTML=(T.ch?'<div class="chon">&#127942; 100점 도전 중</div>':'')+'<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+meanT(w,T.showKo)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row"><button class="tstop" data-a="tstop">&#9632; Stop Test</button>'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?(last?'See score':'Next'):'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b></p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
-function result(){var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
+ $('#st').innerHTML=(T.ch?'<div class="chon">&#127942; 100점 도전 중</div>':'')+'<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+meanT(w,T.showKo)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row"><button class="tstop" data-a="tstop">&#9632; Stop Test</button>'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?'Next':last?'Check & finish':'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b>'+(last?(delivery?'<br>마지막 답을 확정하면 바로 제출돼요.':'<br>연습 파일 · 점수 미전송'):'')+'</p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
+function result(){if(T.finished)return;T.finished=true;var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
  T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();if(!T.part&&T.o.length===W.length)try{var bk=bestKey(),b=localStorage.getItem(bk);if(b===null||b===''||+b<sc)localStorage.setItem(bk,String(sc))}catch(e){}
- awStop();lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div>'+(T.part||T.o.length<W.length?'<div class="nb">'+(T.part?'Missed-words retest':T.o.length+' of '+W.length+' words')+' · Best에는 전체 단어 시험만 반영돼요</div>':'')+'<div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div></div>'+'<div class="row" style="margin-top:12px">'+(sc<100?'<button class="pri" data-a="t100">&#127942; 100점 도전</button>':'')+(miss.length?'<button class="acc" data-a="tmissp">Practice missed words</button><button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';if(sc===100)cele(T.ch,T.part);else chAsk();sendHW(sc,ok)}
+ awStop();var job=submitScore(sc,ok);lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div>'+(T.part||T.o.length<W.length?'<div class="nb">'+(T.part?'Missed-words retest':T.o.length+' of '+W.length+' words')+' · Best에는 전체 단어 시험만 반영돼요</div>':'')+'<div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div><div id="submission"></div></div>'+'<div class="row" style="margin-top:12px">'+(sc<100?'<button class="pri" data-a="t100">&#127942; 100점 도전</button>':'')+(miss.length?'<button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';var status=$('#submission'),attempt=T;
+ if(job)job.mount(status,function(){
+   if(sc===100 && T===attempt && status.isConnected)cele(attempt.ch,attempt.part)
+ });
+ else status.textContent='연습 파일 · 점수 미전송';
+ if(sc<100)chAsk(job,status);
+}
 function tsAsk(){chClose();var o=document.createElement('div');o.id='chov';o.className='chov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML='<div class="tsbox"><b style="font-size:20px">Stop the test?</b><div>Your answers will not be saved and no score is sent.<span style="display:block;margin-top:4px;font-size:14px;opacity:.8">시험을 멈추면 답과 점수가 저장되지 않아요.</span></div><div class="row" style="justify-content:center"><button data-a="tstopno">Keep going</button><button class="tstop" data-a="tstopok">Stop test</button></div></div>';
  o.addEventListener('click',function(e){if(e.target===o)chClose()});document.body.appendChild(o);var y=o.querySelector('[data-a=tstopno]');if(y)y.focus()}
 function chClose(){var o=document.getElementById('chov');if(o&&o.parentNode)o.parentNode.removeChild(o)}
-function chAsk(){setTimeout(function(){if(!document.querySelector('.score')||document.getElementById('chov'))return;var o=document.createElement('div');o.id='chov';o.className='chov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+function chAsk(job,status){setTimeout(function(){if(!status.isConnected||document.getElementById('chov'))return;var o=document.createElement('div');o.id='chov';o.className='chov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML='<div class="ch100"><div class="chi">&#127942;</div><b>'+(T.ch?'한 번 더 100점 도전 할래?':'100점 도전 할래?')+'</b><span>'+(function(n){return 'Take only the '+n+' word'+(n===1?'':'s')+' you missed again.'})((T.miss||[]).length||T.o.length)+'</span><div class="row"><button data-a="t100no">Not now</button><button class="pri" data-a="t100">Yes</button></div></div>';
- o.addEventListener('click',function(e){if(e.target===o)chClose()});document.body.appendChild(o);var y=o.querySelector('[data-a=t100]');if(y)y.focus()},700)}
+ o.addEventListener('click',function(e){if(e.target===o)chClose()});document.body.appendChild(o);if(job){var m=document.createElement('div');o.firstChild.appendChild(m);job.mount(m)}var y=o.querySelector('[data-a=t100]');if(y)y.focus()},700)}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('chov'))chClose()});
-function cele(ch,pt){chClose();var x=document.createElement('div');x.id='chov';x.className='chov';x.setAttribute('role','dialog');x.setAttribute('aria-modal','true');x.innerHTML='<div class="c100">'+'<div class="c100i">&#127942;</div><b>'+(pt?'틀린 단어 모두 정답!':ch?'100점 도전 성공!':'100점! 완벽해요!')+'</b><span>'+(pt?'All your missed words are right now.':ch?'You got every missed word right!':'Perfect score — amazing work!')+'</span><button class="pri" data-a="t100no">OK</button>'+'</div>';x.addEventListener('click',function(e){if(e.target===x)chClose()});document.body.appendChild(x);var ok=x.querySelector('[data-a=t100no]');if(ok)ok.focus();
+function cele(ch,pt){chClose();var x=document.createElement('div');x.id='chov';x.className='chov';x.setAttribute('role','dialog');x.setAttribute('aria-modal','true');x.innerHTML='<div class="c100">'+'<div class="c100i">&#127942;</div><b>'+(pt?'틀린 단어 모두 정답!':ch?'100점 도전 성공!':'100점! 완벽해요!')+'</b><span>'+(pt?'All your missed words are right now.':ch?'You got every missed word right!':'Perfect score — amazing work!')+'</span><div>✓ 저장 완료 · Score saved</div><button class="pri" data-a="t100no">OK</button>'+'</div>';x.addEventListener('click',function(e){if(e.target===x)chClose()});document.body.appendChild(x);var ok=x.querySelector('[data-a=t100no]');if(ok)ok.focus();
  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
  var w=document.createElement('div'),cs=['#5b2d90','#a778e6','#2fb344','#ffc83d','#ff6b6b','#4dabf7'],h='';w.className='cf';for(var i=0;i<60;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cs[i%6]+';--dx:'+Math.round(Math.random()*160-80)+'px;animation-delay:'+(Math.random()*.6).toFixed(2)+'s;animation-duration:'+(2.2+Math.random()*1.4).toFixed(2)+'s"></i>';w.innerHTML=h;document.body.appendChild(w);setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w)},4400)}
 
@@ -689,30 +838,34 @@ var AWL=0,AWT=Date.now();function awIos(t,stay){var n=Date.now();if(!AW.on||AW.t
 var AWR=Date.now();(function awRaf(){var n=Date.now();if(n-AWR>1000&&lkIOS())awIos(AWR);AWR=n;try{requestAnimationFrame(awRaf)}catch(e){}})();
 setInterval(function(){var n=Date.now(),g=n-AWT;AWT=n;if(g>1000&&lkIOS())awIos(n-g)},250);window.addEventListener('pageshow',function(e){if(e.persisted&&lkIOS())awIos(AWT)});
 window.addEventListener('blur',awBlur);var AWB=0;window.addEventListener('focus',function(){clearTimeout(AWG);if(AWB){var t=AWB;AWB=0;if(lkIOS()&&Date.now()-t>=400)awIos(t)}awBack()});
-function sendHW(sc,ok){var u=D.hw;if(typeof u!=='string'||u.indexOf('https://script.google.com/')!==0)return;var box=document.querySelector('.score');if(!box)return;var m=document.createElement('div');m.style.cssText='opacity:.9;font-size:14px;margin-top:6px';m.textContent='Sending your score to the teacher…';box.appendChild(m);
- try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:D.title||'',score:sc,ok:ok,total:T.o.length,mode:(T.noPic?'No pictures':'With pictures')+(T.part?' · Missed words retest':T.o.length<W.length?' · '+T.o.length+' of '+W.length+' words':'')+(T.ch?' · 100 challenge':''),left:AW.n,away:Math.round(AW.ms/1000)})}).then(function(){m.textContent='Score sent to your teacher.'},function(){HWL=[sc,ok];m.innerHTML='Could not send the score. Check your internet connection.<span class="kr">점수를 보내지 못했어요. 인터넷 연결을 확인하고 다시 보내 주세요.</span><button class="hwre" data-a="hwre">Send again</button>'})}catch(e){m.textContent='Could not send the score.'}}
+function submitScore(sc,ok){
+ if(!delivery)return null;
+ return delivery.submit({branch:T.branch,stage:T.stage,cls:T.cls,name:T.name,set:D.title,score:sc,ok:ok,total:T.o.length,
+   mode:(T.noPic?'No pictures':'With pictures')+(T.part?' · Missed words retest':T.o.length<W.length?' · '+T.o.length+' of '+W.length+' words':'')+(T.ch?' · 100 challenge':''),
+   left:AW.n,away:Math.round(AW.ms/1000)});
+}
 function act(a,b){
+ if(delivery && (a==='t100'||a==='tmisst'||a==='gotest'||b&&b.hasAttribute('data-m')))setTimeout(delivery.refresh,0);
  if(b&&b.getAttribute('data-m')){chClose();AW.on=false;mode=b.getAttribute('data-m');shell();return}
  switch(a){
  case'sayw':say(W[+b.getAttribute('data-i')].w);break;case'say':say(W[C.o[C.i]].w);break;case'sayq':say(W[P.q[0]].w);break;
  case'next':C.i=(C.i+1)%W.length;C.f=false;drawC();break;case'prev':C.i=(C.i-1+W.length)%W.length;C.f=false;drawC();break;
  case'shuf':C.o=shuffle(C.o);C.i=0;C.f=false;drawC();break;
  case'check':checkS();break;case'idk':if(!P.copy)wrongS('',W[P.q[0]]);break;
- case'sp':mode='spell';shell();break;case'spmiss':var m=Object.keys(P.miss).map(Number);mode='spell';shell();spell(m);break;
+ case'sp':mode='spell';shell();break;
  case'gotest':mode='test';shell();break;
  case'tmechg':{var tf=document.getElementById('tmef'),tm=document.querySelector('.tme');if(tf)tf.hidden=false;if(tm)tm.hidden=true;var tn=document.getElementById('tn');if(tn)tn.focus();break}
-  case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showKo=!!($('#tk')&&$('#tk').checked);try{localStorage.setItem('ne-tk',T.showKo?'1':'0')}catch(e){}T.ch=0;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();break;
+  case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showKo=!!($('#tk')&&$('#tk').checked);try{localStorage.setItem('ne-tk',T.showKo?'1':'0')}catch(e){}T.ch=0;T.finished=false;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();break;
  case'tstop':tsAsk();break;
  case'tstopno':chClose();var tae=document.getElementById('ans');if(tae&&!tae.disabled)tae.focus();break;
  case'tstopok':chClose();awStop();lkStop();test(T.part?T.pool:null);try{window.scrollTo(0,0)}catch(e){}break;
  case'tidk':T.idk[T.i]=1;T.a[T.i]='';drawQ();say(W[T.o[T.i]].w);break;
  case'tnext':if(T.idk[T.i]||T.chk[T.i]){T.i++;drawQ();break}var tv=fixAns();if(!tv.trim()){var qm=document.getElementById('qm');if(qm)qm.textContent="Type your answer, or tap I don't know";break}T.a[T.i]=tv;T.chk[T.i]=1;drawQ();say(W[T.o[T.i]].w);break;
  case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=fixAns();T.i--;drawQ();break;
- case't100':chClose();T.o=shuffle((T.miss&&T.miss.length?T.miss:T.o).slice());T.ch=1;T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();try{window.scrollTo(0,0)}catch(e){}break;
+ case't100':chClose();T.o=shuffle((T.miss&&T.miss.length?T.miss:T.o).slice());T.ch=1;T.finished=false;T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();try{window.scrollTo(0,0)}catch(e){}break;
  case't100no':chClose();break;
  case'side':MF=!MF;C.f=false;try{localStorage.setItem('ne-mf',MF?'1':'')}catch(e){}drawC();break;
- case'hwre':var hm=b.parentNode;if(hm&&hm.parentNode)hm.parentNode.removeChild(hm);if(HWL)sendHW(HWL[0],HWL[1]);break;
- case'tmissp':var mm=T.miss;mode='spell';shell();spell(mm);break;case'tmisst':var mt=T.miss;mode='test';shell();test(mt);break;
+ case'tmisst':var mt=T.miss;mode='test';shell();test(mt);break;
  }}
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='slow'){SLOW=e.target.checked;try{localStorage.setItem('ne-slow',SLOW?'1':'')}catch(x){}}});
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled){act(b.getAttribute('data-a'),b);return}var f=e.target.closest('#fc');if(f){flipC()}});
@@ -778,6 +931,148 @@ async function say(text){
 /* ---------- server (Apps Script) ---------- */
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzEEc3QUF84JMmHBnhNAr5TIeeYkAScR8gtYtbsUCCPGnrAc0o1hrnaLcsmyQoT7JKc/exec';
 const apiErrMsg=c=>({bad_password:'Wrong password.',locked:'Too many wrong passwords. Wait 10 minutes and try again.',network:'Could not reach the server. Check your internet connection.',too_short:'Use at least 4 characters.',not_found:'Not found.',server:'The server had a problem. Please try again.'})[c]||'Something went wrong. Please try again.';
+// One immutable submission per completed attempt. No passwords or answers are queued.
+// Only the current tab can restore unconfirmed scores, for at most 30 minutes.
+function createScoreDelivery(url) {
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url || '')) return null;
+  var prefix = 'ne-pending-14:' + url.split('/')[5] + ':';
+  var pending = new Map(), notice, limit = 1800000;
+  function remember(job) {
+    try { sessionStorage.setItem(prefix+job.data.id,JSON.stringify(job.data));job.stored=true; } catch (e) {}
+  }
+  function forget(job) {
+    clearTimeout(job.expiry);
+    try { sessionStorage.removeItem(prefix+job.data.id); } catch (e) {}
+  }
+  function updateNotice() {
+    var others = Array.from(pending.values()).filter(function(j){
+      return !j.views.some(function(n){return n.isConnected && n.ownerDocument.defaultView});
+    });
+    if (!notice && !others.length) return;
+    if (!notice) {
+      notice = document.createElement('aside');
+      notice.setAttribute('role','status');
+      notice.style.cssText='padding:9px;text-align:center;background:#fff0cb;color:#533602;font-weight:700';
+      document.body.insertBefore(notice,document.body.firstChild);
+    }
+    notice.hidden = !others.length;
+    notice.textContent = others.length ? '이전 시험 저장 미확인 '+others.length+'건 · 탭을 닫기 전에 선생님께 알려 주세요. ' : '';
+    if (others.some(function(j){return !j.busy && !j.review})) {
+      var b=document.createElement('button'); b.textContent='다시 보내기';
+      b.onclick=function(){others.forEach(function(j){send(j,true)})};
+      notice.appendChild(b);
+    }
+  }
+  function paint(job) {
+    job.views=job.views.filter(function(n){return n.isConnected && n.ownerDocument.defaultView});
+    job.views.forEach(function(n){
+      n.dataset.state=job.state;
+      n.textContent=job.message;
+      if (!job.busy && !job.saved && !job.review) {
+        var button=n.ownerDocument.createElement('button');
+        button.className='hwre';button.textContent='Send again · 다시 보내기';
+        button.onclick=function(){send(job,true)};
+        n.appendChild(button);
+      }
+    });
+    updateNotice();
+  }
+  function show(job,state,message) {
+    job.state=state;job.message=message;paint(job);
+  }
+  function make(data) {
+    var job={data:Object.freeze(data),views:[],tries:0,busy:false};
+    pending.set(data.id,job);
+    job.expiry=setTimeout(function(){
+      if(job.saved)return;
+      forget(job);job.review=true;clearTimeout(job.timer);
+      show(job,'review','저장 미확인 · 자동 전송 시간이 지났습니다. 선생님께 보여 주세요.');
+    }, Math.max(1,limit-(Date.now()-data.finishedAt)));
+    job.mount=function(el,onSaved){
+      if(!el)return;
+      el.setAttribute('role','status');
+      el.style.cssText='display:block;font-size:15px;font-weight:750;line-height:1.45;margin:8px auto;overflow-wrap:anywhere';
+      job.views.push(el);
+      if(onSaved)job.onSaved=onSaved;
+      paint(job);
+    };
+    return job;
+  }
+  function send(job,retry) {
+    if(job.busy || job.saved || job.review)return;
+    clearTimeout(job.timer);
+    job.busy=true;
+    job.tries++;
+    var data=job.data, ctrl=window.AbortController?new AbortController():null;
+    var slow=setTimeout(function(){show(job,'waiting','저장 확인 중 · 탭을 닫지 마세요.')},3500);
+    var timeout=setTimeout(function(){if(ctrl)ctrl.abort()},18000);
+    async function deliver(){
+      try {
+        var response=await fetch(url,{method:'POST',mode:'cors',credentials:'omit',keepalive:true,
+          headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctrl?ctrl.signal:undefined,
+          body:'NE14:'+JSON.stringify(Object.assign({},data,{retry:retry}))});
+        if(!response.ok)throw Error('http');
+        var result=await response.json();
+        if(result && result.ok===true && result.id===data.id){
+          job.saved=true;
+          pending.delete(data.id);forget(job);
+          show(job,'saved','✓ Score saved · 선생님 기록에 저장 완료');
+          if(job.onSaved){try{job.onSaved()}catch(e){}}
+          return;
+        }
+        if(result && ['review_time','id_conflict','invalid_score','column_in_use','sheet_changed'].indexOf(result.error)>=0){
+          job.review=true;forget(job);
+          show(job,'review',result.error==='review_time'?'수업 시간 변경 · 저장 미확인. 선생님께 보여 주세요.':'저장 미확인 · 선생님께 보여 주세요. ('+result.error+')');
+          return;
+        }
+        if(result && result.error==='bad_request'){
+          show(job,'upgrade','저장 미확인 · 선생님께 서버 업데이트를 요청한 뒤 다시 보내세요.');
+          return;
+        }
+        throw Error('not confirmed');
+      }catch(e){
+        if(job.review)return;
+        show(job,'failed',job.stored?'저장 미확인 · 연결을 확인하고 이 탭을 열어 두세요.':'저장 미확인 · 화면을 유지하고 다시 보내세요.');
+        if(job.tries<4 && navigator.onLine!==false){
+          job.timer=setTimeout(function(){send(job,true)},[1800,5000,12000][job.tries-1]+Math.random()*600);
+        }
+      }finally{
+        clearTimeout(slow);clearTimeout(timeout);job.busy=false;paint(job);
+      }
+    }
+    job.state='sending';job.message='Saving… · 저장 중입니다. 탭을 닫지 마세요.';
+    deliver();
+    paint(job);
+  }
+  function submit(fields) {
+    var id=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(n){return ('0'+n.toString(16)).slice(-2)}).join('');
+    var job=make(Object.assign({},fields,{id:id,finishedAt:Date.now()}));
+    remember(job);
+    send(job,false);
+    return job;
+  }
+  function resume(){
+    pending.forEach(function(job){if(job.state==='failed')send(job,true)});
+    updateNotice();
+  }
+  window.addEventListener('online',resume);
+  window.addEventListener('pageshow',function(e){if(e.persisted)resume()});
+  window.addEventListener('beforeunload',function(e){
+    if(Array.from(pending.values()).some(function(j){return !j.review})){e.preventDefault();e.returnValue=''}
+  });
+  try {
+    Object.keys(sessionStorage).filter(function(k){return k.indexOf(prefix)===0}).forEach(function(k){
+      var d;try { d=JSON.parse(sessionStorage.getItem(k)); }catch(e){sessionStorage.removeItem(k);return}
+      if(!d || k!==prefix+d.id || !Number.isFinite(d.finishedAt) || Math.abs(Date.now()-d.finishedAt)>limit){
+        sessionStorage.removeItem(k);return;
+      }
+      var restored=make(d);restored.stored=true;send(restored,true);
+    });
+  }catch(e){}
+  return {submit:submit,refresh:updateNotice};
+}
+
+const delivery=createScoreDelivery(SCRIPT_URL);
 async function api(action,data){
   let r,j;
   try{r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,pw:S.pw||''},data||{}))})}catch{throw{code:'network'}}
@@ -1408,13 +1703,13 @@ function drawCard(){
 
 /* spelling practice */
 let P={};
-function spell(sub){const idx=sub||S.set.words.map((_,i)=>i);P={q:shuffle(idx),total:idx.length,done:0,phase:'ask',miss:new Set()};drawSpell()}
+function spell(){const idx=S.set.words.map((_,i)=>i);P={q:shuffle(idx),total:idx.length,done:0,phase:'ask',miss:new Set()};drawSpell()}
 function drawSpell(){
   const st=$('#stage');
-  if(!P.q.length){const sc=Math.round((P.total-P.miss.size)/P.total*100);T.miss=[...P.miss];
-    st.innerHTML=`<div class="score"><div>Spelling practice complete · Correct on first try: ${P.total-P.miss.size} / ${P.total}</div><b><span class="y">${sc}</span></b><div>Score (out of 100)</div>
+  if(!P.q.length){const sc=Math.round((P.total-P.miss.size)/P.total*100);
+    st.innerHTML=`<div class="score"><div>Spelling practice complete · 연습 전용 (점수 미전송) · Correct on first try: ${P.total-P.miss.size} / ${P.total}</div><b><span class="y">${sc}</span></b><div>Score (out of 100)</div>
     ${P.miss.size?`<p>Missed or "I don't know": <span class="en">${[...P.miss].map(k=>esc(S.set.words[k].w)).join(', ')}</span></p>`:'<p>You got every word right on the first try!</p>'}
-    <div class="row" style="justify-content:center">${P.miss.size?'<button class="acc" data-a="retrywrong">Practice missed words</button>':''}<button data-a="mode" data-m="spell">Start over</button><button data-a="mode" data-m="test">Take the test</button></div></div>`;return}
+    <div class="row" style="justify-content:center"><button data-a="mode" data-m="spell">Start over</button><button data-a="mode" data-m="test">Take the test</button></div></div>`;return}
   const w=S.set.words[P.q[0]];
   st.innerHTML=`<div class="prog"><i style="width:${P.done/P.total*100}%"></i></div>
   <div class="q">${img(w.img)?`<div class="pic">${med(w.img)}</div>`:''}
@@ -1449,7 +1744,7 @@ function wrong(v,w){
 /* test */
 let T={};
 function test(sub){
-  T={pool:sub||S.set.words.map((_,i)=>i)};
+  T={part:!!sub,pool:sub||S.set.words.map((_,i)=>i)};
   const n=T.pool.length;
   $('#stage').innerHTML=`<div class="q" style="align-items:stretch;text-align:left">
   <h3 style="margin:0;font-size:24px">Spelling Test</h3>
@@ -1477,6 +1772,7 @@ const diffHtml=(v,word)=>[...word].map((c,i)=>{const u=v[i]??'';return`<span cla
 function drawQ(){
   if(T.i>=T.order.length)return result();
   const w=S.set.words[T.order[T.i]],k=T.idk.has(T.i),c=T.chk.has(T.i),a=T.ans[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.order.length-1;
+  if(last&&lock)return result();
   const fb=k?`<div class="msg bad">Answer: <span class="en" style="font-size:24px">${esc(w.w)}</span> · marked wrong</div>`
     :c?(g?'<div class="msg ok">Correct!</div>':`<div class="diff"><div class="note">Your answer</div>${diffHtml(a,w.w)}</div><div class="msg bad">Answer: <span class="en" style="font-size:24px">${esc(w.w)}</span></div>`)
     :'<div class="msg"></div>';
@@ -1485,22 +1781,25 @@ function drawQ(){
   ${w.en?`<div class="ko tq">${esc(w.en)}</div>${T.showKo&&w.ko?`<div class="enm en">${esc(w.ko)}</div>`:''}`:meanHtml(w,false)}
   <input class="ans${lock?(c&&g?' ok':' bad'):''}" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling" enterkeyhint="done" ${lock?'disabled':''}>
   ${fb}
-  <div class="row" style="justify-content:center"><button class="tebtn" data-a="tstop">■ Stop Test</button>${lock?'':'<button data-a="tidk">I don\'t know</button>'}<button class="pri" data-a="tnext">${lock?(last?'See score':'Next'):'Check'}</button></div></div>
-  <p class="cnt" style="text-align:center">${T.i+1} / ${T.order.length}</p>`;
+  <div class="row" style="justify-content:center"><button class="tebtn" data-a="tstop">■ Stop Test</button>${lock?'':'<button data-a="tidk">I don\'t know</button>'}<button class="pri" data-a="tnext">${lock?'Next':last?'Check & finish':'Check'}</button></div></div>
+  <p class="cnt" style="text-align:center">${T.i+1} / ${T.order.length}${last?"<br>마지막 답을 확정하면 바로 제출돼요.":""}</p>`;
   const el=$('#ans');el.value=k?'':a;if(lock)$('[data-a=tnext]').focus();else el.focus();
 }
 function result(){
+  if(T.finished)return;T.finished=true;
   const rows=T.order.map((k,i)=>({w:S.set.words[k],a:T.idk.has(i)?'':(T.ans[i]||''),k,idk:T.idk.has(i)}));
   const ok=rows.filter(r=>norm(r.a)===norm(r.w.w));
   const sc=Math.round(ok.length/rows.length*100);
   const prev=bestOf(S.set.id);if(prev==null||sc>prev)ls.set('best:'+S.set.id,sc);
-  Promise.resolve().then(()=>recordScore({t:Date.now(),branch:T.branch||'',stage:T.stage||'',cls:T.cls||'',name:T.name||'',set:S.set.title,setId:String(S.set.id),score:sc,ok:ok.length,total:rows.length,noPic:!!T.noPic}));
+  const job=delivery.submit({branch:T.branch,stage:T.stage,cls:T.cls,name:T.name,set:S.set.title,
+    score:sc,ok:ok.length,total:rows.length,mode:(T.noPic?'No pictures':'With pictures')+(T.part?' · Missed words retest':'')});
   const miss=rows.filter(r=>norm(r.a)!==norm(r.w.w)).map(r=>r.k);T.miss=miss;
   const d=new Date();
   $('#stage').innerHTML=`<div class="score"><div>${esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))}${T.name?' · ':''}${esc(S.set.title)}</div><b><span class="y">${sc}</span></b><div>Score (out of 100)</div>
   <div>${ok.length} of ${rows.length} correct · ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div><div id="recmsg" style="opacity:.85;font-size:14px"></div></div>
-  <div class="row" style="justify-content:center;margin-top:14px">${miss.length?(S.testOnly?'':'<button class="acc" data-a="retrywrong">Practice missed words</button>')+'<button data-a="testwrong">Retest missed words</button>':''}<button class="pri" data-a="mode" data-m="test">New test</button></div>
+  <div class="row" style="justify-content:center;margin-top:14px">${miss.length?'<button data-a="testwrong">Retest missed words</button>':''}<button class="pri" data-a="mode" data-m="test">New test</button></div>
   <table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>${rows.map(r=>{const g=norm(r.a)===norm(r.w.w);return`<tr><td>${esc(r.w.ko||r.w.en)}</td><td class="en ${g?'right':(r.idk||!r.a?'wrong':'diff sm')}">${g||r.idk||!r.a?esc(r.idk?'(I don\'t know)':r.a||'(blank)'):diffHtml(r.a,r.w.w)}</td><td class="en"><b>${esc(r.w.w)}</b></td></tr>`}).join('')}</tbody></table>`;
+  job.mount(document.getElementById("recmsg"));
 }
 
 /* editor */
@@ -1991,8 +2290,7 @@ async function act(a,b){
   case'tidk':T.idk.add(T.i);T.ans[T.i]='';drawQ();say(S.set.words[T.order[T.i]].w);break;
   case'tnext':{if(T.idk.has(T.i)||T.chk.has(T.i)){T.i++;drawQ();break}const v=$('#ans').value;if(!v.trim()){toast("Type your answer, or tap I don't know");break}T.ans[T.i]=v;T.chk.add(T.i);drawQ();say(S.set.words[T.order[T.i]].w);break}
   case'tprev':if(!T.idk.has(T.i)&&!T.chk.has(T.i))T.ans[T.i]=$('#ans').value;T.i--;drawQ();break;
-  case'retrywrong':S.mode='spell';study();spell(T.miss);break;
-  case'testwrong':S.mode='test';study();test(T.miss);break;
+  case'testwrong':test(T.miss);break;
   case'new':if(!S.canEdit){S.after='new';loginModal();break}edit();break;
   case'edit':edit(id);break;
   case'import':openModal(`<h3 style="margin:0">Import a set</h3>
