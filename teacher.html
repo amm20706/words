@@ -443,7 +443,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-28 DT</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-28 DU</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -1665,7 +1665,165 @@ function qfRows(q){
 // One block for each branch, in the order 대치, 압구정: side by side when there is room for both, otherwise one below the other.
 // Every line has its row, the same in each block: Score log first, then the stages as they come, Weekly scores before Points.
 // So a branch without one of the lines leaves that row empty instead of moving its other lines up.
+// DU. Stages in the order of the school, and their names on the page ("PREP" is kept by the server, "Prep" is shown).
+const QFG=['PREP','S1','S2','S3'],qfG=g=>String(g).toUpperCase()==='PREP'?'Prep':String(g);
+const qfSort=a=>a.slice().sort((x,y)=>(QFG.indexOf(x)<0?9:QFG.indexOf(x))-(QFG.indexOf(y)<0?9:QFG.indexOf(y)));
+const qfHead=g=>String(g).toUpperCase()==='PREP'?'Prep':'Stage '+String(g).slice(1);
+// How far a stage is set up. ok: every file is in use this week · wait: a file starts in a later week ·
+// part / none: a file is missing · bad: a saved choice cannot be read.
+function qfState(q){
+  const ks=q.weekly?['raw','points']:['points'];
+  if(ks.some(k=>q[k]&&q[k].damaged))return'bad';
+  const n=ks.filter(k=>q[k]).length;
+  return n===ks.length?'ok':ks.some(k=>!q[k]&&q.wait&&q.wait[k])?'wait':n?'part':'none';
+}
+const QFS={ok:['✓','files chosen'],part:['1/2','one file is still missing'],none:['–','no file yet'],wait:['⚠','no file this week'],bad:['⚠','a saved choice cannot be read']};
+const qfKept=()=>{const o=S.qfg||(S.qfg=ls.get('qf:g',null));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}};
+// The stage whose lines are shown for a branch: the one pressed last, a stage that needs attention, the stage of the Score log filter, S3.
+function qfStageOf(b,list){
+  const has=g=>list.some(q=>q.stage===g),kept=qfKept()[b];
+  if(typeof kept==='string'&&has(kept))return kept;
+  const bad=list.find(q=>qfState(q)==='bad');if(bad)return bad.stage;
+  const f=String(S.scoreStage||'').toUpperCase();if(f&&has(f))return f;
+  return has('S3')?'S3':list[0].stage;
+}
 function scFiles(){
+  const ends=S.sv>=15?(S.qfiles||[]):[];
+  if(new Set(ends.map(q=>q.stage)).size<2)return scFiles1();
+  const blocks=[...new Set(['대치','압구정',...ends.map(q=>q.branch)])].map(b=>{
+    const list=qfSort([...new Set(ends.filter(q=>q.branch===b).map(q=>q.stage))]).map(g=>ends.find(q=>q.branch===b&&q.stage===g));
+    const x=(S.sheets||{})[b],pick=`<button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick" data-b="${esc(b)}">Change file</button>`;
+    const log=b==='대치'||b==='압구정'?scLine(`data-sc="${esc(b)}"`,`${b} scores are recorded to ${x?x.title:'a new file, made at the first score'}`,'Score log',
+      x?scRest('',`<a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit" target="_blank" rel="noopener" title="${esc(x.title)}" style="padding:7px 3px">Open</a>`,pick):scRest('new file at the first score',pick))(1):'';
+    let end='';
+    if(list.length){
+      const cur=qfStageOf(b,list),q=list.find(v=>v.stage===cur),rows=qfRows(q);
+      const chips=list.map(v=>{const st=qfState(v),on=v.stage===cur,warn=st==='bad'||st==='wait';
+        return`<button class="ghost" data-a="qfstage" data-b="${esc(b)}" data-g="${esc(v.stage)}" data-st="${st}" aria-pressed="${on}" title="${esc(b+' '+qfG(v.stage)+' · '+QFS[st][1])}" style="min-height:32px;padding:0 8px;border-radius:16px;border:${on?'2px solid var(--p)':'1px solid '+(warn?'var(--bad)':'var(--line)')};background:${on?'rgba(103,58,183,.14)':'transparent'};color:${warn?'var(--bad)':'var(--ink)'};font-weight:${on?700:500};white-space:nowrap">${esc(qfG(v.stage))} <span style="font-size:12px;font-weight:700;color:${st==='ok'?'var(--ok)':warn?'var(--bad)':'inherit'}">${QFS[st][0]}</span></button>`}).join('');
+      const many=list.length>1?`<button class="ghost" data-a="qmopen" data-b="${esc(b)}" title="One file with a tab for each stage: link them together" style="min-height:32px;padding:0 6px;color:var(--p);white-space:nowrap">Link several stages</button>`:'';
+      end=`<b class="note" style="grid-row:2;${SCF.label}">Test end</b><span data-qfchips style="grid-row:2;grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;min-width:0">${chips}${many}</span>
+        <div data-qfg="${esc(b)} ${esc(cur)}" style="display:contents"><b class="note" style="grid-row:3/span 2;${SCF.label};align-self:start;margin-top:4px;color:var(--ink)">${esc(qfG(cur))}</b>${rows.map((r,i)=>r.html(3+i)).join('')}</div>`;
+    }
+    return`<div data-scb="${esc(b)}" style="display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-row:span 4;grid-template-rows:subgrid;gap:8px 10px;align-items:baseline;align-content:start;min-width:0;margin-bottom:8px;padding-left:12px;border-left:2px solid rgba(118,118,128,.4)"><b class="note" data-scn style="grid-row:1;${SCF.label};color:var(--ink);font-size:15px">${esc(b)}</b>${log}${end}</div>`});
+  return`<div id="scfiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 28px;max-width:960px;overflow-wrap:anywhere">${blocks.join('')}</div>`;
+}
+// DU. One file, several stages. The tabs of the file are matched to the stages by their names; every chosen tab is
+// checked by the server for its own stage before it can be kept. Nothing is kept until "Use these tabs".
+function qmGuess(g,tabs){
+  const n=/^S(\d)$/.exec(g),name=t=>String(t.name).trim().replace(/\s+/g,' ');
+  const res=g==='PREP'?[/^(stage )?prep$/i,/prep/i]:n?[new RegExp('^stage ?'+n[1]+'$','i'),new RegExp('(^|[^a-z0-9])(stage ?|s)'+n[1]+'([^0-9]|$)','i')]:[];
+  for(const re of res){const hit=tabs.filter(t=>re.test(name(t)));if(hit.length===1)return String(hit[0].gid);if(hit.length>1)return''}
+  return'';
+}
+const qmDup=(me,g)=>me.rows[g].gid!==''&&me.list.some(o=>o!==g&&me.rows[o].gid===me.rows[g].gid);
+const qmPart=t=>qfCls(t.missing).concat(qfCls(t.twice));
+const qmOk=(me,g)=>{const r=me.rows[g],t=r&&r.res&&r.res.tab;return!!t&&t.ok&&!r.busy&&!r.saved&&!qmDup(me,g)&&!qmPart(t).length};
+function qmSay(me,g){
+  const r=me.rows[g],bad=x=>`<span style="color:var(--bad)">${x}</span>`;
+  if(r.saved)return'<span style="color:var(--ok)"><b>✓ Saved.</b></span>';
+  if(r.gid==='')return r.used?'A file is already linked. Choose a tab only to change it.':'';
+  if(r.busy)return'Checking…';
+  if(qmDup(me,g))return bad('✕ This tab is chosen for another stage too. One tab holds one stage.');
+  if(r.err)return bad('✕ '+esc(r.err));
+  const j=r.res,t=j&&j.tab;if(!t)return'';
+  if(t.ok){
+    if(qmPart(t).length)return bad(`⚠ Only some classes can be recorded here (found ${esc(t.classes.join(', '))}). To use it anyway, press “Change file” on the ${esc(qfG(g))} line instead.`);
+    const size=me.k==='raw'?`${esc(String(t.weeks))} ${t.weeks===1?'week':'weeks'} (${esc(qfLab(t.first))}${t.weeks>1?' … '+esc(qfLab(t.last)):''}) · year ${esc(String(t.year))}`:`${esc(String(t.students))} ${t.students===1?'student':'students'}`;
+    return`<span style="color:var(--ok)"><b>✓</b></span> ${esc(t.classes.join(', '))} · ${size} · ${j.first?`<span style="color:var(--bad)">starts with the week of ${esc(qfDay(j.from,j.monday))}</span>`:esc(qfWeek(j))}`;
+  }
+  return bad('✕ '+esc({weekly:'This is a weekly test score record, so points cannot be recorded here.',
+    classes:me.k==='raw'?'No class heading such as “Mon 3” in column B.':'No class block such as “Mon 3” with a Q column.',
+    weeks:'No week dates above the first class, or a month name is missing above the test days.',stage:(t.layout==='day'?'This tab names another stage, above the classes or between them.':'Cell B2 must say '+qfHead(g)+'.'),mixed:'This tab has test days under month names and Q or H columns together. Use a tab in one layout.',layout:'This tab is empty or too small.',
+    taken:'Already used for the Test end of another branch or stage.',future:'Every week of this tab is already over. Use “Change file” on the '+qfG(g)+' line to set the year.'}[t.problem]||'This tab cannot be used.')+' Choose another tab or “Not in this file”.');
+}
+function qmFoot(){
+  const me=S.qm,w=$('#qmwhen'),go=$('#qmgo');if(!me||!w||!go)return;
+  const ready=me.list.filter(g=>qmOk(me,g)),busy=me.list.some(g=>me.rows[g]&&me.rows[g].busy);
+  go.disabled=!ready.length||busy||me.saving||!me.file;
+  go.textContent=ready.length>1?`Use these ${ready.length} tabs`:'Use this tab';
+  w.innerHTML=me.file&&ready.length?`<b>Ready for ${esc(me.branch)} · ${esc(QF[me.k].name)}: ${esc(ready.map(qfG).join(', '))}.</b> Stages without a ✓ are left as they are.`:'';
+  const c=$('[data-a=qmcheck]');if(c){c.classList.toggle('pri',!me.file);c.style.color=me.file?'var(--ink)':''}qmMore();
+}
+// 1. Stages below the edge of the list are announced: nobody keeps a tab that was never seen.
+function qmMore(){const B=$('#qmbody'),m=$('#qmmore'),me=S.qm;if(!B||!m||!me)return;
+  const rows=[...B.querySelectorAll('[data-qmrow]')],edge=B.getBoundingClientRect().bottom;
+  const under=rows.filter(r=>r.getBoundingClientRect().bottom>edge+4).map(r=>qfG(r.dataset.qmrow));
+  m.hidden=!under.length;m.textContent=under.length?'↓ Scroll down: '+under.join(', ')+(under.length>1?' are':' is')+' below':''}
+function qmDraw(){
+  const me=S.qm,L=$('#qmlist');if(!me||!L)return;
+  if(!me.file){L.innerHTML='';return}
+  const at=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.qmtab:'';
+  L.innerHTML=`<p class="note" style="margin:0">3. File <b>${esc(me.file.title)}</b>: choose the tab of each stage. “Not in this file” leaves a stage as it is.</p>`+me.list.map(g=>{const r=me.rows[g];
+    return`<div data-qmrow="${esc(g)}" style="display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 10px;align-items:center"><b>${esc(qfG(g))}</b><select data-qmtab="${esc(g)}" aria-label="Tab for ${esc(qfG(g))}" ${me.saving||r.saved?'disabled':''}><option value="">Not in this file</option>${me.tabs.map(x=>`<option value="${esc(String(x.gid))}" ${String(x.gid)===r.gid?'selected':''}>${esc(x.name)}</option>`).join('')}</select><span></span><span class="note" data-qmres style="margin:0" aria-live="polite">${qmSay(me,g)}</span></div>`}).join('');
+  L.querySelectorAll('[data-qmtab]').forEach(sel=>{sel.onchange=()=>{if(me.saving)return;const g=sel.dataset.qmtab,r=me.rows[g];r.gid=sel.value;r.res=null;r.err='';r.busy=false;r.q=(r.q||0)+1;
+    if(r.gid==='') {qmDraw();qmFoot()}else qmRow(g,me.n)};if(at&&sel.dataset.qmtab===at)sel.focus()});
+}
+function qmStale(){const me=S.qm;if(!me||me.saving)return;me.n++;me.file=null;me.tabs=[];me.rows={};qmDraw();qmFoot();dlog('');dbusy(false);qmFoot()}
+// The check of one stage. An answer counts only for the address, the dialog and the tab it was asked for.
+async function qmRow(g,n){
+  const me=S.qm,row=me.rows[g],gid=row.gid,q=row.q=(row.q||0)+1,live=()=>S.qm===me&&me.n===n&&me.rows[g]===row&&row.q===q&&row.gid===gid&&!me.saving&&!!$('#qmurl');
+  row.res=null;row.err='';row.busy=true;qmDraw();qmFoot();
+  try{const j=await api('qFileCheck',{kind:me.k,branch:me.branch,stage:g,url:me.file.id,gid:Number(gid)});if(!live())return;row.res=j}
+  catch(e){if(!live())return;row.err=qfErr(e&&e.code)}
+  row.busy=false;qmDraw();qmFoot();
+}
+async function qmCheck(){
+  const me=S.qm;if(!me||me.saving)return;const url=(($('#qmurl')||{}).value||'').trim();if(!url){dlog(qfErr('q_link'));return}
+  const n=++me.n,live=()=>S.qm===me&&me.n===n&&!!$('#qmurl');
+  me.file=null;me.tabs=[];me.rows={};qmDraw();dbusy(true);dlog('Checking the file…');
+  try{const j=await api('qFileCheck',{kind:me.k,branch:me.branch,stage:me.list[0],url});
+    if(!live())return;
+    me.file=j.file;me.tabs=Array.isArray(j.tabs)?j.tabs:[];
+    // A stage that already has a file for this record is not matched by name: it changes only when the teacher chooses a tab for it.
+    const used=g=>{const q=(S.qfiles||[]).find(x=>x.branch===me.branch&&x.stage===g);return!!q&&!!(q[me.k]||(q.wait&&q.wait[me.k]))};
+    for(const g of me.list)me.rows[g]={gid:used(g)?'':qmGuess(g,me.tabs),res:null,err:'',busy:false,used:used(g)};
+    dbusy(false);qmDraw();qmFoot();
+    const found=me.list.filter(g=>me.rows[g].gid!=='');
+    dlog(found.length?'':'No tab name matches a stage. Choose the tabs below.');
+    for(const g of found){if(!live())return;if(me.rows[g].gid!==''&&!me.rows[g].res&&!me.rows[g].busy)await qmRow(g,n)}}
+  catch(e){if(!live())return;dbusy(false);qmFoot();dlog(qfErr(e&&e.code))}
+}
+async function qmKeep(){
+  const me=S.qm;if(!me||me.saving||!me.file)return;const file=me.file.id,kind=me.k,branch=me.branch;
+  const go=me.list.filter(g=>qmOk(me,g)).map(g=>{const t=me.rows[g].res.tab;return{g,gid:t.gid,year:kind==='raw'?t.year:undefined}});if(!go.length)return;
+  const own=()=>S.qm===me&&!!$('#qmurl'),gone=()=>{me.saving=false;if(S.qm===me&&!$('#modal').classList.contains('on'))S.driveBusy=false};
+  const lock=on=>{for(const x of document.querySelectorAll('#qmurl,#mbox [name=qmk]'))x.disabled=on};
+  me.saving=true;lock(true);qmDraw();dbusy(true);
+  const done=[],fail=[];
+  for(const{g,gid,year}of go){dlog(`Saving ${qfG(g)}… (${done.length+fail.length+1} of ${go.length})`);const r=me.rows[g];
+    try{const j=await api('qFileSet',{kind,branch,stage:g,url:file,gid,year});
+      // A dialog that is no longer on the screen sends nothing more and changes nothing on the page.
+      if(!own())return gone();
+      if(Array.isArray(j.qfiles))S.qfiles=j.qfiles;r.saved=true;done.push(g)}
+    catch(e){if(!own())return gone();r.res=null;r.err=qfErr(e&&e.code);fail.push(g)}}
+  me.saving=false;
+  const mine=own(),what=branch+' '+QF[kind].name.toLowerCase();
+  if(mine&&!fail.length){dbusy(false);closeModal();toast(what+' linked for '+done.map(qfG).join(', '))}
+  else if(mine){dbusy(false);lock(false);qmDraw();qmFoot();dlog((done.length?'Saved: '+done.map(qfG).join(', ')+'. ':'')+'Not saved: '+fail.map(qfG).join(', ')+'. See the lines below.')}
+  if(done.length)drawScores();
+}
+function qmOpen(branch){
+  const list=qfSort([...new Set((S.qfiles||[]).filter(q=>q.branch===branch).map(q=>q.stage))]);if(list.length<2)return;
+  S.qm={branch,k:'points',n:0,file:null,tabs:[],rows:{},list,saving:false};
+  openModal(`<div style="display:flex;flex-direction:column;gap:12px;min-height:0;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-wrap:anywhere">
+  <h3 style="margin:0;flex:none">Link several stages · ${esc(branch)}</h3>
+  <div id="qmbody" style="display:grid;gap:12px;align-content:start;flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <p class="note" style="margin:0">For one Google Sheets file with a tab for each stage (${esc(list.map(qfG).join(', '))}). Nothing is written into the file now.</p>
+  <div class="row" role="radiogroup" aria-label="Which record" style="gap:16px;margin:0;align-items:center"><b class="note" style="margin:0;color:var(--ink);white-space:nowrap;max-width:100%;flex:0 0 calc((400px - 100%)*999)">1. Which record?</b><label style="display:flex;gap:8px;align-items:center;min-height:32px;white-space:nowrap;cursor:pointer"><input type="radio" name="qmk" value="points" checked style="width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--p)"> Points</label><label style="display:flex;gap:8px;align-items:center;min-height:32px;white-space:nowrap;cursor:pointer"><input type="radio" name="qmk" value="raw" style="width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--p)"> Weekly scores</label></div>
+  <label class="f" style="margin:0">2. Open the file in Google Sheets, copy its address and paste it here<span style="display:flex;flex-wrap:wrap;gap:8px"><input id="qmurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/…/edit" style="flex:1 1 220px;min-width:0"><button type="button" class="pri" data-a="qmcheck" style="flex:none">Check this address</button></span></label>
+  <div class="msg" id="dmsg" style="min-height:min-content;margin:0"></div>
+  <div id="qmlist" class="ed" style="display:grid;gap:10px"></div>
+  </div>
+  <p class="note" id="qmmore" hidden style="margin:-6px 0 0;flex:none;font-weight:700;color:var(--p)" aria-live="polite"></p>
+  <p class="note" id="qmwhen" style="margin:0;flex:none" aria-live="polite"></p>
+  <div class="row" style="justify-content:flex-end;flex:none"><button data-a="close">Cancel</button><button class="pri" data-a="qmset" id="qmgo" disabled>Use this tab</button></div>
+  </div>`);
+  const u=$('#qmurl');if(u){u.oninput=qmStale;u.focus()}
+  const B=$('#qmbody');if(B)B.onscroll=qmMore;
+  document.querySelectorAll('#mbox [name=qmk]').forEach(r=>{r.onchange=()=>{const me=S.qm;if(!me||me.saving||!r.checked)return;me.k=r.value;qmStale()}});
+}
+const qfLab=x=>String(x==null?'':x).replace(/ \+1$/,' (next year)');
+function scFiles1(){
   const ends=S.sv>=15?(S.qfiles||[]):[];
   const data=[...new Set(['대치','압구정',...ends.map(q=>q.branch)])].map(b=>({b,ends:ends.filter(q=>q.branch===b).map(q=>({g:q.stage,rows:qfRows(q)})).filter(e=>e.rows.length)}));
   const has=(g,k)=>data.some(d=>d.ends.some(e=>e.g===g&&e.rows.some(r=>r.k===k)));
@@ -1690,7 +1848,7 @@ function qfFoot(j){
   if(!t||!t.ok){w.innerHTML='';plain();return}
   const part=qfCls(t.missing).concat(qfCls(t.twice)),day=esc(qfDay(j.from,j.monday));
   if(part.length){g.textContent='Use this tab anyway';g.classList.remove('pri');g.style.cssText='border:2px solid var(--bad);color:var(--bad);background:transparent'}else plain();
-  w.innerHTML=`<b>${j.first?S.qf&&S.qf.has===false?`<span style="color:var(--bad)">⚠ This tab starts with the week of ${day}. Until then Test end writes nothing for ${esc(S.qf.branch)} ${esc(S.qf.stage)}.</span> Check the year above if this tab is for this week.`:`This tab starts with the week of ${day}. Until then Test end keeps using the file in use now.`
+  w.innerHTML=`<b>${j.first?S.qf&&S.qf.has===false?`<span style="color:var(--bad)">⚠ This tab starts with the week of ${day}. Until then Test end writes nothing for ${esc(S.qf.branch)} ${esc(qfG(S.qf.stage))}.</span> Check the year above if this tab is for this week.`:`This tab starts with the week of ${day}. Until then Test end keeps using the file in use now.`
     :j.started?`This week’s tests are already recorded, so Test end uses this tab from the week of ${day}.`
     :`Test end uses this tab from this week (${day}).`}</b>${part.length?` <span style="color:var(--bad)">It cannot record ${esc(part.join(', '))}.</span>`:''}`;
 }
@@ -1714,8 +1872,8 @@ function qfOpen(k,branch,stage){
   // The middle part scrolls. The week the change starts with, Cancel and Use this tab stay in sight, also on a phone.
   openModal(`<div style="display:flex;flex-direction:column;gap:12px;min-height:0;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-wrap:anywhere">
   <h3 style="margin:0;flex:none">${QF[k].title}</h3>
-  ${x&&x.damaged?`<p class="note" id="qfnow" style="margin:0;flex:none;color:var(--bad)"><b>⚠ The saved file choice for ${esc(branch)} ${esc(stage)} cannot be read, so Test end is paused.</b> Choose the file again below${qfHome(q,k)?', or go back to the original file':''}.</p>`
-    :`<p class="note" id="qfnow" style="margin:0;flex:none">${esc(branch)} ${esc(stage)} · now: <b>${x?esc(qfName(x)):'no file yet'}</b>${x&&!x.chosen?' (original file)':''}${qfNo(x)}${x&&x.next?` · from the week of ${esc(qfDay(x.next.from,yr))}: <b>${esc(qfName(x.next))}</b>${x.next.chosen?'':' (original file)'}${qfNo(x.next)}`:''}${w?` · from the week of ${esc(qfDay(w.from,yr))}: <b>${esc(qfName(w))}</b>${qfNo(w)}`:''}</p>`}
+  ${x&&x.damaged?`<p class="note" id="qfnow" style="margin:0;flex:none;color:var(--bad)"><b>⚠ The saved file choice for ${esc(branch)} ${esc(qfG(stage))} cannot be read, so Test end is paused.</b> Choose the file again below${qfHome(q,k)?', or go back to the original file':''}.</p>`
+    :`<p class="note" id="qfnow" style="margin:0;flex:none">${esc(branch)} ${esc(qfG(stage))} · now: <b>${x?esc(qfName(x)):'no file yet'}</b>${x&&!x.chosen?' (original file)':''}${qfNo(x)}${x&&x.next?` · from the week of ${esc(qfDay(x.next.from,yr))}: <b>${esc(qfName(x.next))}</b>${x.next.chosen?'':' (original file)'}${qfNo(x.next)}`:''}${w?` · from the week of ${esc(qfDay(w.from,yr))}: <b>${esc(qfName(w))}</b>${qfNo(w)}`:''}</p>`}
   <div id="qfbody" style="display:grid;gap:12px;align-content:start;flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   ${back?`<div class="row" id="qfback" style="justify-content:space-between;gap:8px;margin:0">${orig?`<span class="note" style="margin:0">Original: <b>${esc(qfName(orig))}</b></span>`:''}<button class="ghost" style="border:1px solid var(--p);color:var(--p)" data-a="qfreset">Use the original file</button></div>`:''}
   <p class="note" style="margin:0">${k==='points'&&qfEg(k,q)?QF[k].what.replace('of the week',`of the week (${esc(qfEg(k,q))})`):QF[k].what} ${x&&!x.damaged?'The new tab must have the same layout as the current one. Changing the file':'Choosing a file'} writes nothing: Test end records there from the week shown before you confirm.</p>
@@ -1735,14 +1893,14 @@ function qfShow(j){
     const year=k==='raw'&&(t.ok||t.problem==='future')?`<label class="f" style="max-width:260px">3. Year of the dates in this tab<input id="qfyear" type="number" inputmode="numeric" min="2020" max="2100" step="1" value="${esc(String(t.year))}"${t.problem==='future'?' style="border:2px solid var(--bad)"':''}></label><p class="note" style="margin:0">Dates such as 12/21-24 have no year. Test end uses this year to find the column of the week.</p>`:'';
     const why={weekly:'It looks like a weekly test score record, so points cannot be recorded here.',
       classes:k==='raw'?'No class heading such as “Mon 3” or “Tue 5” was found in column B.':'No class block such as “Mon 3” with a Q column was found.',
-      weeks:'No week dates such as 12/21-24 were found in the row above the first class.',stage:'Cell B2 must say Stage 3.',layout:'This tab is empty or too small.',taken:'It is already used for the Test end of another branch or stage, and their classes have the same names.'}[t.problem]||'';
+      weeks:'No week dates such as 12/21-24 (or test days such as 12-13 under a month name) were found in the row above the first class. In a tab with test days, every month needs its name above its first week.',stage:(t.layout==='day'?'This tab names another stage, above the classes or between them. Choose the tab of '+qfHead(S.qf.stage)+'.':'Cell B2 must say '+qfHead(S.qf.stage)+'.'),mixed:'This tab has test days under month names and Q or H columns together. Use a tab in one layout.',layout:'This tab is empty or too small.',taken:'It is already used for the Test end of another branch or stage, and their classes have the same names.'}[t.problem]||'';
     if(t.ok){
       const twice=qfCls(t.twice),miss=qfCls(t.missing);
-      const size=k==='raw'?`${esc(String(t.weeks))} ${t.weeks===1?'week':'weeks'} (${esc(t.first)}${t.weeks>1?' … '+esc(t.last):''})`:`${esc(String(t.students))} ${t.students===1?'student':'students'}`;
+      const size=k==='raw'?`${esc(String(t.weeks))} ${t.weeks===1?'week':'weeks'} (${esc(qfLab(t.first))}${t.weeks>1?' … '+esc(qfLab(t.last)):''})`:`${esc(String(t.students))} ${t.students===1?'student':'students'}`;
       sum=(miss.length||twice.length
           ?`<p class="note" style="margin:0;color:var(--bad)"><b>⚠ Only some classes can be recorded here.</b> Found: ${esc(t.classes.join(', '))} · ${size}${miss.length?`<br><b>Not in this tab: ${esc(miss.join(', '))}</b> — the file in use now has ${miss.length===1?'this class':'these classes'}; Test end cannot record ${miss.length===1?'it':'them'} here.`:''}${twice.length?`<br><b>Found twice: ${esc(twice.join(', '))}</b> — Test end cannot tell which block to use.`:''}<br>Choose another tab if you need all classes.</p>`
           :`<p class="note" style="margin:0;color:var(--ok)"><b>✓ Layout found.</b> Classes: ${esc(t.classes.join(', '))} · ${size}</p>`)+year;
-    }else if(t.problem==='future')sum=`<p class="note" style="margin:0;color:var(--bad)"><b>✕ Read with the year ${esc(String(t.year))}, every week of this tab (${esc(t.first)}${t.weeks>1?' … '+esc(t.last):''}) is already over.</b> If these dates belong to another year, change the year below. Otherwise choose another tab.</p>`+year;
+    }else if(t.problem==='future')sum=`<p class="note" style="margin:0;color:var(--bad)"><b>✕ Read with the year ${esc(String(t.year))}, every week of this tab (${esc(qfLab(t.first))}${t.weeks>1?' … '+esc(qfLab(t.last)):''}) is already over.</b> If these dates belong to another year, change the year below. Otherwise choose another tab.</p>`+year;
     else sum=`<p class="note" style="margin:0;color:var(--bad)"><b>✕ This tab cannot be used.</b> ${esc(why)} Choose another tab above, or paste the address of the ${QF[k].other}.</p>`;
   }
   L.innerHTML=`<p class="note" style="margin:0">File: <b>${esc(j.file.title)}</b></p><label class="f">2. Tab<select id="qftab"><option value="">Choose a tab…</option>${(j.tabs||[]).map(x=>`<option value="${esc(String(x.gid))}" ${t&&t.gid===x.gid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${sum}`;
@@ -2522,12 +2680,17 @@ async function act(a,b){
     catch(e){dlog(sheetErr(e))}dbusy(false);break}
   case'foldersite':{const FID=(b&&b.dataset.fid)||S.folder;fmenuClose();const f=S.folders.get(FID);const fs=folderSets(FID);if(!fs.length){toast('This folder has no sets yet');break}const L=(()=>{const k=fs.map(x=>(x.site||[]).join('|'));return k.every(v=>v===k[0])?(fs[0].site||[]):null})(),cnt=b=>fs.filter(x=>(x.site||[]).includes(b)).length,hid=fs.filter(x=>!(x.site||[]).length).length;
     siteAsk('folder "'+(f?f.name:'')+'"',L&&L.length?L:(L?BR:[...new Set(fs.flatMap(x=>x.site||[]))]),`data-fid="${esc(FID)}"`,`<div class="sitefo"><b>Saving changes ${fs.length} ${fs.length===1?'set':'sets'}</b> (every set in this folder and the folders inside it).<span class="sfn">Now: ${BR.map(b=>`${b} ${cnt(b)}`).join(' · ')} · hidden ${hid}${L?'':' (mixed)'}</span><span class="sfn">Sets you add to this folder later start hidden. Open this window again to share them.</span><span class="sfk">지금 폴더 안에 있는 세트에만 적용돼요. 나중에 넣은 세트는 숨김으로 시작해요.</span></div>`);break}
+  case'qfstage':{const o=Object.assign({},qfKept()),br=b.dataset.b,g=b.dataset.g;o[br]=g;S.qfg=o;ls.set('qf:g',o);drawScores();
+    const c=[...document.querySelectorAll('#scfiles [data-a="qfstage"]')].find(x=>x.dataset.b===br&&x.dataset.g===g);if(c)c.focus();break}
+  case'qmopen':qmOpen(b.dataset.b);break;
+  case'qmcheck':qmCheck();break;
+  case'qmset':qmKeep();break;
   case'qfpick':qfOpen(b.dataset.k,b.dataset.b,b.dataset.g);break;
   case'qfcheck':{const sel=$('#qftab'),y=$('#qfyear');qfCheck(sel&&sel.value!==''?sel.value:undefined,y?y.value:undefined);break}
-  case'qfset':{const me=S.qf,r=me&&me.res;if(!r||!r.tab||!r.tab.ok)break;const what=me.branch+' '+me.stage+' '+QF[me.k].name.toLowerCase();
+  case'qfset':{const me=S.qf,r=me&&me.res;if(!r||!r.tab||!r.tab.ok)break;const what=me.branch+' '+qfG(me.stage)+' '+QF[me.k].name.toLowerCase();
     qfKeep({url:r.file.id,gid:r.tab.gid,year:me.k==='raw'?r.tab.year:undefined},j=>{const no=qfCls(j.item.without);
       return what+' → “'+j.item.title+' · '+j.item.tab+'” '+qfWeek(j)+(no.length?' (not for '+no.join(', ')+')':'')});break}
-  case'qfreset':{const me=S.qf;if(!me)break;const what=me.branch+' '+me.stage+' '+QF[me.k].name.toLowerCase();
+  case'qfreset':{const me=S.qf;if(!me)break;const what=me.branch+' '+qfG(me.stage)+' '+QF[me.k].name.toLowerCase();
     qfKeep({reset:true},j=>what+' → the original file '+qfWeek(j));break}
   case'shpick':S.pickBranch=(b&&b.dataset.b)||'';openModal(`<h3 style="margin:0">Choose the score file</h3><p class="note" style="margin:0">New test scores are added to the bottom of this Google Sheet, one row each, in time order.</p><div class="prog" id="dpg" hidden><i></i></div><div class="msg" id="dmsg"></div><div id="dlist" class="ed"></div><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);pickSheet();break;
   case'shset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
