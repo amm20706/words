@@ -443,7 +443,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-28 DS</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-28 DT</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -2351,7 +2351,7 @@ const selS=()=>[...S.sel].filter(k=>k[0]==='s').map(k=>k.slice(2)),selF=()=>[...
 const selSets=()=>{const o=new Set(selS().filter(i=>S.remote.has(i)));for(const f of selF())for(const x of folderSets(f))o.add(x.id);return[...o]};
 function selBar(){const el=document.getElementById('selbar');if(!el)return;const all=[...document.querySelectorAll('[data-sel]')],n=S.sel.size;
   el.className='selbar'+(n?' on':'');
-  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b class="seln">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
+  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b class="seln">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="printsel" ${selSets().length?'':'disabled'} title="Print the selected sets, or save them as a PDF">Print / PDF</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
 function hmoveUpd(){const b=document.getElementById('hmove');if(!b)return;const n=S.sel.size;b.textContent=n?`Move ${n} selected`:'Move selected';b.classList.toggle('pri',n>0)}
 function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];const have=new Set(all.map(e=>e.dataset.sel));for(const k of [...S.sel])if(!have.has(k))S.sel.delete(k);
   if(!all.length||!S.canEdit)return;const g=document.querySelector('#app>.hsearch')||document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
@@ -2361,7 +2361,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 function gbarDraw(){const g=document.getElementById('gbar');if(!g)return;if(!S.unlocked||!S.canEdit||!S.loaded){g.hidden=true;return}g.hidden=false;
   const view=E?'edit':S.set?'study':S.trashOpen?'trash':S.scoresOpen?'scores':'home',n=trashItems().length,path=S.folder&&S.folders.get(S.folder)?pathOf(S.folder).join(' / '):'';
   const b=(to,label,cls)=>`<button class="${cls||''}${view===to?' on':''}" data-a="gnav" data-to="${to}">${label}</button>`;
-  const html=`<div class="in">${b('home','🏠 Word Sets Home')}${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}${b('import','Import file')}${b('scores','Score log','gy')}<button class="tebtn" data-a="tend">■ Test end</button>${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}${b('openfile','Open word set file')}<span class="loc">${view==='home'?'New items go into: <b>'+esc(path||'Word Sets Home (top level)')+'</b>':''}</span></div>`;
+  const html=`<div class="in">${b('home','🏠 Word Sets Home')}${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}${b('import','Import file')}<button data-a="printsel" title="Tick the sets on this page, then print them or save them as a PDF">Print / PDF</button>${b('scores','Score log','gy')}<button class="tebtn" data-a="tend">■ Test end</button>${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}${b('openfile','Open word set file')}<span class="loc">${view==='home'?'New items go into: <b>'+esc(path||'Word Sets Home (top level)')+'</b>':''}</span></div>`;
   if(g.innerHTML!==html)g.innerHTML=html}
 new MutationObserver(()=>gbarDraw()).observe(document.getElementById('app'),{childList:true});
 /* keyboard help: 2-beolsik Korean <-> QWERTY */
@@ -2658,6 +2658,7 @@ async function act(a,b){
   case'teback':teDraw();break;
   case'close':closeModal();break;
   case'printask':printAsk();break;
+  case'printsel':if(E&&document.querySelector('#app [data-a=printask]'))printAsk();else printAsk(printSel());break;
   case'printgo':await printGo(b);break;
   case'export':{pullEdit();const data=JSON.stringify({format:'ne-words',version:1,set:{title:E.title,desc:E.desc,words:E.words.filter(w=>w.w).map(({w,ko,en,img})=>({w,ko,en,img}))}});
     try{await dl.save({filename:(E.title||'words').replace(/[^\w가-힣 -]/g,'').trim()+'.json',data});}catch{toast('Could not save the file')}break}
@@ -2702,31 +2703,58 @@ function printSheet(W,o){
 <tbody>${W.map((w,i)=>`<tr class="${o.pics?'pic':o.test&&!o.key?'txt wr':'txt'}"><td class="c n">${i+1}</td>${o.pics?`<td class="c p">${w.img?`<img alt="" src="${esc(w.img)}">`:''}</td>`:''}<td class="c w">${o.test&&!o.key?'':esc(w.w)}</td><td class="c">${esc(w.en)}</td><td class="c">${esc(w.ko)}</td></tr>`).join('')}</tbody></table>
 <div class="pf">NE Words · New Media English</div></section>`;
 }
-const printWords=()=>E.words.filter(w=>String(w.w||'').trim()).map(w=>({w:String(w.w).trim(),en:w.en||'',ko:w.ko||'',img:isVid(w.img)?'':img(w.img)}));
-function printAsk(){
-  pullEdit();const n=printWords().length;if(!n){toast('Add a word first');return}
+const prnWords=L=>(L||[]).filter(w=>String(w.w||'').trim()).map(w=>({w:String(w.w).trim(),en:w.en||'',ko:w.ko||'',img:isVid(w.img)?'':img(w.img)}));
+// the ticked sets, in the order they have on the page; the sets of a ticked folder come after them
+const printSel=()=>{const pos=new Map([...document.querySelectorAll('#app [data-sel]')].filter(c=>c.dataset.sel[0]==='s').map((c,i)=>[c.dataset.sel.slice(2),i]));
+  return selSets().map((id,k)=>[id,pos.has(id)?pos.get(id):1e6,k]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])};
+let PRN=null,PRN_JOB=0;   // PRN: the ids of the ticked sets, or null for the set in the editor
+function printAsk(ids){
+  if(!S.unlocked)return;
+  PRN_JOB++;   // a dialog opened anew ends a print still being prepared
+  let head,sub;
+  if(ids){
+    if(!ids.length){toast('Select the sets to print first (the checkbox on each set)');return}
+    const M=ids.map(i=>S.remote.get(i)||{}),n=M.reduce((a,m)=>a+(+m.count||0),0);PRN=ids;
+    head=ids.length===1?esc(M[0].title||'Word set'):`${ids.length} word sets`;
+    sub=`<p class="note" style="margin:0">${n?`${n} word${n===1?'':'s'} · `:''}A4 paper${ids.length>1?' · each set starts on a new page':''}</p>`
+      +(ids.length>10?`<p class="note" style="margin:0;color:var(--bad);font-weight:700">⚠ ${ids.length} sets will be printed. Check the list below.</p>`:'')+(ids.length>1?`<ol class="note" id="prnl" style="margin:0;padding-left:22px;max-height:96px;overflow:auto">${M.map(m=>`<li>${esc(m.title||'Word set')}</li>`).join('')}</ol>`:'');
+  }else{
+    pullEdit();const n=prnWords(E.words).length;if(!n){toast('Add a word first');return}
+    PRN=null;head=esc(E.title||'Word set');sub=`<p class="note" style="margin:0">${n} word${n===1?'':'s'} · A4 paper</p>`;
+  }
   const ck='width:22px;min-height:22px;flex:none;accent-color:var(--p)';
-  openModal(`<h3 style="margin:0">Print / PDF: ${esc(E.title||'Word set')}</h3>
-  <p class="note" style="margin:0">${n} word${n===1?'':'s'} · A4 paper</p>
+  openModal(`<h3 style="margin:0">Print / PDF: ${head}</h3>
+  ${sub}
   <label class="row" style="gap:10px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="radio" name="pk" id="pk0" checked style="${ck}"><span><b>Word list</b><br><span class="note">Picture, English word, English meaning, Korean meaning.</span></span></label>
   <label class="row" style="gap:10px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="radio" name="pk" id="pk1" style="${ck}"><span><b>Spelling test</b><br><span class="note">The English word is left blank for students to write. Name, Date and Score lines at the top.</span></span></label>
   <div style="display:grid;gap:8px;padding:10px 0 0;border-top:1px solid var(--line)">
   <label class="row" style="gap:10px;flex-wrap:nowrap;cursor:pointer"><input type="checkbox" id="pnp" style="${ck}"> Without pictures <span class="note">(more words on a page)</span></label>
   <label class="row" style="gap:10px;flex-wrap:nowrap;cursor:pointer"><input type="checkbox" id="pmx" style="${ck}"> Shuffle order</label>
-  <label class="row" id="pkyl" style="gap:10px;flex-wrap:nowrap;cursor:pointer;opacity:.45"><input type="checkbox" id="pky" disabled style="${ck}"> Add an answer key at the end <span class="note">(Spelling test · separate page, for the teacher)</span></label></div>
+  <label class="row" id="pkyl" style="gap:10px;flex-wrap:nowrap;cursor:pointer;opacity:.45"><input type="checkbox" id="pky" disabled style="${ck}"> Add an answer key at the end <span class="note">(Spelling test · after all the tests, for the teacher · print single-sided)</span></label></div>
   <p class="note" style="margin:0">Next, in the print window: choose your printer, or <b>Save as PDF</b> for a PDF file. On an iPad, tap the Share icon in the print window to save the PDF.</p>
-  <div class="row" style="justify-content:space-between">${dl?'<button class="ghost" data-a="export" title="The file that Import reads. Use it to keep a copy of this set.">Data backup (.json)</button>':'<span></span>'}<span class="row"><button data-a="close">Cancel</button><button class="pri" data-a="printgo">Print / Save PDF</button></span></div>`);
+  <div class="row" style="justify-content:space-between">${!ids&&dl?'<button class="ghost" data-a="export" title="The file that Import reads. Use it to keep a copy of this set.">Data backup (.json)</button>':'<span></span>'}<span class="row"><button data-a="close">Cancel</button><button class="pri" data-a="printgo">Print / Save PDF</button></span></div>`);
 }
 document.addEventListener('change',e=>{if(e.target&&e.target.name==='pk'){const t=$('#pk1').checked,k=$('#pky');k.disabled=!t;if(!t)k.checked=false;$('#pkyl').style.opacity=t?'':'.45'}});
-let PRN_JOB=0;
 async function printGo(b){
-  pullEdit();const test=$('#pk1').checked,nopic=$('#pnp').checked,mix=$('#pmx').checked,key=test&&$('#pky').checked;
-  let W=printWords();if(!W.length){closeModal();toast('Add a word first');return}
-  if(mix)W=shuffle(W);
-  const o={title:E.title||'Word set',test,pics:!nopic&&W.some(w=>w.img)},job=++PRN_JOB;
+  const ids=PRN,test=$('#pk1').checked,nopic=$('#pnp').checked,mix=$('#pmx').checked,key=test&&$('#pky').checked,job=++PRN_JOB;
+  // still the dialog this print was started from? (Cancel, a touch outside it, or leaving the editor ends the job)
+  const live=()=>S.unlocked&&job===PRN_JOB&&b.isConnected&&$('#modal').classList.contains('on')&&(ids||E);
+  if(!S.unlocked){closeModal();return}
+  {const old=$('#psheet');if(old)old.innerHTML=''}   // nothing of an earlier sheet is left
+  let sets;
+  if(ids){
+    b.disabled=true;b.textContent='Preparing…';
+    try{sets=[];for(const id of ids){if(ids.length>1)b.textContent=`Preparing ${sets.length+1}/${ids.length}…`;const s=await loadWords(id);if(!live())return;sets.push({title:(S.remote.get(id)||{}).title||s.title||'Word set',words:prnWords(s.words)})}}
+    catch{if(live()){b.disabled=false;b.textContent='Print / Save PDF';toast('Could not load the sets. Check your internet connection, or tick the sets again.')}return}
+    sets=sets.filter(s=>s.words.length);if(!sets.length){closeModal();toast('The selected sets have no words');return}
+  }else{
+    pullEdit();sets=[{title:E.title||'Word set',words:prnWords(E.words)}];if(!sets[0].words.length){closeModal();toast('Add a word first');return}
+  }
+  for(const s of sets){if(mix)s.words=shuffle(s.words);s.o={title:s.title,test,pics:!nopic&&s.words.some(w=>w.img)}}
   if(!$('#prncss')){const st=document.createElement('style');st.id='prncss';st.textContent=PRN_CSS;document.head.appendChild(st)}
   let el=$('#psheet');if(!el){el=document.createElement('div');el.id='psheet';document.body.appendChild(el)}
-  el.innerHTML=printSheet(W,o)+(key?printSheet(W,{...o,key:true}):'');
+  // every sheet first, then every answer key
+  el.innerHTML=sets.map(s=>printSheet(s.words,s.o)).join('')+(key?sets.map(s=>printSheet(s.words,{...s.o,key:true})).join(''):'');
   b.disabled=true;b.textContent='Preparing…';
   // every picture is ready before the print window opens; one that has failed, or is not there after 8 seconds, is left out
   const imgs=[...el.querySelectorAll('img')];
@@ -2734,11 +2762,11 @@ async function printGo(b){
   await Promise.race([Promise.all(wait),new Promise(r=>setTimeout(r,8000))]);
   for(const i of imgs){i.onload=i.onerror=null;if(!(i.complete&&i.naturalWidth))i.remove()}
   // the dialog was closed, or the set was left, while the pictures were loading: nothing is printed
-  if(job!==PRN_JOB||!b.isConnected||!$('#modal').classList.contains('on')||!E){if(job===PRN_JOB)el.innerHTML='';return}
+  if(!live()){if(job===PRN_JOB)el.innerHTML='';return}
   closeModal();
   const title=document.title,root=document.documentElement;
   // the name the browser offers for the PDF file
-  document.title=`${o.title} - ${test?'Spelling test':'Word list'}`.replace(/[\\/:*?"<>|]/g,' ');
+  document.title=`${sets.length===1?sets[0].title:sets.length+' word sets'} - ${test?'Spelling test':'Word list'}`.replace(/[\\/:*?"<>|]/g,' ');
   // the margins of the paper are for the sheet only, so they leave with it
   const pg=document.createElement('style');pg.textContent='@page{margin:11mm 12mm}';document.head.appendChild(pg);
   root.classList.add('psheet');
