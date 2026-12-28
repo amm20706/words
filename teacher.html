@@ -443,7 +443,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-28 DU</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-28 DW</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -813,11 +813,13 @@ function cards(){C={o:range(W.length),i:0,f:false};drawC()}
 function flipC(){var f=document.getElementById('fc');var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!f||rm||f.getAttribute('data-busy')){C.f=!C.f;drawC();return}f.setAttribute('data-busy','1');f.style.transition='transform .17s ease-in';f.style.transform='perspective(1400px) rotateY(90deg)';setTimeout(function(){C.f=!C.f;drawC();var g=document.getElementById('fc');if(!g)return;g.style.transition='none';g.style.transform='perspective(1400px) rotateY(-90deg)';void g.offsetWidth;g.style.transition='transform .22s cubic-bezier(.2,.8,.3,1.15)';g.style.transform='perspective(1400px) rotateY(0deg)'},170)}
 function drawC(){var w=W[C.o[C.i]];
  $('#st').innerHTML='<div class="prog"><i style="width:'+((C.i+1)/W.length*100)+'%"></i></div><div class="card flip" id="fc" style="min-height:min(60vh,480px);justify-content:center">'+(C.f!==MF?pic(w)+meanT(w,true):'<div class="word" style="font-size:clamp(40px,9vw,64px)">'+esc(w.w)+'</div><button class="spk" data-a="say">&#128264;</button>')+'</div><p class="note" style="text-align:center">Tap the card to flip</p><div class="ctrl"><button data-a="prev">Previous</button><b>'+(C.i+1)+' / '+W.length+'</b><button class="pri" data-a="next">Next</button></div><div class="row cardopt" style="margin-top:10px"><button data-a="shuf">Shuffle</button><button data-a="side" aria-pressed="'+MF+'">'+(MF?'Word first':'Meaning first')+'</button></div>'}
-function spell(){var ix=range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{}};drawS()}
+/* DV: Spell keeps the words missed (wrong or I don't know). At the end they are listed and can be practised again on their own. Practice only: nothing is sent. */
+function spell(sub){var ix=sub&&sub.length?sub.slice():range(W.length);P={q:shuffle(ix),n:ix.length,done:0,copy:false,miss:{},part:!!(sub&&sub.length)};drawS()}
+function missS(){return Object.keys(P.miss).map(Number).sort(function(a,c){return a-c})}
 function missN(){return Object.keys(P.miss).length}
 function drawS(){var st=$('#st');
- if(!P.q.length){var sc=Math.round((P.n-missN())/P.n*100);st.innerHTML='<div class="score"><div>Spelling practice complete · 연습 전용 (점수 미전송)</div><b>'+sc+'</b><div>Score (out of 100) · first try '+(P.n-missN())+' / '+P.n+'</div></div><div class="row" style="margin-top:12px">'+'<button data-a="sp">Start over</button><button class="pri" data-a="gotest">Take the test</button></div>';return}
- var w=W[P.q[0]];st.innerHTML='<div class="prog"><i style="width:'+(P.done/P.n*100)+'%"></i></div><div class="card spcard">'+pic(w)+mean(w,true)+'<button class="spk" data-a="sayq">&#128264;</button><div id="df" class="diff"></div><input class="ans" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word"><div class="msg" id="msg"></div><div class="row">'+(P.copy?'':'<button data-a="idk">I don\'t know</button>')+'<button class="pri" data-a="check">Check</button></div></div><p class="note" style="text-align:center">Correct '+P.done+' / '+P.n+(missN()?' · Missed '+missN():'')+'</p>';$('#ans').focus()}
+ if(!P.q.length){var sc=Math.round((P.n-missN())/P.n*100),ms=missS();st.innerHTML='<div class="score"><div>'+(P.part?'Missed words practice complete':'Spelling practice complete')+' · 연습 전용 (점수 미전송)</div><b>'+sc+'</b><div>Score (out of 100) · first try '+(P.n-missN())+' / '+P.n+'</div></div>'+(ms.length?'<div class="row" style="margin-top:12px;justify-content:center"><button class="pri" data-a="spmiss" style="flex:1 1 100%;max-width:460px">Retry missed words ('+ms.length+') · 틀린 단어 다시 하기</button></div>':'')+'<div class="row" style="margin-top:'+(ms.length?8:12)+'px;justify-content:center"><button data-a="sp">'+(P.part?'Practice all words':'Start over')+'</button><button'+(ms.length?'':' class="pri"')+' data-a="gotest">Take the test</button></div>'+(ms.length?'<table id="spml"><thead><tr><th>Missed words ('+ms.length+') · 틀린 단어 (눌러서 듣기)</th><th>Meaning · 뜻</th></tr></thead><tbody>'+ms.map(function(i){var w=W[i];return '<tr><td><button class="wlw" data-a="sayw" data-i="'+i+'"><span class="ws">&#128264;</span><span><b>'+esc(w.w)+'</b></span></button></td><td>'+(hasText(w)?esc(mMean(w)):img(w.img)?med(img(w.img)):'')+'</td></tr>'}).join('')+'</tbody></table>'+(ms.length>=8?'<div class="row" style="margin:12px 0 20px;justify-content:center"><button class="pri" data-a="spmiss">Retry missed words ('+ms.length+') · 틀린 단어 다시 하기</button></div>':''):'<p class="note" style="text-align:center;margin-top:12px">'+(P.part?'You got them all. Great job! · 틀린 단어를 모두 맞혔어요':'No misses. Great job! · 한 번에 모두 맞혔어요')+'</p>');P.last=ms;return}
+ var w=W[P.q[0]];st.innerHTML='<div class="prog"><i style="width:'+(P.done/P.n*100)+'%"></i></div><div class="card spcard">'+(P.part?'<div id="spbadge" style="align-self:center;background:var(--soft,#efe9f7);color:var(--pri,#5b2d90);font-weight:800;font-size:14px;border-radius:999px;padding:4px 12px;margin-bottom:6px">Missed words · 틀린 단어 다시 하기 ('+P.done+' / '+P.n+')</div>':'')+pic(w)+mean(w,true)+'<button class="spk" data-a="sayq">&#128264;</button><div id="df" class="diff"></div><input class="ans" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the English word"><div class="msg" id="msg"></div><div class="row">'+(P.copy?'':'<button data-a="idk">I don\'t know</button>')+'<button class="pri" data-a="check">Check</button></div></div><p class="note" style="text-align:center">'+'Correct '+P.done+' / '+P.n+(missN()?' · Missed '+missN():'')+'</p>';$('#ans').focus()}
 function wrongS(v,w){P.copy=true;var ib=document.querySelector('[data-a=idk]');if(ib)ib.style.display='none';P.miss[P.q[0]]=1;var d='';if(v.trim()){d='<div class="note">Your answer</div>';for(var i=0;i<w.w.length;i++){var u=v.charAt(i);d+='<span class="'+(norm(u)===norm(w.w.charAt(i))?'o':'x')+'">'+esc(u||'_')+'</span>'}if(v.length>w.w.length)d+='<span class="x">'+esc(v.slice(w.w.length))+'</span>'}$('#df').innerHTML=d;var m=$('#msg');m.className='msg bad';m.innerHTML='Answer: <span style="font-size:24px">'+esc(w.w)+'</span> — type it to continue<span class="kr">정답을 보고 똑같이 써 보세요</span>';var a=$('#ans');a.value='';a.className='ans bad';a.focus();say(w.w);try{var ck=document.querySelector('[data-a=check]');if(ck&&ck.getBoundingClientRect().bottom>innerHeight)ck.scrollIntoView({block:'end',behavior:'smooth'})}catch(e){}}
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='ans')setTimeout(function(){var ck=document.querySelector('[data-a=check],[data-a=tnext]');if(ck&&ck.getBoundingClientRect().bottom>innerHeight)ck.scrollIntoView({block:'end'})},30)});
 function checkS(){var w=W[P.q[0]],a=$('#ans'),v=fixAns(),m=$('#msg');
@@ -996,6 +998,7 @@ function act(a,b){
  case'shuf':C.o=shuffle(C.o);C.i=0;C.f=false;drawC();break;
  case'check':checkS();break;case'idk':if(!P.copy)wrongS('',W[P.q[0]]);break;
  case'sp':mode='spell';shell();break;
+ case'spmiss':if(mode==='spell'&&P&&P.last&&P.last.length&&document.getElementById('spml')){spell(P.last);try{window.scrollTo(0,0)}catch(e){}}break;
  case'mstart':mStart();break;case'mt':mTap(+b.getAttribute('data-x'));break;
  case'mleave':chClose();mStop();M=null;L=null;mode=b.getAttribute('data-to');shell();break;
  case'lstart':lStart();break;case'lc':lTap(+b.getAttribute('data-x'));break;case'lnext':lNext();break;
@@ -2017,7 +2020,7 @@ const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class=
     <div class="b"><h3>${esc(s.title)}</h3>${s.desc?`<div class="note">${esc(s.desc)}</div>`:''}
     <div class="chips"><span class="chip">${Number(s.count)||0} words</span>${s.saved?'<span class="chip y">Downloaded</span>':''}${s.onlyLocal?'<span class="chip">This device only</span>':''}${bestOf(s.id)!=null?`<span class="chip">Best ${bestOf(s.id)}</span>`:''}</div>
     <div class="row" style="margin-top:auto"><button class="pri grow" data-a="open" data-id="${esc(s.id)}">Study</button><button class="acc" data-a="opentest" data-id="${esc(s.id)}">Test</button>
-    ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?siteOn:''}>${onSite(s.id)?'✓ '+siteTxt(siteOf(s.id)):'Add to student site'}</button>`:''}${S.canEdit&&s.remote?`<button data-a="cardel" data-id="${esc(s.id)}" style="color:var(--bad)">Delete</button>`:''}${dl||(((S.canEdit&&s.remote)||s.onlyLocal)&&S.folders.size)||(s.remote&&s.saved)?`<button class="fmore smore" data-a="smenu" data-id="${esc(s.id)}" title="More: Share, Move" aria-label="More actions">⋯</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
+    ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?siteOn:''}>${onSite(s.id)?'✓ '+siteTxt(siteOf(s.id)):'Add to student site'}</button>`:''}${S.canEdit&&s.remote?`<button data-a="cardel" data-id="${esc(s.id)}" style="color:var(--bad)">Delete</button>`:''}${dl||(S.canEdit&&s.remote)||(((S.canEdit&&s.remote)||s.onlyLocal)&&S.folders.size)||(s.remote&&s.saved)?`<button class="fmore smore" data-a="smenu" data-id="${esc(s.id)}" title="More: Copy, Combine, Share, Move" aria-label="More actions">⋯</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
 const VF=[['','All'],['on','👀 On student site'],['대치','대치'],['압구정','압구정'],['off','🙈 Hidden']];
 const vfOk=(x,v)=>{const L=x.site||[];return v==='on'?L.length>0:v==='off'?!L.length:L.includes(v)};
 function vfBar(n){if(!S.canEdit)return'';const v=S.vf||'';
@@ -2509,7 +2512,7 @@ const selS=()=>[...S.sel].filter(k=>k[0]==='s').map(k=>k.slice(2)),selF=()=>[...
 const selSets=()=>{const o=new Set(selS().filter(i=>S.remote.has(i)));for(const f of selF())for(const x of folderSets(f))o.add(x.id);return[...o]};
 function selBar(){const el=document.getElementById('selbar');if(!el)return;const all=[...document.querySelectorAll('[data-sel]')],n=S.sel.size;
   el.className='selbar'+(n?' on':'');
-  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b class="seln">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="printsel" ${selSets().length?'':'disabled'} title="Print the selected sets, or save them as a PDF">Print / PDF</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
+  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b class="seln">${n} selected</b><span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="combine" ${selSets().length>1?'':'disabled'} title="Make one new set with the words of the selected sets">Combine</button><button data-a="copysel" ${selSets().length?'':'disabled'} title="Make a copy of each selected set">Make a copy</button><button data-a="printsel" ${selSets().length?'':'disabled'} title="Print the selected sets, or save them as a PDF">Print / PDF</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad)">Delete</button>${n?'<button class="ghost" data-a="selclear">Clear</button>':''}`}
 function hmoveUpd(){const b=document.getElementById('hmove');if(!b)return;const n=S.sel.size;b.textContent=n?`Move ${n} selected`:'Move selected';b.classList.toggle('pri',n>0)}
 function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];const have=new Set(all.map(e=>e.dataset.sel));for(const k of [...S.sel])if(!have.has(k))S.sel.delete(k);
   if(!all.length||!S.canEdit)return;const g=document.querySelector('#app>.hsearch')||document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
@@ -2594,7 +2597,7 @@ async function act(a,b){
   case'hsclear':S.hq='';home();setTimeout(()=>{const i=document.getElementById('hsq');if(i)i.focus()},0);break;
   case'smenu':{const open=document.getElementById('fmenu');if(open&&open.dataset.for==='s:'+id){fmenuClose();break}fmenuClose();const x=setsList().find(y=>y.id===id);if(!x)break;
     const m=document.createElement('div');m.id='fmenu';m.dataset.for='s:'+id;
-    m.innerHTML=`<h4>${esc(x.title)}</h4><div style="display:grid;gap:6px">${dl?`<button data-a="hwfile" data-id="${esc(id)}" style="justify-content:flex-start">Share as homework file</button>`:''}${(S.canEdit&&x.remote||x.onlyLocal)&&S.folders.size?`<button data-a="move" data-id="${esc(id)}" style="justify-content:flex-start">Move to another folder</button>`:''}${x.remote&&x.saved?`<button data-a="unsave" data-id="${esc(id)}" style="justify-content:flex-start">Remove download</button>`:''}</div>`;
+    m.innerHTML=`<h4>${esc(x.title)}</h4><div style="display:grid;gap:6px">${S.canEdit&&x.remote?`<button data-a="copyone" data-id="${esc(id)}" style="justify-content:flex-start">Make a copy</button><button data-a="combineone" data-id="${esc(id)}" style="justify-content:flex-start">Combine with other sets…</button>`:''}${dl?`<button data-a="hwfile" data-id="${esc(id)}" style="justify-content:flex-start">Share as homework file</button>`:''}${(S.canEdit&&x.remote||x.onlyLocal)&&S.folders.size?`<button data-a="move" data-id="${esc(id)}" style="justify-content:flex-start">Move to another folder</button>`:''}${x.remote&&x.saved?`<button data-a="unsave" data-id="${esc(id)}" style="justify-content:flex-start">Remove download</button>`:''}</div>`;
     document.body.appendChild(m);const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;let X=Math.min(r.right-w,innerWidth-w-8),Y=r.bottom+6;if(Y+h>innerHeight-8)Y=Math.max(8,r.top-h-6);m.style.left=Math.max(8,X)+'px';m.style.top=Y+'px';break}
   case'movesel':{if(S.sel.size){act('selmove',b);break}
     const f=S.folders.get(S.folder),up=parentOf(S.folder);
@@ -2821,6 +2824,13 @@ async function act(a,b){
   case'teback':teDraw();break;
   case'close':closeModal();break;
   case'printask':printAsk();break;
+  case'combine':combineAsk(printSel());break;
+  case'copysel':copyAsk(printSel());break;
+  case'copyone':fmenuClose();copyAsk([id]);break;
+  case'combineone':{fmenuClose();if(!S.remote.has(id))break;S.sel.add('s:'+id);const c=document.querySelector('#app [data-sel="s:'+id+'"]');if(c)c.checked=true;selBar();
+    if(selSets().length>1)combineAsk(printSel());else toast('Now tick the other sets to combine (the checkbox on each set), then tap Combine in the bar above the sets');break}
+  case'combinego':combineGo(b);break;
+  case'copygo':copyGo(b);break;
   case'printsel':if(E&&document.querySelector('#app [data-a=printask]'))printAsk();else printAsk(printSel());break;
   case'printgo':await printGo(b);break;
   case'export':{pullEdit();const data=JSON.stringify({format:'ne-words',version:1,set:{title:E.title,desc:E.desc,words:E.words.filter(w=>w.w).map(({w,ko,en,img})=>({w,ko,en,img}))}});
@@ -2870,6 +2880,93 @@ const prnWords=L=>(L||[]).filter(w=>String(w.w||'').trim()).map(w=>({w:String(w.
 // the ticked sets, in the order they have on the page; the sets of a ticked folder come after them
 const printSel=()=>{const pos=new Map([...document.querySelectorAll('#app [data-sel]')].filter(c=>c.dataset.sel[0]==='s').map((c,i)=>[c.dataset.sel.slice(2),i]));
   return selSets().map((id,k)=>[id,pos.has(id)?pos.get(id):1e6,k]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])};
+const CMAX=500;          // a set holds up to 500 words (the server keeps no more)
+let CMB=null,CMB_JOB=0,CMB_BUSY=false;   // CMB_BUSY: a combine or a copy is being saved; no second one starts until it has ended
+// The id of a new set is fixed before its first save and kept until a save is known to have worked: a save that reached
+// the server while its answer was lost is then written again to the same set, not made a second time.
+const CMB_IDS=new Map();
+const cmbId=key=>{let i=CMB_IDS.get(key);if(!i){i=rid();while(S.remote.has(i))i=rid();CMB_IDS.set(key,i)}return i};
+// The list has been loaded again since a save whose answer was lost, and the new set is in it: it is there already, nothing is saved again.
+const cmbThere=key=>{const i=CMB_IDS.get(key);if(i&&S.remote.has(i)){CMB_IDS.delete(key);return true}return false};
+const cmbWait=()=>{if(CMB_BUSY)toast('Still saving. Wait a moment, then try again.');return CMB_BUSY};
+const cmbList=M=>`<ol class="note" id="cmbl" style="margin:0;padding-left:22px;max-height:120px;overflow:auto">${M.map(m=>`<li>${esc(m.title||'Word set')} <span style="white-space:nowrap">(${Number(m.count)||0} ${Number(m.count)===1?'word':'words'})</span></li>`).join('')}</ol>`;
+const cmbLive=(job,b)=>S.unlocked&&S.canEdit&&job===CMB_JOB&&b.isConnected&&$('#modal').classList.contains('on');
+function combineAsk(ids){
+  if(!S.unlocked||!S.canEdit||cmbWait())return;
+  ids=ids.filter(i=>S.remote.has(i));
+  if(ids.length<2){toast('Tick two or more sets first (the checkbox on each set), then tap Combine');return}
+  CMB_JOB++;
+  const M=ids.map(i=>S.remote.get(i)),n=M.reduce((a,m)=>a+(+m.count||0),0),f=S.folder&&S.folders.get(S.folder);CMB={ids,kind:'combine'};
+  const ck='width:22px;min-height:22px;flex:none;accent-color:var(--p)';
+  openModal(`<h3 style="margin:0">Combine ${ids.length} sets</h3>
+  <p class="note" style="margin:0">One new set is made with the words of these sets, in this order. The sets themselves stay as they are.</p>
+  ${cmbList(M)}
+  <label style="display:grid;gap:4px;font-weight:700">Name of the new set<input id="cmbt" type="text" maxlength="80" value="${esc(M.map(m=>m.title||'Word set').join(' + ').slice(0,80))}" autocomplete="off"></label>
+  <label class="row" style="gap:10px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="checkbox" id="cmbd" checked style="${ck}"><span>Leave out repeated words <span class="note">(a word with the same meanings is kept once; pictures are not compared)</span></span></label>
+  ${n>CMAX?`<p class="note" id="cmbw" style="margin:0;color:var(--bad);font-weight:700">⚠ These sets have ${n} words together. A set holds up to ${CMAX} words, so untick a set first unless many words are repeated.</p>`:''}
+  <p class="note" style="margin:0">These sets have ${n} words together; the new set has fewer if repeated words are left out. It goes into ${f?'the folder “'+esc(f.name)+'”':'the top page'} and is not on the student site until you add it.</p>
+  <div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="combinego">Combine</button></div>`);
+}
+async function combineGo(b){
+  const c=CMB;if(!c||c.kind!=='combine'||!S.unlocked||!S.canEdit){closeModal();return}
+  if(cmbWait())return;
+  const title=$('#cmbt').value.trim(),dedup=$('#cmbd').checked,job=++CMB_JOB,folder=S.folder||'';
+  if(!title){toast('Type a name for the new set');$('#cmbt').focus();return}
+  const lock=on=>{for(const q of ['#cmbt','#cmbd']){const x=document.querySelector(q);if(x)x.disabled=on}};   // what is saved is what the dialog shows
+  const back=()=>{b.disabled=false;b.textContent='Combine';lock(false)};
+  b.disabled=true;b.textContent='Combining…';lock(true);
+  const words=[],seen=new Set();let dups=0;
+  try{for(let k=0;k<c.ids.length;k++){b.textContent=`Reading ${k+1}/${c.ids.length}…`;const s=await loadWords(c.ids[k]);if(!cmbLive(job,b))return;
+    for(const w of s.words){if(!String(w.w||'').trim())continue;const key=[w.w,w.en,w.ko].map(x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ')).join('\u0001');
+      if(dedup&&seen.has(key)){dups++;continue}seen.add(key);words.push({id:rid(),w:w.w,ko:w.ko,en:w.en,img:w.img})}}}
+  catch{if(cmbLive(job,b)){back();toast('Could not load the sets. Check your internet connection and try again.')}return}
+  if(!words.length){back();toast('The selected sets have no words');return}
+  if(words.length>CMAX){back();toast(`${words.length} words: a set holds up to ${CMAX}. Cancel, untick a set and try again.`);return}
+  // From here the set is being saved: it is saved once, whatever is closed or tapped meanwhile, and nothing else of this kind starts.
+  b.textContent='Saving…';const cancel=document.querySelector('#mbox [data-a=close]');if(cancel)cancel.disabled=true;
+  CMB_BUSY=true;
+  const key='combine:'+c.ids.join(',')+'\u0001'+title+'\u0001'+dedup+'\u0001'+folder;
+  try{if(!cmbThere(key)){await saveSet({id:cmbId(key),title,desc:'',folder,words});CMB_IDS.delete(key)}}catch(e){CMB_BUSY=false;if(cmbLive(job,b)){back();if(cancel)cancel.disabled=false}dbFail(e);return}
+  CMB_BUSY=false;
+  // the dialog and the ticks are touched only if they are still those of this combine
+  if(cmbLive(job,b)){CMB=null;closeModal();for(const i of c.ids)S.sel.delete('s:'+i)}
+  if(S.unlocked&&!E&&document.getElementById('selbar'))home();
+  toast(`Combined ${c.ids.length} sets into “${title}” · ${words.length} words${dups?` · ${dups} repeated left out`:''}`);
+}
+function copyAsk(ids){
+  if(!S.unlocked||!S.canEdit||cmbWait())return;
+  ids=ids.filter(i=>S.remote.has(i));
+  if(!ids.length){toast('Tick the sets to copy first (the checkbox on each set)');return}
+  CMB_JOB++;
+  const M=ids.map(i=>S.remote.get(i));CMB={ids,kind:'copy'};
+  openModal(`<h3 style="margin:0">Make a copy: ${ids.length===1?esc(M[0].title||'Word set'):ids.length+' sets'}</h3>
+  ${ids.length>1?cmbList(M):''}
+  <p class="note" style="margin:0">${ids.length===1?'The copy is':'Each copy is'} named “Copy of …” and goes into the same folder as its set. ${ids.length===1?'It is':'They are'} not on the student site until you add ${ids.length===1?'it':'them'}. The original ${ids.length===1?'set stays as it is':'sets stay as they are'}.</p>
+  <div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="copygo">Make a copy</button></div>`);
+}
+async function copyGo(b){
+  const c=CMB;if(!c||c.kind!=='copy'||!S.unlocked||!S.canEdit){closeModal();return}
+  if(cmbWait())return;
+  const job=++CMB_JOB,done=[];let why='';
+  b.disabled=true;b.textContent='Copying…';
+  CMB_BUSY=true;
+  try{for(const id of c.ids){
+    if(!S.unlocked||!S.canEdit)break;
+    if(c.ids.length>1&&b.isConnected)b.textContent=`Copying ${done.length+1}/${c.ids.length}…`;
+    let s;try{s=await loadWords(id)}catch{why='Could not load a set. Check your internet connection.';break}
+    if(!cmbLive(job,b))break;       // closed meanwhile: the copies made so far stay, no more are made
+    const words=s.words.filter(w=>String(w.w||'').trim()).map(w=>({id:rid(),w:w.w,ko:w.ko,en:w.en,img:w.img}));
+    if(words.length>CMAX){why=`“${s.title||'Word set'}” has more than ${CMAX} words and was not copied.`;break}
+    try{if(!cmbThere('copy:'+id)){await saveSet({id:cmbId('copy:'+id),title:('Copy of '+(s.title||'Word set')).slice(0,120),desc:s.desc||'',folder:s.folder||'',words});CMB_IDS.delete('copy:'+id)}}catch(e){why=apiErrMsg(e&&e.code);break}
+    done.push(id);
+  }}finally{CMB_BUSY=false}
+  const n=done.length,all=n===c.ids.length;
+  // the dialog and the ticks are touched only if they are still those of this copy; the sets not copied stay ticked for another try
+  if(cmbLive(job,b)){CMB=null;closeModal();for(const i of done)S.sel.delete('s:'+i)}
+  if(n&&S.unlocked&&!E&&document.getElementById('selbar'))home();
+  if(all)toast(n===1?'Made a copy. It is next to the original set.':`Made ${n} copies`);
+  else if(n||why)toast(`Made ${n} of ${c.ids.length} ${c.ids.length===1?'copy':'copies'}. ${why} The sets not copied are still ticked.`);
+}
 let PRN=null,PRN_JOB=0;   // PRN: the ids of the ticked sets, or null for the set in the editor
 function printAsk(ids){
   if(!S.unlocked)return;
