@@ -443,7 +443,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-18 DQ</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-28 DS</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -2112,7 +2112,7 @@ async function edit(id){
 }
 function drawEdit(){
   app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>${E.isNew?'New Word Set':'Edit Set'}</h2>
-  <div class="edtools">${E.isNew?'':'<button data-a="delset" style="color:var(--bad)">Delete set</button>'}<button data-a="bulkgo">Paste list</button><button data-a="edimp">Import</button>${dl?'<button data-a="export">Export file</button>':''}<button class="pri" data-a="saveset">Save</button></div></div>
+  <div class="edtools">${E.isNew?'':'<button data-a="delset" style="color:var(--bad)">Delete set</button>'}<button data-a="bulkgo">Paste list</button><button data-a="edimp">Import</button><button data-a="printask">Print / PDF</button><button class="pri" data-a="saveset">Save</button></div></div>
   <div class="ed" style="margin-bottom:16px"><label class="f">Set name<input id="et" value="${esc(E.title)}" placeholder="e.g. Unit 3 · Animals"></label>
   <label class="f">Description (optional)<input id="ed" value="${esc(E.desc)}" placeholder="e.g. Grade 3 · Week 2 of December"></label>
   <label class="f">Folder${folderSelect('ef',E.folder||'')}</label></div>
@@ -2657,9 +2657,99 @@ async function act(a,b){
   case'tefix':teFix();break;
   case'teback':teDraw();break;
   case'close':closeModal();break;
+  case'printask':printAsk();break;
+  case'printgo':await printGo(b);break;
   case'export':{pullEdit();const data=JSON.stringify({format:'ne-words',version:1,set:{title:E.title,desc:E.desc,words:E.words.filter(w=>w.w).map(({w,ko,en,img})=>({w,ko,en,img}))}});
     try{await dl.save({filename:(E.title||'words').replace(/[^\w가-힣 -]/g,'').trim()+'.json',data});}catch{toast('Could not save the file')}break}
   }
+}
+/* ---------- DS: print a word set ---------- */
+const PRN_CSS=`#psheet{display:none}
+@media print{
+html.psheet,html.psheet body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important}
+html.psheet body>*:not(#psheet){display:none!important}
+html.psheet #psheet{display:block;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* the page styles its own tables, rows and pictures; none of that belongs on the sheet */
+#psheet *{all:revert;box-sizing:border-box}
+#psheet section+section{break-before:page;page-break-before:always}
+#psheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+#psheet thead{display:table-header-group}
+#psheet tr{break-inside:avoid;page-break-inside:avoid}
+#psheet .ph{padding:0 0 3mm;border:0}
+#psheet .pt{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm}
+#psheet .pt b{font-size:15pt;line-height:1.2;overflow-wrap:anywhere}
+#psheet .pt span{font-size:10pt;white-space:nowrap}
+#psheet .pt i{font-style:normal;display:inline-block;border-bottom:.3mm solid #000;height:5mm;vertical-align:bottom}
+#psheet th{font-size:8.5pt;font-weight:700;text-align:left;padding:1.2mm 2mm;border:.25mm solid #777;background:#eee}
+#psheet td.c{border:.25mm solid #777;padding:1.4mm 2mm;vertical-align:middle;font-size:10.5pt;line-height:1.3;overflow-wrap:anywhere}
+#psheet td.n{text-align:center;font-size:9.5pt;font-weight:700;padding:1mm 0}
+#psheet td.p{padding:1mm;text-align:center}
+#psheet td.p img{display:block;margin:0 auto;width:17mm;height:17mm;object-fit:cover;border-radius:1.5mm}
+#psheet td.w{font-size:13pt;font-weight:700}
+#psheet tr.pic td.c{height:19mm}
+#psheet tr.txt td.c{height:10.5mm}
+#psheet tr.wr td.c{height:13mm}
+#psheet .pf{break-before:avoid;page-break-before:avoid;margin-top:2.5mm;font-size:8pt;color:#555;text-align:right}
+}`;
+// One sheet: the header is a table head, so it is repeated at the top of every page.
+function printSheet(W,o){
+  const cols=o.pics?[['No.',8],['Picture',21],['English word',40],['English meaning',65],['Korean meaning',52]]:[['No.',8],['English word',46],['English meaning',76],['Korean meaning',56]];
+  const what=o.key?'Answer key':o.test?'Spelling test':'Word list';
+  const right=o.test&&!o.key?`Name <i style="width:38mm"></i>&nbsp; Date <i style="width:24mm"></i>&nbsp; Score <i style="width:11mm"></i> / ${W.length}`:`${what} · ${W.length} word${W.length===1?'':'s'}`;
+  return `<section><table><colgroup>${cols.map(c=>`<col style="width:${(c[1]/1.86).toFixed(2)}%">`).join('')}</colgroup>
+<thead><tr><td class="ph" colspan="${cols.length}"><div class="pt"><b>${esc(o.title)}${o.key?' · Answer key (teacher)':o.test?' · Spelling test':''}</b><span>${right}</span></div></td></tr>
+<tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead>
+<tbody>${W.map((w,i)=>`<tr class="${o.pics?'pic':o.test&&!o.key?'txt wr':'txt'}"><td class="c n">${i+1}</td>${o.pics?`<td class="c p">${w.img?`<img alt="" src="${esc(w.img)}">`:''}</td>`:''}<td class="c w">${o.test&&!o.key?'':esc(w.w)}</td><td class="c">${esc(w.en)}</td><td class="c">${esc(w.ko)}</td></tr>`).join('')}</tbody></table>
+<div class="pf">NE Words · New Media English</div></section>`;
+}
+const printWords=()=>E.words.filter(w=>String(w.w||'').trim()).map(w=>({w:String(w.w).trim(),en:w.en||'',ko:w.ko||'',img:isVid(w.img)?'':img(w.img)}));
+function printAsk(){
+  pullEdit();const n=printWords().length;if(!n){toast('Add a word first');return}
+  const ck='width:22px;min-height:22px;flex:none;accent-color:var(--p)';
+  openModal(`<h3 style="margin:0">Print / PDF: ${esc(E.title||'Word set')}</h3>
+  <p class="note" style="margin:0">${n} word${n===1?'':'s'} · A4 paper</p>
+  <label class="row" style="gap:10px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="radio" name="pk" id="pk0" checked style="${ck}"><span><b>Word list</b><br><span class="note">Picture, English word, English meaning, Korean meaning.</span></span></label>
+  <label class="row" style="gap:10px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="radio" name="pk" id="pk1" style="${ck}"><span><b>Spelling test</b><br><span class="note">The English word is left blank for students to write. Name, Date and Score lines at the top.</span></span></label>
+  <div style="display:grid;gap:8px;padding:10px 0 0;border-top:1px solid var(--line)">
+  <label class="row" style="gap:10px;flex-wrap:nowrap;cursor:pointer"><input type="checkbox" id="pnp" style="${ck}"> Without pictures <span class="note">(more words on a page)</span></label>
+  <label class="row" style="gap:10px;flex-wrap:nowrap;cursor:pointer"><input type="checkbox" id="pmx" style="${ck}"> Shuffle order</label>
+  <label class="row" id="pkyl" style="gap:10px;flex-wrap:nowrap;cursor:pointer;opacity:.45"><input type="checkbox" id="pky" disabled style="${ck}"> Add an answer key at the end <span class="note">(Spelling test · separate page, for the teacher)</span></label></div>
+  <p class="note" style="margin:0">Next, in the print window: choose your printer, or <b>Save as PDF</b> for a PDF file. On an iPad, tap the Share icon in the print window to save the PDF.</p>
+  <div class="row" style="justify-content:space-between">${dl?'<button class="ghost" data-a="export" title="The file that Import reads. Use it to keep a copy of this set.">Data backup (.json)</button>':'<span></span>'}<span class="row"><button data-a="close">Cancel</button><button class="pri" data-a="printgo">Print / Save PDF</button></span></div>`);
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.name==='pk'){const t=$('#pk1').checked,k=$('#pky');k.disabled=!t;if(!t)k.checked=false;$('#pkyl').style.opacity=t?'':'.45'}});
+let PRN_JOB=0;
+async function printGo(b){
+  pullEdit();const test=$('#pk1').checked,nopic=$('#pnp').checked,mix=$('#pmx').checked,key=test&&$('#pky').checked;
+  let W=printWords();if(!W.length){closeModal();toast('Add a word first');return}
+  if(mix)W=shuffle(W);
+  const o={title:E.title||'Word set',test,pics:!nopic&&W.some(w=>w.img)},job=++PRN_JOB;
+  if(!$('#prncss')){const st=document.createElement('style');st.id='prncss';st.textContent=PRN_CSS;document.head.appendChild(st)}
+  let el=$('#psheet');if(!el){el=document.createElement('div');el.id='psheet';document.body.appendChild(el)}
+  el.innerHTML=printSheet(W,o)+(key?printSheet(W,{...o,key:true}):'');
+  b.disabled=true;b.textContent='Preparing…';
+  // every picture is ready before the print window opens; one that has failed, or is not there after 8 seconds, is left out
+  const imgs=[...el.querySelectorAll('img')];
+  const wait=imgs.map(i=>new Promise(r=>{const bad=()=>{i.remove();r()};if(i.complete)return i.naturalWidth?r():bad();i.onload=()=>r();i.onerror=bad}));
+  await Promise.race([Promise.all(wait),new Promise(r=>setTimeout(r,8000))]);
+  for(const i of imgs){i.onload=i.onerror=null;if(!(i.complete&&i.naturalWidth))i.remove()}
+  // the dialog was closed, or the set was left, while the pictures were loading: nothing is printed
+  if(job!==PRN_JOB||!b.isConnected||!$('#modal').classList.contains('on')||!E){if(job===PRN_JOB)el.innerHTML='';return}
+  closeModal();
+  const title=document.title,root=document.documentElement;
+  // the name the browser offers for the PDF file
+  document.title=`${o.title} - ${test?'Spelling test':'Word list'}`.replace(/[\\/:*?"<>|]/g,' ');
+  // the margins of the paper are for the sheet only, so they leave with it
+  const pg=document.createElement('style');pg.textContent='@page{margin:11mm 12mm}';document.head.appendChild(pg);
+  root.classList.add('psheet');
+  // Back to the page afterwards, once, so that the browser's own Print prints the screen again.
+  // The sheet itself stays (it is not shown on the screen) until the next one replaces it.
+  let fin=false,timer=0;
+  const done=()=>{if(fin)return;fin=true;clearTimeout(timer);root.classList.remove('psheet');pg.remove();document.title=title;window.removeEventListener('afterprint',done);document.removeEventListener('pointerdown',done,true)};
+  window.addEventListener('afterprint',done);
+  try{window.print()}catch{done();toast('Could not open the print window');return}
+  // where no afterprint comes: the first touch on the page, but not while the print window may still be drawing its preview
+  timer=setTimeout(()=>{if(!fin)document.addEventListener('pointerdown',done,true)},1500);
 }
 const openConfirm=()=>{S.pick=+$('#dsel').value;const f=S.backups&&S.backups[S.pick];if(!f)return;$('#dlist').innerHTML=`<p class="note" style="margin:0">Restore <b>${esc(f.title)}</b>? Folders and sets from the backup are added back. A set that still exists in the app is replaced by its backup version. Other sets are not touched.</p><div class="row"><button data-a="dlist">Back</button><button class="pri" data-a="drestyes">Yes, restore</button></div>`};
 const openModal=h=>{const mb=$('#mbox');mb.style.maxWidth='';mb.style.maxHeight='';mb.style.overflow='';mb.innerHTML=h;$('#modal').classList.add('on')};
