@@ -441,13 +441,11 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 :root[data-theme=dark] #gbar .gback{background:#183629!important;color:#7ee2a8!important}:root[data-theme=dark] #gbar .gback i{background:#7ee2a8;color:#0f2a1d}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #gbar .gback{background:#183629!important;color:#7ee2a8!important}:root:not([data-theme=light]) #gbar .gback i{background:#7ee2a8;color:#0f2a1d}}
 #app>.head.fhd{position:static!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;padding-top:0!important;padding-bottom:0!important;margin-bottom:12px}
-.selbar{position:static!important}
-.selbar:not(.on){padding:6px 14px!important;margin:8px 0 4px!important;box-shadow:none!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.selbar:not(.on) button{display:none!important}
-.selbar .selhint{font-size:13.5px;color:var(--mute)}
-.selbar.on{position:sticky!important;top:calc(var(--hh,0px) + var(--gh,0px) + 6px)!important;z-index:18!important;gap:6px 8px!important;padding:8px 12px!important}
-.selbar.on button{min-height:36px;padding:0 12px;font-size:14px}
-@media(max-width:700px){.selbar .selhint{display:none}}
+.selbar{position:sticky!important;top:calc(var(--hh,0px) + var(--gh,0px) + 6px)!important;z-index:18!important;gap:6px 8px!important;padding:8px 12px!important}
+.selbar button{min-height:36px;padding:0 12px;font-size:14px}
+.selbar .selfn{flex:100 1 0;min-width:64px;max-width:220px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--mute)}.selbar .selfn b{color:var(--ink)}
+#app>.head.fhd{margin:0!important;padding:0!important;min-height:0!important;height:0!important}
+@media(max-width:700px){.selbar:not(.on){position:static!important}.selbar:not(.on):not(.selfd) button{display:none!important}}
 </style>
 </head>
 <body>
@@ -461,7 +459,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-29 EB</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-29 ED</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -2060,7 +2058,7 @@ function home(){const hsF=document.activeElement&&document.activeElement.id==='h
   }else{
     const f=S.folders.get(fid),up=parentOf(fid),path=pathOf(fid);
     app.innerHTML=`${gbOn()&&path.length>1?`<p class="note fpath" style="margin:0 0 8px">${esc(path.join(' / '))}</p>`:''}<div class="head${gbOn()?' fhd':''}">${gbOn()?`<h2 class="vh">${esc(f.name)}</h2>`:`<button class="backbtn" data-a="upfolder"><i>←</i>Back to ${up?esc(S.folders.get(up).name):'Word Sets Home'}</button><h2>${esc(f.name)}</h2>`}
-    ${S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
+    ${gbOn()?'':S.canEdit?'<div class="row tools">'+folderSiteBtn()+'<button data-a="renfolder">Rename</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad)">Delete folder</button></div>':S.mayEdit?'<div class="row tools"><button class="pri" data-a="new">+ New set in this folder</button></div>':''}</div>
     ${path.length>1&&!gbOn()?`<p class="note fpath" style="margin:-6px 0 10px">${esc(path.join(' / '))}</p>`:''}
     ${hsBox()}<div id="hmain"${S.hq?' hidden':''}>
     ${fl.length?`<h3 class="sec" style="margin-top:8px">Folders</h3>${fgrid}${shown.length?'<h3 class="sec">Sets</h3>':''}`:''}
@@ -2525,11 +2523,13 @@ const ck=k=>`<label class="ck" title="Select"><input type="checkbox" data-sel="$
 const selS=()=>[...S.sel].filter(k=>k[0]==='s').map(k=>k.slice(2)),selF=()=>[...S.sel].filter(k=>k[0]==='f').map(k=>k.slice(2));
 const selSets=()=>{const o=new Set(selS().filter(i=>S.remote.has(i)));for(const f of selF())for(const x of folderSets(f))o.add(x.id);return[...o]};
 function selBar(){const el=document.getElementById('selbar');if(!el)return;const all=[...document.querySelectorAll('[data-sel]')],n=S.sel.size;
-  el.className='selbar'+(n?' on':'');
-  el.innerHTML=`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b class="seln">${n} selected</b>${n?'<button class="ghost" data-a="selclear">Clear</button>':'<span class="selhint">Tick sets or folders to move, copy, print or delete them</span>'}<span style="flex:1"></span><button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="combine" ${selSets().length>1?'':'disabled'} title="Make one new set with the words of the selected sets">Combine</button><button data-a="copysel" ${selSets().length?'':'disabled'} title="Make a copy of each selected set">Make a copy</button><button data-a="printsel" ${selSets().length?'':'disabled'} title="Print the selected sets, or save them as a PDF">Print / PDF</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad);margin-left:8px">Delete</button>`}
+  const inF=S.folder&&S.folders.get(S.folder)&&gbOn();   // nothing ticked inside a folder: the row works on that folder
+  const fb=!n&&inF?`<span class="selfn" title="These buttons work on the folder you are in">📁 <b>${esc(S.folders.get(S.folder).name)}</b></span>${folderSiteBtn()}<button data-a="renfolder">Rename folder</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad);margin-left:8px">Delete folder</button>`:'';
+  el.className='selbar'+(n?' on':'')+(fb?' selfd':'');
+  el.innerHTML=`${all.length?`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b class="seln">${n} selected</b>`:''}${n?'<button class="ghost" data-a="selclear">Clear</button>':''}<span style="flex:1"></span>${fb||`<button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="combine" ${selSets().length>1?'':'disabled'} title="Make one new set with the words of the selected sets">Combine</button><button data-a="copysel" ${selSets().length?'':'disabled'} title="Make a copy of each selected set">Make a copy</button><button data-a="printsel" ${selSets().length?'':'disabled'} title="Print the selected sets, or save them as a PDF">Print / PDF</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad);margin-left:8px">Delete</button>`}`}
 function hmoveUpd(){const b=document.getElementById('hmove');if(!b)return;const n=S.sel.size;b.textContent=n?`Move ${n} selected`:'Move selected';b.classList.toggle('pri',n>0)}
 function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];const have=new Set(all.map(e=>e.dataset.sel));for(const k of [...S.sel])if(!have.has(k))S.sel.delete(k);
-  if(!all.length||!S.canEdit)return;const g=document.querySelector('#app>.hsearch')||document.querySelector('#app .sec')||document.querySelector('#app .grid');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
+  if(!S.canEdit||(!all.length&&!(S.folder&&S.folders.get(S.folder)&&gbOn())))return;const g=document.querySelector('#app>.hsearch')||document.querySelector('#app .sec')||document.querySelector('#app .grid')||document.querySelector('#app>.head.fhd');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sel){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);selBar()}
   else if(t.id==='selall'){document.querySelectorAll('#app [data-sel]').forEach(c=>{c.checked=t.checked;t.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel)});selBar()}});
 {const _sb=selBar;selBar=function(){_sb();hmoveUpd()}}
