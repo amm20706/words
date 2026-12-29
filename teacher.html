@@ -429,7 +429,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 #gbar .gL{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
 #gbar .gR{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
 #gbar .gL>button{flex:0 0 auto}
-#gbar .gback{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto!important;min-width:0;max-width:200px;padding:0 14px 0 5px!important;background:#d4f3de!important;color:#0f5132!important;border:0!important;box-shadow:none!important;font-weight:700}
+#gbar .gback{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto!important;min-width:0;max-width:200px;padding:0 14px 0 5px!important;background:#d4f3de!important;color:#0f5132!important;border:0!important;box-shadow:none!important;font-weight:700}
 #gbar .gback i{flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#1c7a45;font-style:normal;font-weight:800}
 #gbar .gback span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #gbar .gname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-weight:800;color:var(--ink)}
@@ -437,7 +437,6 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 #gbar .gname::before{content:'›';margin-right:8px;color:var(--mute);font-weight:600}
 #gbar .gR .tebtn{margin:0 6px}
 #gbar .gmp button{justify-content:flex-start;text-align:left;width:100%;min-height:42px;padding:0 16px}
-@media(max-width:1000px){#gbar .infd .gw{display:none}}
 @media(max-width:700px){#gbar .gmp{right:12px}#gbar .gname{font-size:16px}#gbar .gback{max-width:130px}}
 :root[data-theme=dark] #gbar .gback{background:#183629!important;color:#7ee2a8!important}:root[data-theme=dark] #gbar .gback i{background:#7ee2a8;color:#0f2a1d}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #gbar .gback{background:#183629!important;color:#7ee2a8!important}:root:not([data-theme=light]) #gbar .gback i{background:#7ee2a8;color:#0f2a1d}}
@@ -462,7 +461,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-29 EA</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-29 EB</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -2087,7 +2086,7 @@ document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.cl
   document.body.classList.add('dnd');document.querySelectorAll('[data-a=gnav][data-to=home]').forEach(h=>h.dataset.drop='');
   document.querySelectorAll('[data-drop]').forEach(t=>{if(dndOk(DG,t.dataset.drop))t.classList.add('dropcan')});
   setTimeout(()=>{if(!DG)return;document.querySelectorAll('[data-drag]').forEach(x=>{if(DG.includes(x.dataset.drag))x.classList.add('dragging')})},0);
-  const h=document.createElement('div');h.id='dndh';h.textContent=(DG.length>1?'Moving '+DG.length+' items · ':'')+'Drop on a folder, the green Back button, or Word Sets Home';document.body.appendChild(h)});
+  const h=document.createElement('div');h.id='dndh';h.textContent=(DG.length>1?'Moving '+DG.length+' items · ':'')+'Drop on a folder, the green Back button, or 🏠 Home';document.body.appendChild(h)});
 document.addEventListener('dragend',dndEnd);
 document.addEventListener('dragover',e=>{if(!DG)return;const t=e.target.closest&&e.target.closest('[data-drop]');
   document.querySelectorAll('.dropok').forEach(x=>{if(x!==t)x.classList.remove('dropok')});
@@ -2544,7 +2543,7 @@ function gbarDraw(){const g=document.getElementById('gbar');if(!g)return;if(!gbO
   if(fid){const up=parentOf(fid)||'',un=up&&S.folders.get(up)?S.folders.get(up).name:'Word Sets Home';
     crumb=`${up?`<button class="gback" data-a="upfolder" data-drop="${esc(up)}" title="Back to ${esc(un)}" aria-label="Back to ${esc(un)}"><i>←</i><span>${esc(un)}</span></button>`:''}<b class="gname" title="${esc(pathOf(fid).join(' / '))}">${esc(S.folders.get(fid).name)}</b>`}
   const more=GM?`<div class="gmp" id="gmp">${b('import','Import file')}<button data-a="printsel" title="Tick the sets on this page, then print them or save them as a PDF">Print / PDF</button>${b('openfile','Open word set file')}${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}</div>`:'';
-  const html=`<div class="in${fid?' infd':''}"><span class="gL">${b('home','🏠 <span class="gw">Word Sets </span>Home')}${crumb}</span><span class="gR">${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}${b('scores','Score log','gy')}<button class="tebtn" data-a="tend">■ Test end</button><button class="gmb${GM||view==='trash'?' on':''}" data-a="gmore" aria-expanded="${GM?'true':'false'}"${GM?' aria-controls="gmp"':''} title="More: Import file, Print / PDF, Open word set file, Trash">More ⋯</button></span>${more}</div>`;
+  const html=`<div class="in${fid?' infd':''}"><span class="gL">${b('home','🏠 Home')}${crumb}</span><span class="gR">${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}${b('scores','Score log','gy')}<button class="tebtn" data-a="tend">■ Test end</button><button class="gmb${GM||view==='trash'?' on':''}" data-a="gmore" aria-expanded="${GM?'true':'false'}"${GM?' aria-controls="gmp"':''} title="More: Import file, Print / PDF, Open word set file, Trash">More ⋯</button></span>${more}</div>`;
   if(g.innerHTML!==html)g.innerHTML=html}
 // "More" closes on the next tap anywhere (the tapped button still does its work first) and on Esc.
 document.addEventListener('click',e=>{if(!GM)return;if(e.target.closest&&e.target.closest('[data-a=gmore]'))return;GM=false;setTimeout(gbarDraw,0)},true);
