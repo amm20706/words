@@ -443,6 +443,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 #app>.head.fhd{position:static!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;padding-top:0!important;padding-bottom:0!important;margin-bottom:12px}
 .selbar{position:sticky!important;top:calc(var(--hh,0px) + var(--gh,0px) + 6px)!important;z-index:18!important;gap:6px 8px!important;padding:8px 12px!important}
 .selbar button{min-height:36px;padding:0 12px;font-size:14px}
+#app .hero{align-items:baseline;justify-content:flex-start;gap:4px 14px;margin-bottom:8px}#app .hero>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}#app .hero h2{font-size:19px;line-height:1.3}#app .hero .note{margin:0;font-size:13.5px;line-height:1.4;color:var(--ink)}
 .selbar .selfn{flex:100 1 0;min-width:64px;max-width:220px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--mute)}.selbar .selfn b{color:var(--ink)}
 #app>.head.fhd{margin:0!important;padding:0!important;min-height:0!important;height:0!important}
 @media(max-width:700px){.selbar:not(.on){position:static!important}.selbar:not(.on):not(.selfd) button{display:none!important}}
@@ -459,7 +460,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-29 ED</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-29 EE</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -2542,8 +2543,8 @@ function gbarDraw(){const g=document.getElementById('gbar');if(!g)return;if(!gbO
   let crumb='';
   if(fid){const up=parentOf(fid)||'',un=up&&S.folders.get(up)?S.folders.get(up).name:'Word Sets Home';
     crumb=`${up?`<button class="gback" data-a="upfolder" data-drop="${esc(up)}" title="Back to ${esc(un)}" aria-label="Back to ${esc(un)}"><i>←</i><span>${esc(un)}</span></button>`:''}<b class="gname" title="${esc(pathOf(fid).join(' / '))}">${esc(S.folders.get(fid).name)}</b>`}
-  const more=GM?`<div class="gmp" id="gmp">${b('import','Import file')}<button data-a="printsel" title="Tick the sets on this page, then print them or save them as a PDF">Print / PDF</button>${b('openfile','Open word set file')}${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}</div>`:'';
-  const html=`<div class="in${fid?' infd':''}"><span class="gL">${b('home','🏠 Home')}${crumb}</span><span class="gR">${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}${b('scores','Score log','gy')}<button class="tebtn" data-a="tend">■ Test end</button><button class="gmb${GM||view==='trash'?' on':''}" data-a="gmore" aria-expanded="${GM?'true':'false'}"${GM?' aria-controls="gmp"':''} title="More: Import file, Print / PDF, Open word set file, Trash">More ⋯</button></span>${more}</div>`;
+  const more=GM?`<div class="gmp" id="gmp">${b('import','Import file')}${b('openfile','Open word set file')}${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}</div>`:'';
+  const html=`<div class="in${fid?' infd':''}"><span class="gL">${b('home','🏠 Home')}${crumb}</span><span class="gR">${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}<button data-a="printsel" title="Tick the sets on this page, then print them or save them as a PDF">Print / PDF</button>${b('scores','Score log','gy')}<button class="tebtn" data-a="tend">■ Test end</button><button class="gmb${GM||view==='trash'?' on':''}" data-a="gmore" aria-expanded="${GM?'true':'false'}"${GM?' aria-controls="gmp"':''} title="More: Import file, Open word set file, Trash">More ⋯</button></span>${more}</div>`;
   if(g.innerHTML!==html)g.innerHTML=html}
 // "More" closes on the next tap anywhere (the tapped button still does its work first) and on Esc.
 document.addEventListener('click',e=>{if(!GM)return;if(e.target.closest&&e.target.closest('[data-a=gmore]'))return;GM=false;setTimeout(gbarDraw,0)},true);
