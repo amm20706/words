@@ -444,9 +444,10 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 .selbar{position:sticky!important;top:calc(var(--hh,0px) + var(--gh,0px) + 6px)!important;z-index:18!important;gap:6px 8px!important;padding:8px 12px!important}
 .selbar button{min-height:36px;padding:0 12px;font-size:14px}
 #app .hero{align-items:baseline;justify-content:flex-start;gap:4px 14px;margin-bottom:8px}#app .hero>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}#app .hero h2{font-size:19px;line-height:1.3}#app .hero .note{margin:0;font-size:13.5px;line-height:1.4;color:var(--ink)}
-.selbar .selfn{flex:100 1 0;min-width:64px;max-width:220px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--mute)}.selbar .selfn b{color:var(--ink)}
 #app>.head.fhd{margin:0!important;padding:0!important;min-height:0!important;height:0!important}
-@media(max-width:700px){.selbar:not(.on){position:static!important}.selbar:not(.on):not(.selfd) button{display:none!important}}
+.selbar button[aria-disabled=true]{opacity:.55;cursor:default}
+#gbar .gren{flex:0 0 auto;width:40px;min-width:40px;min-height:36px!important;padding:0!important;border-radius:18px!important;font-size:15px!important}
+@media(max-width:700px){#gbar .gren{width:36px;min-width:36px}.selbar{flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-right:0!important}.selbar>*{flex:0 0 auto!important;white-space:nowrap}.selbar>span{display:none}.selbar::after{content:'›';position:sticky;right:0;z-index:1;flex:0 0 30px;align-self:stretch;margin:-8px 0;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:24px;font-weight:800;line-height:1;color:var(--p);background:linear-gradient(90deg,rgba(241,234,251,0),rgba(241,234,251,.97) 50%);cursor:pointer}.selbar.selend::after{visibility:hidden}}
 </style>
 </head>
 <body>
@@ -460,7 +461,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-29 EE</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-29 EF</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -2523,14 +2524,29 @@ S.sel=new Set();
 const ck=k=>`<label class="ck" title="Select"><input type="checkbox" data-sel="${esc(k)}" ${S.sel.has(k)?'checked':''} aria-label="Select"></label>`;
 const selS=()=>[...S.sel].filter(k=>k[0]==='s').map(k=>k.slice(2)),selF=()=>[...S.sel].filter(k=>k[0]==='f').map(k=>k.slice(2));
 const selSets=()=>{const o=new Set(selS().filter(i=>S.remote.has(i)));for(const f of selF())for(const x of folderSets(f))o.add(x.id);return[...o]};
-function selBar(){const el=document.getElementById('selbar');if(!el)return;const all=[...document.querySelectorAll('[data-sel]')],n=S.sel.size;
-  const inF=S.folder&&S.folders.get(S.folder)&&gbOn();   // nothing ticked inside a folder: the row works on that folder
-  const fb=!n&&inF?`<span class="selfn" title="These buttons work on the folder you are in">📁 <b>${esc(S.folders.get(S.folder).name)}</b></span>${folderSiteBtn()}<button data-a="renfolder">Rename folder</button><button data-a="movefolder">Move folder</button><button data-a="delfolder" style="color:var(--bad);margin-left:8px">Delete folder</button>`:'';
-  el.className='selbar'+(n?' on':'')+(fb?' selfd':'');
-  el.innerHTML=`${all.length?`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b class="seln">${n} selected</b>`:''}${n?'<button class="ghost" data-a="selclear">Clear</button>':''}<span style="flex:1"></span>${fb||`<button data-a="selsite" ${n?'':'disabled'}>Student site</button><button data-a="combine" ${selSets().length>1?'':'disabled'} title="Make one new set with the words of the selected sets">Combine</button><button data-a="copysel" ${selSets().length?'':'disabled'} title="Make a copy of each selected set">Make a copy</button><button data-a="printsel" ${selSets().length?'':'disabled'} title="Print the selected sets, or save them as a PDF">Print / PDF</button><button data-a="selcolor" ${selF().length?'':'disabled'} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${n?'':'disabled'}>Move</button><button data-a="seldel" ${n?'':'disabled'} style="color:var(--bad);margin-left:8px">Delete</button>`}`}
+/* EF: the selected folders by name, and what is inside them (said in the Move and Delete windows) */
+const selFNames=fs=>{const L=fs.map(f=>'"'+esc((S.folders.get(f)||{}).name||'')+'"');return L.length>3?L.slice(0,3).join(', ')+' and '+(L.length-3)+' more':L.join(', ')};
+const selFIn=fs=>{const t=new Set(fs.flatMap(f=>treeOf(f))),ns=new Set(fs.flatMap(f=>folderSets(f).map(x=>x.id))).size,nf=t.size-fs.length;return[ns?`${ns} ${ns===1?'set':'sets'}`:'',nf?`${nf} ${nf===1?'subfolder':'subfolders'}`:''].filter(Boolean).join(', ')};   // '' when the folders are empty
+/* EF: a greyed-out button was pressed with nothing selected: say what to do (inside a folder also how to do it for the whole folder) */
+const toastFor=(m,ms)=>{toast(m);clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),ms)};
+const selNone=k=>{if(S.sel.size)return false;const inF=S.folder&&S.folders.get(S.folder);
+  if(!inF)toastFor('Select a set or folder first (the checkbox on each one)',4000);
+  else if(k==='site')toastFor('Select the sets first. For every set in this folder: Select all, then Student site.',5200);
+  else{const up=parentOf(S.folder),un=[...(up&&S.folders.get(up).name||'')],where=up?(un.length?'← '+(un.length>24?un.slice(0,23).join('')+'…':un.join('')):'the ← button'):'🏠 Home';   // the button in the top bar that opens the page above this folder
+    toastFor(`${k==='color'?'Select the folders to color first':'Select what to '+k+' first'}. To ${k} this ${k==='color'?'folder itself':'whole folder'}, press ${where} at the top and select the folder there.`,6000)}
+  return true};
+/* EF: on a phone the row is one line that slides sideways; a › at its right edge shows there is more, until the end is reached */
+const selEnd=()=>{const e=document.getElementById('selbar');if(e)e.classList.toggle('selend',e.scrollLeft+e.clientWidth>=e.scrollWidth-4)};
+addEventListener('resize',selEnd);
+const selSlide=e=>{const el=e.currentTarget;if(e.target===el&&!el.classList.contains('selend')&&e.clientX>el.getBoundingClientRect().right-40)el.scrollBy({left:Math.round(el.clientWidth*.7),behavior:'smooth'})};   // a tap on the › slides the row on (it presses nothing under it)
+function selBar(){const el=document.getElementById('selbar');if(!el)return;const all=[...document.querySelectorAll('[data-sel]')],n=S.sel.size,ns=selSets().length;
+  const off=on=>on?'':'aria-disabled="true"';   // greyed out but still pressable: the button then says what to select first
+  const sl=el.scrollLeft,atEnd=sl>0&&el.classList.contains('selend');el.className='selbar'+(n?' on':'');
+  el.innerHTML=`${all.length?`<label class="row" style="font-weight:700;gap:8px;cursor:pointer"><input type="checkbox" id="selall" ${n&&n===all.length?'checked':''} style="width:22px;min-height:22px;accent-color:var(--p)"> Select all</label><b class="seln">${n} selected</b>`:''}<button class="ghost" data-a="selclear" ${off(n)}>Clear</button><span style="flex:1"></span><button data-a="selsite" ${off(n)} title="Show the selected sets and folders to students, or hide them">Student site</button><button data-a="combine" ${off(ns>1)} title="Make one new set with the words of the selected sets">Combine</button><button data-a="copysel" ${off(ns)} title="Make a copy of each selected set">Make a copy</button><button data-a="selcolor" ${off(selF().length)} title="Change the color of the selected folders">🎨 Color</button><button data-a="selmove" ${off(n)} title="Move the selected sets and folders into another folder">Move</button><button data-a="seldel" ${off(n)} title="Move the selected sets and folders to Trash" style="color:var(--bad);margin-left:8px">Delete</button>`;
+  el.scrollLeft=atEnd?el.scrollWidth:sl;el.onscroll=selEnd;el.onclick=selSlide;selEnd()}   // slid to the end stays at the end, however wide "n selected" gets
 function hmoveUpd(){const b=document.getElementById('hmove');if(!b)return;const n=S.sel.size;b.textContent=n?`Move ${n} selected`:'Move selected';b.classList.toggle('pri',n>0)}
 function selMount(){const all=[...document.querySelectorAll('#app [data-sel]')];const have=new Set(all.map(e=>e.dataset.sel));for(const k of [...S.sel])if(!have.has(k))S.sel.delete(k);
-  if(!S.canEdit||(!all.length&&!(S.folder&&S.folders.get(S.folder)&&gbOn())))return;const g=document.querySelector('#app>.hsearch')||document.querySelector('#app .sec')||document.querySelector('#app .grid')||document.querySelector('#app>.head.fhd');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
+  if(!S.canEdit||!all.length)return;const g=document.querySelector('#app>.hsearch')||document.querySelector('#app .sec')||document.querySelector('#app .grid')||document.querySelector('#app>.head.fhd');if(!g)return;const d=document.createElement('div');d.id='selbar';g.parentNode.insertBefore(d,g);selBar()}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sel){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);selBar()}
   else if(t.id==='selall'){document.querySelectorAll('#app [data-sel]').forEach(c=>{c.checked=t.checked;t.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel)});selBar()}});
 {const _sb=selBar;selBar=function(){_sb();hmoveUpd()}}
@@ -2542,7 +2558,7 @@ function gbarDraw(){const g=document.getElementById('gbar');if(!g)return;if(!gbO
   const gk=view+'|'+(S.folder||'');if(gk!==GK){GK=gk;GM=false}   // another page or folder: More is closed
   let crumb='';
   if(fid){const up=parentOf(fid)||'',un=up&&S.folders.get(up)?S.folders.get(up).name:'Word Sets Home';
-    crumb=`${up?`<button class="gback" data-a="upfolder" data-drop="${esc(up)}" title="Back to ${esc(un)}" aria-label="Back to ${esc(un)}"><i>←</i><span>${esc(un)}</span></button>`:''}<b class="gname" title="${esc(pathOf(fid).join(' / '))}">${esc(S.folders.get(fid).name)}</b>`}
+    crumb=`${up?`<button class="gback" data-a="upfolder" data-drop="${esc(up)}" title="Back to ${esc(un)}" aria-label="Back to ${esc(un)}"><i>←</i><span>${esc(un)}</span></button>`:''}<b class="gname" title="${esc(pathOf(fid).join(' / '))}">${esc(S.folders.get(fid).name)}</b><button class="gren" data-a="renfolder" title="Rename this folder" aria-label="Rename this folder">✏️</button>`}
   const more=GM?`<div class="gmp" id="gmp">${b('import','Import file')}${b('openfile','Open word set file')}${b('trash','🗑 Trash'+(n?' ('+n+')':''),'gr')}</div>`:'';
   const html=`<div class="in${fid?' infd':''}"><span class="gL">${b('home','🏠 Home')}${crumb}</span><span class="gR">${b('new','+ New set','pri gnew')}${b('newfolder','+ New folder')}<button data-a="printsel" title="Tick the sets on this page, then print them or save them as a PDF">Print / PDF</button>${b('scores','Score log','gy')}<button class="tebtn" data-a="tend">■ Test end</button><button class="gmb${GM||view==='trash'?' on':''}" data-a="gmore" aria-expanded="${GM?'true':'false'}"${GM?' aria-controls="gmp"':''} title="More: Import file, Open word set file, Trash">More ⋯</button></span>${more}</div>`;
   if(g.innerHTML!==html)g.innerHTML=html}
@@ -2614,7 +2630,7 @@ async function act(a,b){
   case'fren':{const f=S.folders.get(id);if(!f)break;fmenuClose();
     openModal(`<h3 style="margin:0">Rename folder</h3><label class="f">Folder name<input id="mfn" value="${esc(f.name)}" autocomplete="off"></label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="foldok" data-id="${esc(id)}">Rename</button></div>`);const x=$('#mfn');x.focus();x.select();break}
   case'fnewset':{if(!S.folders.has(id))break;fmenuClose();S.folder=id;edit();break}
-  case'selcolor':{const fs=selF();if(!fs.length){toast('Select at least one folder');break}if(S.sv<9){toast('Update the Apps Script code first to save folder colors');break}
+  case'selcolor':{const fs=selF();if(!fs.length){if(!S.sel.size&&S.folder&&S.folders.get(S.folder))selNone('color');else toast('Select at least one folder');break}if(S.sv<9){toast('Update the Apps Script code first to save folder colors');break}
     openModal(`<h3 style="margin:0">Color for ${fs.length} ${fs.length===1?'folder':'folders'}</h3><p class="note" style="margin:0">Tap a color. Every selected folder changes at once. Selected sets are not changed.</p><div class="sw swm">${swHtml('selcolorok','',"",false)}</div><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);break}
   case'selcolorok':{const fs=selF(),c=b.dataset.c||'';closeModal();let n=0;
     try{for(const f of fs){const x=S.folders.get(f);if(!x)continue;if((x.color||'')!==c){await saveFolder(f,x.name,undefined,undefined,c)}n++}S.sel.clear();toast(`${n} ${n===1?'folder':'folders'}: ${c?'color changed':'set back to purple'}`)}catch(e){dbFail(e)}home();break}
@@ -2663,15 +2679,16 @@ async function act(a,b){
   case'picaiuse':if(PS.ai&&E&&E.words[PS.i]){E.words[PS.i].img=PS.ai;closeModal();drawEdit();toast('Picture added. Tap Save when you are done.')}break;
   case'picup':{const i=PS.i;closeModal();const f=document.querySelector(`.wr input[type=file][data-i="${i}"]`);if(f)f.click();break}
   case'picclear':if(E&&E.words[PS.i]){E.words[PS.i].img='';closeModal();drawEdit()}break;
-  case'selclear':S.sel.clear();document.querySelectorAll('#app [data-sel]').forEach(c=>c.checked=false);selBar();break;
-  case'selsite':{const ids=selSets();if(!ids.length){toast('The selected folders have no sets');break}const st=ids.map(i=>siteOf(i).join('|'));
-    siteAsk(S.sel.size+' selected ('+ids.length+(ids.length===1?' set)':' sets)'),st.every(v=>v===st[0])?siteOf(ids[0]):BR,'data-bulk="1"');break}
-  case'selmove':{let skip=[];for(const f of selF())skip.push(...treeOf(f));
-    openModal(`<h3 style="margin:0">Move ${S.sel.size} selected</h3><label class="f">Move to${fpHtml('smf',S.folder||'',skip)}</label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="selmoveok">Move</button></div>`);break}
+  case'selclear':if(!S.sel.size){toast('Nothing is selected');break}S.sel.clear();document.querySelectorAll('#app [data-sel]').forEach(c=>c.checked=false);selBar();break;
+  case'selsite':{if(selNone('site'))break;const ids=selSets();if(!ids.length){toast('The selected folders have no sets');break}const st=ids.map(i=>siteOf(i).join('|')),same=st.every(v=>v===st[0]),cnt=b=>ids.filter(i=>siteOf(i).includes(b)).length,hid=ids.filter(i=>!siteOf(i).length).length,nf=selF().length;
+    siteAsk(S.sel.size+' selected ('+ids.length+(ids.length===1?' set)':' sets)'),same?siteOf(ids[0]):BR.filter(b=>cnt(b)),'data-bulk="1"',`<div class="sitefo"><b>Saving changes ${ids.length} ${ids.length===1?'set':'sets'}</b>${nf?(selS().length?' (the selected sets and every set inside the selected '+(nf===1?'folder':'folders')+')':' (every set inside the selected '+(nf===1?'folder':'folders')+')'):''}.<span class="sfn">Now: ${BR.map(b=>`${b} ${cnt(b)}`).join(' · ')} · hidden ${hid}${same?'':' (mixed)'}</span>${same?'':`<span class="sfn" style="color:var(--bad);font-weight:700">These ${ids.length} sets do not all have the same setting. Save applies your choice below to all ${ids.length}${hid?`, so the ${hid} hidden now will also be shown to the branches you tick`:''}.</span>`}</div>`);
+    if(!same){const sv=document.querySelector('#mbox [data-a=sitesave]');if(sv)sv.textContent='Save for all '+ids.length+' sets'}break}
+  case'selmove':{if(selNone('move'))break;let skip=[];for(const f of selF())skip.push(...treeOf(f));
+    openModal(`<h3 style="margin:0">Move ${S.sel.size} selected</h3>${(fs=>fs.length?`<p class="note" style="margin:0">${fs.length} ${fs.length===1?'folder':'folders'} (${selFNames(fs)}) ${fs.length===1?'moves':'move'}${(i=>i?` with everything inside (${i})`:'')(selFIn(fs))}.</p>`:'')(selF())}<label class="f">Move to${fpHtml('smf',S.folder||'',skip)}</label><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="pri" data-a="selmoveok">Move</button></div>`);break}
   case'selmoveok':{const to=$('#smf').value,ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
     try{await patchSets(ss,{folder:to});for(const f of fs){await saveFolder(f,S.folders.get(f).name,to)}S.sel.clear();siteInherit([...ss,...fs.flatMap(f=>folderSets(f).map(x=>x.id))],to);closeModal();toast(N+(N===1?' item moved':' items moved'))}catch(e){closeModal();dbFail(e)}home();break}
-  case'seldel':{const ns=selS().length,nf=selF().length;
-    openModal(`<h3 style="margin:0">Move ${S.sel.size} selected to Trash?</h3><p class="note" style="margin:0">${ns} ${ns===1?'set':'sets'}${nf?` and ${nf} ${nf===1?'folder':'folders'} (with everything inside)`:''}. They disappear from students' screens. You can bring them back from Trash.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button data-a="seldelok" style="color:var(--bad)">Move to Trash</button></div>`);break}
+  case'seldel':{if(selNone('delete'))break;const ns=selS().length,fs=selF(),nf=fs.length,sets=`${ns} ${ns===1?'set':'sets'}`,fols=`${nf} ${nf===1?'folder':'folders'}`,ins=nf?selFIn(fs):'',one=ns+nf===1&&!ins;
+    openModal(`<h3 style="margin:0">Move ${[nf?fols:'',ns?sets:''].filter(Boolean).join(' and ')} to Trash?</h3><p class="note" style="margin:0">${nf?`${fols} (${selFNames(fs)})${ins?` with everything inside (${ins})`:`, which ${nf===1?'is':'are'} empty`}${ns?`, plus ${sets}`:''}. `:''}${one?'It disappears':'They disappear'} from students' screens. You can bring ${one?'it':'them'} back from Trash (More ⋯ → Trash).</p><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button data-a="seldelok" style="color:var(--bad)">Move to Trash</button></div>`);break}
   case'seldelok':{const ss=selS(),fs=selF(),N=ss.length+fs.length;let n=0;b.disabled=true;
     try{await patchSets(ss,{deleted:Date.now()});for(const f of fs){await deleteFolder(f)}S.sel.clear();closeModal();toast(N+(N===1?' item moved to Trash':' items moved to Trash'))}catch(e){closeModal();dbFail(e)}home();break}
   case'gnav':{const to=b.dataset.to;
@@ -2919,7 +2936,7 @@ const cmbLive=(job,b)=>S.unlocked&&S.canEdit&&job===CMB_JOB&&b.isConnected&&$('#
 function combineAsk(ids){
   if(!S.unlocked||!S.canEdit||cmbWait())return;
   ids=ids.filter(i=>S.remote.has(i));
-  if(ids.length<2){toast('Tick two or more sets first (the checkbox on each set), then tap Combine');return}
+  if(ids.length<2){toastFor('Combine needs two or more sets. Select them with the checkbox on each set.',4500);return}
   CMB_JOB++;
   const M=ids.map(i=>S.remote.get(i)),n=M.reduce((a,m)=>a+(+m.count||0),0),f=S.folder&&S.folders.get(S.folder);CMB={ids,kind:'combine'};
   const ck='width:22px;min-height:22px;flex:none;accent-color:var(--p)';
@@ -2961,7 +2978,7 @@ async function combineGo(b){
 function copyAsk(ids){
   if(!S.unlocked||!S.canEdit||cmbWait())return;
   ids=ids.filter(i=>S.remote.has(i));
-  if(!ids.length){toast('Tick the sets to copy first (the checkbox on each set)');return}
+  if(!ids.length){toastFor('Select the sets to copy first (the checkbox on each set)',4000);return}
   CMB_JOB++;
   const M=ids.map(i=>S.remote.get(i));CMB={ids,kind:'copy'};
   openModal(`<h3 style="margin:0">Make a copy: ${ids.length===1?esc(M[0].title||'Word set'):ids.length+' sets'}</h3>
