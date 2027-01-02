@@ -461,7 +461,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <nav id="gbar" hidden></nav>
 <main id="app"><p class="note">Loading word sets…</p></main>
 <div id="oldsrv" hidden style="max-width:1100px;margin:0 auto 20px;padding:14px 18px;border-radius:14px;background:#fdecec;border:1px solid #f0b4b4;color:#8a1c1c;font-weight:700">The server (Apps Script) is an old version, so some features (branch settings, fast saving) do not work yet. In Apps Script: paste the new code → Save project → Deploy → Manage deployments → Edit → Version: New version → Deploy.</div>
-<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2026-12-31 EG</p>
+<p style="text-align:center;margin:26px 0 14px;color:var(--mute);font-size:12px;opacity:.7">Version 2027-01-02 EI</p>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 <script type="text/plain" id="tpl"><!DOCTYPE html>
@@ -675,14 +675,13 @@ var SLOW=false,MF=false;try{SLOW=localStorage.getItem('ne-slow')==='1';MF=localS
 function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=SLOW?.65:.9;var v=speechSynthesis.getVoices().filter(function(x){return/^en/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function pic(w){return img(w.img)?'<div class="pic'+(hasText(w)?'':' keep')+'">'+med(w.img)+'</div>':''}
 function mean(w,en){return w.ko?'<div class="ko">'+esc(w.ko)+'</div>'+(en&&w.en?'<div class="en">'+esc(w.en)+'</div>':''):'<div class="ko">'+esc(w.en)+'</div>'}
-var key='ne-best:'+(D.id||D.title);function bestKey(){var g=function(k){try{return localStorage.getItem(k)||''}catch(e){return''}},n=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};return key+'|'+[g('ne-branch'),g('ne-stage'),g('ne-cls'),g('ne-name')].map(n).join('|')}
 /* DJ delivery */
 // One immutable submission per completed attempt. No passwords or answers are queued.
 // Only the current tab can restore unconfirmed scores, for at most 30 minutes.
 function createScoreDelivery(url) {
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url || '')) return null;
   var prefix = 'ne-pending-14:' + url.split('/')[5] + ':';
-  var pending = new Map(), notice, limit = 1800000;
+  var pending = new Map(), notice, earlier=0, limit = 1800000;
   function remember(job) {
     try { sessionStorage.setItem(prefix+job.data.id,JSON.stringify(job.data));job.stored=true; } catch (e) {}
   }
@@ -692,17 +691,26 @@ function createScoreDelivery(url) {
   }
   function updateNotice() {
     var others = Array.from(pending.values()).filter(function(j){
-      return !j.views.some(function(n){return n.isConnected && n.ownerDocument.defaultView});
+      return !j.views.some(function(n){return n.isConnected && n.ownerDocument.defaultView && !n.ownerDocument.getElementById('ne-student-changed')});
     });
-    if (!notice && !others.length) return;
+    if (!notice && !others.length && !earlier) return;
     if (!notice) {
       notice = document.createElement('aside');
       notice.setAttribute('role','status');
       notice.style.cssText='padding:9px;text-align:center;background:#fff0cb;color:#533602;font-weight:700';
       document.body.insertBefore(notice,document.body.firstChild);
     }
-    notice.hidden = !others.length;
-    notice.textContent = others.length ? '이전 시험 저장 미확인 '+others.length+'건 · 탭을 닫기 전에 선생님께 알려 주세요. ' : '';
+    notice.hidden = !others.length && !earlier;
+    var held=others.filter(function(j){return j.review}).length;
+    notice.textContent=others.length?'이전 시험 저장 미확인 '+others.length+'건'+(held?' (선생님 확인 필요 '+held+'건)':'')+' · 처음 응시한 학생과 지점으로만 전송됩니다. 탭을 닫기 전에 선생님께 알려 주세요. ':'';
+    if (earlier) {
+      var note=document.createElement('span');
+      note.textContent='이전 파일에 저장된 시험 '+earlier+'건 · 선생님께 알려 주세요. ';
+      notice.appendChild(note);
+      var done=document.createElement('button');done.textContent='확인';
+      done.onclick=function(){earlier=0;updateNotice()};
+      notice.appendChild(done);
+    }
     if (others.some(function(j){return !j.busy && !j.review})) {
       var b=document.createElement('button'); b.textContent='다시 보내기';
       b.onclick=function(){others.forEach(function(j){send(j,true)})};
@@ -762,13 +770,14 @@ function createScoreDelivery(url) {
         if(result && result.ok===true && result.id===data.id){
           job.saved=true;
           pending.delete(data.id);forget(job);
-          show(job,'saved','✓ Score saved · 선생님 기록에 저장 완료');
+          if(result.previous&&!job.views.some(function(n){return n.isConnected&&n.ownerDocument.defaultView&&!n.ownerDocument.getElementById('ne-student-changed')}))earlier++;
+          show(job,'saved',result.previous?'✓ Score saved · 이전 파일에 저장됐습니다. 선생님께 알려 주세요.':'✓ Score saved · 선생님 기록에 저장 완료');
           if(job.onSaved){try{job.onSaved()}catch(e){}}
           return;
         }
         if(result && ['review_time','id_conflict','invalid_score','column_in_use','sheet_changed'].indexOf(result.error)>=0){
           job.review=true;forget(job);
-          show(job,'review',result.error==='review_time'?'수업 시간 변경 · 저장 미확인. 선생님께 보여 주세요.':'저장 미확인 · 선생님께 보여 주세요. ('+result.error+')');
+          show(job,'review',result.error==='sheet_changed'?'저장 미확인 · 지점의 기록 파일 연결을 선생님과 확인하세요.':result.error==='review_time'?'수업 시간 변경 · 저장 미확인. 선생님께 보여 주세요.':'저장 미확인 · 선생님께 보여 주세요. ('+result.error+')');
           return;
         }
         if(result && result.error==='bad_request'){
@@ -871,10 +880,104 @@ function lTap(x){var g=document.getElementById('lg'),cur=L;if(!L||L.busy||!g||!L
 function lNext(){if(L&&L.busy&&document.getElementById('lg'))lDraw()}
 function lEnd(){var ms=Object.keys(L.miss).map(Number).sort(function(a,c){return a-c}),n=L.n;
  $('#st').innerHTML='<div class="score"><div>Learn complete · 연습 전용 (점수 미전송)</div><b>'+(n-ms.length)+' / '+n+'</b><div>Right on the first try · 처음에 바로 맞힌 단어</div></div><div class="row" style="margin-top:12px"><button data-a="lstart">Start over</button><button class="pri" data-a="gotest">Take the test</button></div>'+(ms.length?'<table><thead><tr><th>Words to review ('+ms.length+') · 헷갈린 단어</th><th>Meaning</th></tr></thead><tbody>'+ms.map(function(i){var w=W[i];return '<tr><td><b>'+esc(w.w)+'</b></td><td>'+(hasText(w)?esc(mMean(w)):img(w.img)?med(img(w.img)):'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="note" style="text-align:center;margin-top:12px">No misses. Great job! · 한 번에 모두 맞혔어요</p>');L=null}
+/* EI profile */
+// Practice stays on this device. A second tab must not change the owner
+// of an attempt after it starts, even if both students have the same name.
+function readLearner(){
+  function get(k){try{return localStorage.getItem('ne-'+k)||''}catch(e){return ''}}
+  return {branch:get('branch'),stage:get('stage'),cls:get('cls'),name:get('name')};
+}
+function learnerParts(who){
+  return [who.branch,who.stage,who.cls,who.name].map(function(x){return String(x||'').trim().toLowerCase().replace(/\s+/g,' ')});
+}
+function sameLearner(a,b){return JSON.stringify(learnerParts(a))===JSON.stringify(learnerParts(b))}
+function learnerKey(kind,who){
+  var p=learnerParts(who);
+  if(['대치','압구정'].indexOf(p[0])<0||p.some(function(x){return !x}))return '';
+  var fields=[String(D.id||D.title)].concat(p);
+  return fields.some(function(x){return x.indexOf('|')>=0})?'ne-'+kind+'-ei:'+JSON.stringify(fields):'ne-'+kind+':'+fields.join('|');
+}
+var studyOwner=readLearner(),learnerWarning=null,profileStorageFailed=false;
+function showLearner(){
+  var place=app.querySelector('.sopt');
+  if(!place)return;
+  var badge=document.getElementById('ne-learner');
+  if(!badge){
+    badge=document.createElement('span');badge.id='ne-learner';
+    badge.style.cssText='font-size:13px;font-weight:700;color:var(--p);max-width:100%;overflow-wrap:anywhere';
+    place.insertBefore(badge,place.firstChild);
+  }
+  badge.textContent=learnerKey('best',studyOwner)?[studyOwner.branch,studyOwner.stage,studyOwner.cls,studyOwner.name].join(' · '):'';
+  badge.hidden=!badge.textContent;
+}
+function checkLearner(){
+  var now=readLearner();
+  if(window.NE_LOCKED||profileStorageFailed)return; // An in-progress test must keep its original owner and its answers.
+  if(sameLearner(studyOwner,now)){
+    if(learnerWarning){learnerWarning.remove();learnerWarning=null;app.style.removeProperty('display');if(delivery)delivery.refresh()}
+    showLearner();return;
+  }
+  if(learnerWarning){learnerWarning.querySelector('button').textContent='Start over · '+(now.branch||'Choose student');return}
+  chClose();app.style.setProperty('display','none','important');
+  try{speechSynthesis.cancel()}catch(e){}
+  learnerWarning=document.createElement('div');learnerWarning.className='card';
+  learnerWarning.id='ne-student-changed';learnerWarning.setAttribute('role','status');
+  learnerWarning.innerHTML='<b>Student changed on this device</b><p>이전 학생의 기록은 숨겼습니다. 원래 학생으로 돌아가면 이어서 할 수 있어요.</p><button type="button" class="pri">Start over for the current student</button>';
+  learnerWarning.querySelector('button').textContent='Start over · '+(now.branch||'Choose student');
+  app.parentNode.insertBefore(learnerWarning,app);
+  if(delivery)delivery.refresh();
+  learnerWarning.querySelector('button').onclick=function(){
+    if(window.NE_LOCKED)return;
+    if(!learnerKey('best',readLearner())&&typeof runSet==='function'){location.reload();return}
+    mStop();chClose();L=M=P=T=C=null;studyOwner=readLearner();
+    mode=mode==='test'?'test':'list';checkLearner();shell();showLearner();
+    if(delivery)delivery.refresh();
+  };
+}
+function learnerStorage(e){if(!e.key||/^ne-(branch|stage|cls|name)$/.test(e.key))checkLearner()}
+window.addEventListener('storage',learnerStorage);
+window.addEventListener('pageshow',checkLearner);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkLearner()});
+var renderActivity=shell;
+shell=function(){renderActivity();showLearner()};
+
+// Same choices in Welcome, the saved-set player, teacher tests and Score log.
+function neStages(){return ['Prep','S1','S2','S3','SX','Intensive']}
+function neTimes(stage){
+  return stage==='Intensive'?['Weekend-1','Weekend-2','Weekend-3','Weekend-4','Weekday-1','Weekday-2','Weekday-3','Weekday-4']:['M3','M5','M7','T3','T5','T7'];
+}
+function neValidClass(branch,stage,cls){
+  return ['대치','압구정'].indexOf(branch)>=0&&neStages().indexOf(stage)>=0&&neTimes(stage).indexOf(cls)>=0;
+}
+function neClassForm(b,g,c,n){
+  var branch=document.getElementById(b),stage=document.getElementById(g),
+      time=document.getElementById(c),name=document.getElementById(n);
+  function resetTime(value){
+    time.options.length=1;
+    time.disabled=!stage.value;
+    if(!time.disabled)neTimes(stage.value).forEach(function(t){
+      var o=document.createElement('option');o.value=o.textContent=t;time.appendChild(o);
+    });
+    time.value=neValidClass(branch.value,stage.value,value)?value:'';
+  }
+  stage.disabled=!branch.value;
+  if(stage.disabled)stage.value='';
+  resetTime(time.value);
+  var last=[branch.value,stage.value,time.value];
+  function change(){
+    if(branch.value!==last[0]){stage.value='';stage.disabled=!branch.value;resetTime('')}
+    else if(stage.value!==last[1])resetTime('');
+    else if(time.value===last[2])return;
+    if(branch.value!==last[0]||last[1]&&last[2])name.value='';
+    last=[branch.value,stage.value,time.value];
+  }
+  branch.onchange=stage.onchange=time.onchange=change;
+}
+
 /* DK: Match game. Practice only, so nothing is sent or queued. */
 var M=null,MT=0,MP=3;
-function mKey(){return bestKey().replace('ne-best:','ne-match:')}
-function mBest(){try{var v=+localStorage.getItem(mKey());return v>0?v:0}catch(e){return 0}}
+function mKey(){return M?M.recordKey:learnerKey('match',studyOwner)}
+function mBest(){if(!mKey())return 0;try{var v=+localStorage.getItem(mKey());return v>0?v:0}catch(e){return 0}}
 function mOn(k){try{return localStorage.getItem(k)==='1'}catch(e){return false}}
 function mClock(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function mMean(w){return w.en||w.ko||''}
@@ -900,7 +1003,7 @@ function match(){mStop();M=null;var n=mPool().length,b=mBest(),hk=W.some(functio
  $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Match</h3>'+(n?'<p class="note" style="margin:0">Tap a word and its meaning to make a pair. A miss adds '+MP+' seconds, and missed words come back once at the end.<br>단어와 뜻을 짝지어요. 틀리면 '+MP+'초가 더해지고, 틀린 단어는 마지막에 한 번 더 나와요.</p>'+(hk?lb+'mk"'+(mOn('ne-mk')?' checked':'')+'> Also show the Korean meaning · 한글 뜻도 보기</label>':'')+lb+'ms"'+(mOn('ne-ms')?' checked':'')+'> Sound · 맞추면 단어 읽어 주기</label><p class="note" style="margin:0">'+n+' words · 연습 전용 (점수 미전송)'+(b?' · Best '+mClock(b):'')+'</p><button class="pri" data-a="mstart">Start</button>':'<p class="note" style="margin:0">This set has no meanings to match yet.</p>')+'</div>'}
 function mStart(){var o={mk:0,ms:0},pool=shuffle(mPool());if(!pool.length)return;
  Object.keys(o).forEach(function(k){var e=document.getElementById(k);try{if(e)localStorage.setItem('ne-'+k,e.checked?'1':'')}catch(x){}o[k]=e?e.checked:mOn('ne-'+k)});
- mStop();M={per:innerWidth>=700?6:W.some(function(w){return img(w.img)&&!(NOPIC&&hasText(w))})?3:4,ko:o.mk,snd:o.ms,n:pool.length,done:0,misses:0,miss:{},rv:false,r:0,t0:Date.now(),grp:mGroups()};M.rounds=mSplit(pool,M.per);
+ mStop();M={recordKey:learnerKey('match',studyOwner),per:innerWidth>=700?6:W.some(function(w){return img(w.img)&&!(NOPIC&&hasText(w))})?3:4,ko:o.mk,snd:o.ms,n:pool.length,done:0,misses:0,miss:{},rv:false,r:0,t0:Date.now(),grp:mGroups()};M.rounds=mSplit(pool,M.per);
  MT=setInterval(function(){var e=document.getElementById('mtime');if(!M||mode!=='match'||!e){mStop();M=null;return}e.textContent=mClock(mTime())},500);mRound()}
 function mRound(){var t=[];M.rounds[M.r].forEach(function(i){t.push({i:i,k:0});t.push({i:i,k:1})});M.tiles=shuffle(t);M.sel=-1;M.left=M.rounds[M.r].length;M.busy=false;
  $('#st').innerHTML='<div class="prog"><i style="width:'+(M.done/M.n*100)+'%"></i></div><div class="mhd"><b>'+(M.rv?'Review · 틀린 단어 다시':'Round '+(M.r+1)+' / '+M.rounds.length)+'</b><span>&#9201; <span id="mtime">'+mClock(mTime())+'</span> · Misses <span id="mmiss">'+mMiss()+'</span></span></div><div class="mgrid" id="mg">'+M.tiles.map(mTile).join('')+'</div><p class="note" style="text-align:center">연습 전용 · 점수 미전송</p>';mShow()}
@@ -928,7 +1031,7 @@ function mNext(){M.r++;if(M.r<M.rounds.length)return mRound();
  var ms=Object.keys(M.miss).map(Number);if(M.rv||!ms.length)return mEnd();
  var rest=shuffle(mPool().filter(function(i){return !M.miss[i]}));while(ms.length<Math.min(4,M.per,M.n)&&rest.length){var fx=0;for(var x=0;x<rest.length;x++)if(!ms.some(function(j){return M.grp[j]===M.grp[rest[x]]})){fx=x;break}ms.push(rest.splice(fx,1)[0])}
  M.rv=true;M.r=0;M.rounds=mSplit(shuffle(ms),M.per);mRound()}
-function mEnd(){mStop();chClose();var s=Math.max(1,Math.round(mTime())),b=mBest(),nb=!b||s<b,kept=!nb,ms=Object.keys(M.miss).map(Number).sort(function(a,c){return a-c});if(nb)try{localStorage.setItem(mKey(),String(s));kept=true}catch(e){}
+function mEnd(){mStop();chClose();var s=Math.max(1,Math.round(mTime())),b=mBest(),nb=!b||s<b,kept=!nb,ms=Object.keys(M.miss).map(Number).sort(function(a,c){return a-c});if(nb&&mKey())try{localStorage.setItem(mKey(),String(s));kept=true}catch(e){}
  $('#st').innerHTML='<div class="score"><div>Match complete · 연습 전용 (점수 미전송)</div><b>'+mClock(s)+'</b><div>Time · '+M.n+' words · Misses '+mMiss()+'</div><div class="nb">'+(!kept?'':nb?(b?'&#127881; New best time! (before '+mClock(b)+')':'&#11088; First record on this device'):'Best '+mClock(b))+'</div></div><div class="row" style="margin-top:12px"><button data-a="mstart">Play again</button><button class="pri" data-a="gotest">Take the test</button></div>'+(ms.length?'<table><thead><tr><th>Words to review ('+ms.length+') · 헷갈린 단어</th><th>Meaning</th></tr></thead><tbody>'+ms.map(function(i){var w=W[i];return '<tr><td><b>'+esc(w.w)+'</b></td><td>'+(mMean(w)?esc(mMean(w)):img(w.img)?med(img(w.img)):'')+(w.en&&w.ko?'<br><span class="note">'+esc(w.ko)+'</span>':'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="note" style="text-align:center;margin-top:14px">No misses · 한 번도 틀리지 않았어요!</p>');M=null}
 // A tab touched by mistake must not throw a running game away. The Match tab itself does nothing during a game.
 function mHold(b){var to=b.getAttribute('data-m'),lr=!!(L&&mode==='learn'&&document.getElementById('lg')&&(L.done||lMissed()));if(!lr&&(!M||mode!=='match'||!document.getElementById('mg')))return false;if(to===mode)return true;
@@ -937,7 +1040,8 @@ function mHold(b){var to=b.getAttribute('data-m'),lr=!!(L&&mode==='learn'&&docum
  o.addEventListener('click',function(e){if(e.target===o)chClose()});document.body.appendChild(o);var y=o.querySelector('[data-a=t100no]');if(y)y.focus();return true}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
 function test(sub){T={pool:sub||range(W.length),part:!!sub};var n=T.pool.length,opts=[5,10,20,n].filter(function(x,i,a){return x<=n&&a.indexOf(x)===i});var nm='',br='',sg='',cl='';try{nm=localStorage.getItem('ne-name')||'';br=localStorage.getItem('ne-branch')||'';sg=localStorage.getItem('ne-stage')||'';cl=localStorage.getItem('ne-cls')||''}catch(e){}
- $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk" style="width:22px;min-height:22px"> Also show the Korean meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: '+(lkCanFs()?'the test opens in full screen. ':'')+'Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>';teSync()}
+ if(!neValidClass(br,sg,cl)){cl='';nm=''}
+ $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',neStages(),sg)+'</label><label class="note">Class time'+sl('tcl',neTimes(sg),cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk" style="width:22px;min-height:22px"> Also show the Korean meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: '+(lkCanFs()?'the test opens in full screen. ':'')+'Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>';neClassForm('tb','tg','tcl','tn');teSync()}
 function teSync(){var p=document.getElementById('tp'),e=document.getElementById('te'),n=document.getElementById('ten');if(!p||!e)return;if(!p.checked){e.checked=true;e.disabled=true}else{if(e.disabled)e.checked=!!e._u;e.disabled=false}if(n)n.style.display=p.checked?'none':''}
 document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.id==='tp')teSync();if(t.id==='te'&&!t.disabled)t._u=t.checked});
 
@@ -947,15 +1051,15 @@ function meanT(w,k){return w.en?'<div class="ko tq">'+esc(w.en)+'</div>'+(k&&w.k
 function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
  if(last&&lock)return result();
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
- $('#st').innerHTML=(T.ch?'<div class="chon">&#127942; 100점 도전 중</div>':'')+'<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+meanT(w,T.showKo)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row"><button class="tstop" data-a="tstop">&#9632; Stop Test</button>'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?'Next':last?'Check & finish':'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b>'+(last?(delivery?'<br>마지막 답을 확정하면 바로 제출돼요.':'<br>연습 파일 · 점수 미전송'):'')+'</p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
+ $('#st').innerHTML='<div class="note" style="text-align:center;font-weight:700;overflow-wrap:anywhere">'+esc([T.branch,T.stage,T.cls,T.name].join(' · '))+'</div>'+(T.ch?'<div class="chon">&#127942; 100점 도전 중</div>':'')+'<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+meanT(w,T.showKo)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row"><button class="tstop" data-a="tstop">&#9632; Stop Test</button>'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?'Next':last?'Check & finish':'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b>'+(last?(delivery?'<br>마지막 답을 확정하면 바로 제출돼요.':'<br>연습 파일 · 점수 미전송'):'')+'</p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
 function result(){if(T.finished)return;T.finished=true;var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
- T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();if(!T.part&&T.o.length===W.length)try{var bk=bestKey(),b=localStorage.getItem(bk);if(b===null||b===''||+b<sc)localStorage.setItem(bk,String(sc))}catch(e){}
- awStop();var job=submitScore(sc,ok);lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div>'+(T.part||T.o.length<W.length?'<div class="nb">'+(T.part?'Missed-words retest':T.o.length+' of '+W.length+' words')+' · Best에는 전체 단어 시험만 반영돼요</div>':'')+'<div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div><div id="submission"></div></div>'+'<div class="row" style="margin-top:12px">'+(sc<100?'<button class="pri" data-a="t100">&#127942; 100점 도전</button>':'')+(miss.length?'<button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';var status=$('#submission'),attempt=T;
+ T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();if(!T.part&&T.o.length===W.length)try{var bk=learnerKey('best',T),b=bk&&localStorage.getItem(bk);if(bk&&(b===null||b===''||+b<sc))localStorage.setItem(bk,String(sc))}catch(e){}
+ awStop();var job=submitScore(sc,ok);lkStop();setTimeout(checkLearner,0);$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div>'+(T.part||T.o.length<W.length?'<div class="nb">'+(T.part?'Missed-words retest':T.o.length+' of '+W.length+' words')+' · Best에는 전체 단어 시험만 반영돼요</div>':'')+'<div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div><div id="submission"></div></div>'+'<div class="row" style="margin-top:12px">'+(sc<100?'<button class="pri" data-a="t100">&#127942; 100점 도전</button>':'')+(miss.length?'<button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';var status=$('#submission'),attempt=T;
  if(job)job.mount(status,function(){
-   if(sc===100 && T===attempt && status.isConnected)cele(attempt.ch,attempt.part)
+   if(sc===100 && T===attempt && status.isConnected && (profileStorageFailed||sameLearner(studyOwner,readLearner())))cele(attempt.ch,attempt.part)
  });
  else status.textContent='연습 파일 · 점수 미전송';
- if(sc<100)chAsk(job,status);
+ if(sc<100&&(profileStorageFailed||sameLearner(studyOwner,readLearner())))chAsk(job,status);
 }
 function tsAsk(){chClose();var o=document.createElement('div');o.id='chov';o.className='chov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML='<div class="tsbox"><b style="font-size:20px">Stop the test?</b><div>Your answers will not be saved and no score is sent.<span style="display:block;margin-top:4px;font-size:14px;opacity:.8">시험을 멈추면 답과 점수가 저장되지 않아요.</span></div><div class="row" style="justify-content:center"><button data-a="tstopno">Keep going</button><button class="tstop" data-a="tstopok">Stop test</button></div></div>';
@@ -1022,10 +1126,13 @@ function act(a,b){
  case'lstart':lStart();break;case'lc':lTap(+b.getAttribute('data-x'));break;case'lnext':lNext();break;
  case'gotest':mode='test';shell();break;
  case'tmechg':{var tf=document.getElementById('tmef'),tm=document.querySelector('.tme');if(tf)tf.hidden=false;if(tm)tm.hidden=true;var tn=document.getElementById('tn');if(tn)tn.focus();break}
-  case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showKo=!!($('#tk')&&$('#tk').checked);try{localStorage.setItem('ne-tk',T.showKo?'1':'0')}catch(e){}T.ch=0;T.finished=false;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();break;
+  case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!neValidClass(T.branch,T.stage,T.cls)||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}
+  if(T.part&&!sameLearner(studyOwner,T)){var warn=document.getElementById('tmsg');if(warn)warn.textContent='A review belongs to the original student. Start a full test to switch students.';break}
+  studyOwner={branch:T.branch,stage:T.stage,cls:T.cls,name:T.name};showLearner();
+  try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls);localStorage.setItem('ne-day',String(Date.now()));profileStorageFailed=false}catch(e){profileStorageFailed=true}T.noPic=!$('#tp').checked;T.showKo=!!($('#tk')&&$('#tk').checked);try{localStorage.setItem('ne-tk',T.showKo?'1':'0')}catch(e){}T.ch=0;T.finished=false;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();break;
  case'tstop':tsAsk();break;
  case'tstopno':chClose();var tae=document.getElementById('ans');if(tae&&!tae.disabled)tae.focus();break;
- case'tstopok':chClose();awStop();lkStop();test(T.part?T.pool:null);try{window.scrollTo(0,0)}catch(e){}break;
+ case'tstopok':chClose();awStop();lkStop();test(T.part?T.pool:null);checkLearner();try{window.scrollTo(0,0)}catch(e){}break;
  case'tidk':T.idk[T.i]=1;T.a[T.i]='';drawQ();say(W[T.o[T.i]].w);break;
  case'tnext':if(T.idk[T.i]||T.chk[T.i]){T.i++;drawQ();break}var tv=fixAns();if(!tv.trim()){var qm=document.getElementById('qm');if(qm)qm.textContent="Type your answer, or tap I don't know";break}T.a[T.i]=tv;T.chk[T.i]=1;drawQ();say(W[T.o[T.i]].w);break;
  case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=fixAns();T.i--;drawQ();break;
@@ -1111,7 +1218,7 @@ const apiErrMsg=c=>({bad_password:'Wrong password.',locked:'Too many wrong passw
 function createScoreDelivery(url) {
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url || '')) return null;
   var prefix = 'ne-pending-14:' + url.split('/')[5] + ':';
-  var pending = new Map(), notice, limit = 1800000;
+  var pending = new Map(), notice, earlier=0, limit = 1800000;
   function remember(job) {
     try { sessionStorage.setItem(prefix+job.data.id,JSON.stringify(job.data));job.stored=true; } catch (e) {}
   }
@@ -1121,17 +1228,26 @@ function createScoreDelivery(url) {
   }
   function updateNotice() {
     var others = Array.from(pending.values()).filter(function(j){
-      return !j.views.some(function(n){return n.isConnected && n.ownerDocument.defaultView});
+      return !j.views.some(function(n){return n.isConnected && n.ownerDocument.defaultView && !n.ownerDocument.getElementById('ne-student-changed')});
     });
-    if (!notice && !others.length) return;
+    if (!notice && !others.length && !earlier) return;
     if (!notice) {
       notice = document.createElement('aside');
       notice.setAttribute('role','status');
       notice.style.cssText='padding:9px;text-align:center;background:#fff0cb;color:#533602;font-weight:700';
       document.body.insertBefore(notice,document.body.firstChild);
     }
-    notice.hidden = !others.length;
-    notice.textContent = others.length ? '이전 시험 저장 미확인 '+others.length+'건 · 탭을 닫기 전에 선생님께 알려 주세요. ' : '';
+    notice.hidden = !others.length && !earlier;
+    var held=others.filter(function(j){return j.review}).length;
+    notice.textContent=others.length?'이전 시험 저장 미확인 '+others.length+'건'+(held?' (선생님 확인 필요 '+held+'건)':'')+' · 처음 응시한 학생과 지점으로만 전송됩니다. 탭을 닫기 전에 선생님께 알려 주세요. ':'';
+    if (earlier) {
+      var note=document.createElement('span');
+      note.textContent='이전 파일에 저장된 시험 '+earlier+'건 · 선생님께 알려 주세요. ';
+      notice.appendChild(note);
+      var done=document.createElement('button');done.textContent='확인';
+      done.onclick=function(){earlier=0;updateNotice()};
+      notice.appendChild(done);
+    }
     if (others.some(function(j){return !j.busy && !j.review})) {
       var b=document.createElement('button'); b.textContent='다시 보내기';
       b.onclick=function(){others.forEach(function(j){send(j,true)})};
@@ -1191,13 +1307,14 @@ function createScoreDelivery(url) {
         if(result && result.ok===true && result.id===data.id){
           job.saved=true;
           pending.delete(data.id);forget(job);
-          show(job,'saved','✓ Score saved · 선생님 기록에 저장 완료');
+          if(result.previous&&!job.views.some(function(n){return n.isConnected&&n.ownerDocument.defaultView&&!n.ownerDocument.getElementById('ne-student-changed')}))earlier++;
+          show(job,'saved',result.previous?'✓ Score saved · 이전 파일에 저장됐습니다. 선생님께 알려 주세요.':'✓ Score saved · 선생님 기록에 저장 완료');
           if(job.onSaved){try{job.onSaved()}catch(e){}}
           return;
         }
         if(result && ['review_time','id_conflict','invalid_score','column_in_use','sheet_changed'].indexOf(result.error)>=0){
           job.review=true;forget(job);
-          show(job,'review',result.error==='review_time'?'수업 시간 변경 · 저장 미확인. 선생님께 보여 주세요.':'저장 미확인 · 선생님께 보여 주세요. ('+result.error+')');
+          show(job,'review',result.error==='sheet_changed'?'저장 미확인 · 지점의 기록 파일 연결을 선생님과 확인하세요.':result.error==='review_time'?'수업 시간 변경 · 저장 미확인. 선생님께 보여 주세요.':'저장 미확인 · 선생님께 보여 주세요. ('+result.error+')');
           return;
         }
         if(result && result.error==='bad_request'){
@@ -1374,7 +1491,7 @@ function setUnlocked(on){
   S.unlocked=on;if(!on)S.pw='';
   try{on?sessionStorage.setItem('ne-t',JSON.stringify({pw:S.pw,exp:Date.now()+UNLOCK_MIN*60000})):sessionStorage.removeItem('ne-t')}catch{}
   roleBar();
-  if(!on){S.scoresOpen=false;S.trashOpen=false;E=null;S.set=null;S.remote.clear();S.folders.clear();S.loaded=false;wcache.clear();gate()}
+  if(!on){T={};scClear('');S.sheetList=S.pickCurrent=TE.res=TE.makeup=null;S.pickBranch=TE.b='';S.driveBusy=false;S.sheets={};$('#mbox').replaceChildren();S.scoresOpen=false;S.trashOpen=false;E=null;S.set=null;S.remote.clear();S.folders.clear();S.loaded=false;wcache.clear();gate()}
 }
 function roleBar(){const r=$('#role');const sp='<a class="rb" href="./" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:700;white-space:nowrap"><span class="lg">Move to&nbsp;</span>Student Page</a>';r.innerHTML=S.unlocked?'<button class="rb" data-a="pwchange">Change password</button>'+sp:sp;}
 const afterLogin=()=>{const a=S.after;S.after=null;if(a==='new')edit()};
@@ -1454,20 +1571,84 @@ async function restoreBackup(j){
   dbusy(false);home();
 }
 /* ---------- score log (from the Google Sheet) ---------- */
-let scoreCache=null;
-const scKey=r=>[r.time,r.branch,r.name,r.set,r.score].join('|');
-let scTimer=0;S.scNew=new Set();
-function scLive(){clearTimeout(scTimer);if(!S.scoresOpen||!S.unlocked)return;scTimer=setTimeout(async()=>{if(S.scoresOpen&&S.unlocked&&!document.hidden&&!S.scoreLoading)await loadScores(true);scLive()},15000)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.scoresOpen&&S.unlocked){loadScores(true);scLive()}});
-async function loadScores(quiet){
-  if(quiet){if(S.scoreLoading)return;const old=JSON.stringify(scoreCache||[]),had=new Set((scoreCache||[]).map(scKey));S.scoreLoading=true;
-    try{const j=await api('scores');S.scoreErr='';const nw=(j.rows||[]).map(r=>({time:String(r[0]||''),branch:String(r[1]||''),stage:String(r[2]||''),cls:String(r[3]||''),name:String(r[4]||''),set:String(r[5]||''),score:Number(r[6])||0,ok:Number(r[7])||0,total:Number(r[8])||0,mode:String(r[9]||''),left:String(r[10]||'')}));
-      S.scoreAt=new Date();if(JSON.stringify(nw)!==old){S.scNew=new Set(nw.map(scKey).filter(k=>!had.has(k)));scoreCache=nw;S.scoreLoading=false;if(S.scoresOpen){const y=scrollY;drawScores();scrollTo(0,y)}return}}
-    catch{}S.scoreLoading=false;const u=document.getElementById('scupd');if(u&&S.scoreAt)u.textContent=S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});return}
-  S.scoreLoading=true;S.scNew=new Set();if(S.scoresOpen)drawScores();
-  try{const j=await api('scores');S.scoreErr='';scoreCache=(j.rows||[]).map(r=>({time:String(r[0]||''),branch:String(r[1]||''),stage:String(r[2]||''),cls:String(r[3]||''),name:String(r[4]||''),set:String(r[5]||''),score:Number(r[6])||0,ok:Number(r[7])||0,total:Number(r[8])||0,mode:String(r[9]||''),left:String(r[10]||'')}))}
-  catch(e){S.scoreErr=apiErrMsg(e&&e.code)}
-  S.scoreLoading=false;S.scoreAt=new Date();if(S.scoresOpen)drawScores();scLive();
+/* EI · one selected branch per teacher view. Invalidate earlier requests,
+   search callbacks and pending exports on every change or lock. */
+let scoreCache=null,scTimer=0,scSearch=0,scSeq=0;
+const scKey=r=>[r.time,r.branch,r.stage,r.cls,r.name,r.set,r.score].join('|');
+S.scNew=new Set();
+const scOlder='Branch records need server v20. Update Apps Script and reload this page.';
+const scError=e=>({score_file:'Check the score file, its tab and its branch folder. No other file was used.',
+  score_branch:'Choose a branch.',score_changed:'The score file changed. Reload the page and check the branch again.',
+  score_version:scOlder}[e&&e.code]||apiErrMsg(e&&e.code));
+const scMatches=(x,y)=>!!x&&!!y&&typeof x.id==='string'&&!!x.id&&x.id===y.id&&Number.isSafeInteger(x.gid)&&x.gid>=0&&x.gid===y.gid;
+const scSourceMatches=(x,y)=>scMatches(x,y)&&(x.boundAt||0)===(y.boundAt||0);
+function scLeftOut(){
+  const other=S.scoreExcluded-S.scoreMissing;
+  return S.scoreExcluded?S.scoreExcluded+' '+(S.scoreExcluded===1?'row':'rows')+' excluded · '+S.scoreMissing+' missing branch · '+other+' different branch. Originals kept. Excluded from totals, Excel and Test end.':''
+}
+const scReady=b=>S.unlocked&&S.sv>=20&&BR.includes(b)&&b===S.scoreBranch&&Array.isArray(scoreCache)&&
+  !S.scoreErr&&scSourceMatches(S.scoreSource,(S.sheets||{})[b]);
+function scClear(b){
+  ++scSeq;clearTimeout(scTimer);clearTimeout(scSearch);
+  S.scoreBranch=BR.includes(b)?b:'';
+  S.scoreStage=S.scoreCls=S.scoreFilter=S.scoreName=S.scoreLv=S.scoreErr='';
+  S.scNew=new Set();scoreCache=S.scoreSource=S.scoreAt=null;
+  S.scoreLoading=S.scoreLimited=false;S.scoreExcluded=S.scoreMissing=0;S.scoreRevisions=null;
+}
+function scSelect(b){
+  scClear(b);
+  if(S.scoresOpen)drawScores();
+  return loadScores();
+}
+function scLive(){
+  clearTimeout(scTimer);
+  if(!S.scoresOpen||!S.unlocked||!S.scoreBranch||S.sv<20)return;
+  scTimer=setTimeout(async()=>{
+    if(S.scoresOpen&&S.unlocked&&!document.hidden&&!S.scoreLoading&&!$('#modal').classList.contains('on'))await loadScores(true);
+    scLive()
+  },15000);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&S.scoresOpen&&S.unlocked&&!$('#modal').classList.contains('on')){loadScores(true);scLive()}
+});
+async function loadScores(quiet=false){
+  const b=S.scoreBranch;
+  if(!S.unlocked||!BR.includes(b)||S.scoreLoading)return;
+  if(!(S.sv>=20)){S.scoreErr=scOlder;if(S.scoresOpen)drawScores();teCount();return}
+  const seq=++scSeq,had=new Set((scoreCache||[]).map(scKey)),was=JSON.stringify([scoreCache,S.scoreExcluded,S.scoreMissing,S.scoreLimited,S.scoreErr]);
+  const active=()=>seq===scSeq&&S.unlocked&&S.scoreBranch===b;
+  S.scoreLoading=true;S.scoreErr='';
+  if(!quiet&&S.scoresOpen)drawScores();
+  teCount();
+  try{
+    const j=await api('scores',{branch:b});
+    if(!active())return;
+    if(j.branch!==b||!scSourceMatches(j.source,(S.sheets||{})[b])||!j.revisions||!Array.isArray(j.rows))throw{code:'score_changed'};
+    if(j.rows.some(r=>!Array.isArray(r)||r.length!==11||r[1]!==b))throw{code:'score_file'};
+    const rows=j.rows.map(r=>({time:String(r[0]||''),branch:r[1],stage:String(r[2]||''),cls:String(r[3]||''),name:String(r[4]||''),set:String(r[5]||''),score:Number(String(r[6]).trim().replace(/%$/,''))||0,ok:Number(r[7])||0,total:Number(r[8])||0,mode:String(r[9]||''),left:String(r[10]||'')}));
+    S.scNew=quiet&&scoreCache?new Set(rows.map(scKey).filter(k=>!had.has(k))):new Set();
+    S.scoreSource=j.source;S.scoreRevisions=j.revisions;S.scoreAt=new Date();
+    S.scoreExcluded=Number(j.excluded)||0;S.scoreMissing=Number(j.missing)||0;S.scoreLimited=!!j.limited;scoreCache=rows;
+  }catch(e){
+    if(!active())return;
+    scoreCache=S.scoreAt=S.scoreSource=S.scoreRevisions=null;S.scoreExcluded=S.scoreMissing=0;S.scoreLimited=false;S.scoreErr=scError(e);
+  }
+  if(!active())return;
+  S.scoreLoading=false;
+  if(S.scoresOpen){
+    if(!quiet||was!==JSON.stringify([scoreCache,S.scoreExcluded,S.scoreMissing,S.scoreLimited,S.scoreErr])){
+      const y=scrollY;drawScores();if(quiet)scrollTo(0,y)
+    }else{
+      const u=$('#scupd');if(u&&S.scoreAt)u.textContent=S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+    }
+  }
+  teCount();scLive();
+}
+function teScopeReason(){
+  if(!(S.sv>=20))return scOlder;
+  if(!BR.includes(TE.b)||TE.b!==S.scoreBranch)return 'Choose the branch for this class.';
+  if(S.scoreLoading)return 'Getting the score log for '+TE.b+'…';
+  return scReady(TE.b)?'':S.scoreErr||'Refresh this branch’s score log before recording points.';
 }
 /* DI · Test end. Preview only. The server reads the score log again at confirmation. */
 const TE={b:'',g:'',c:'',d:'',today:'',force:false,slot:'',makeup:null,busy:false,res:null};
@@ -1479,25 +1660,32 @@ const teUsual=()=>teDayOffset()===0||teFollow();
 const tePeriod=(a,b)=>esc(a)+'–'+(Number(b.slice(0,2))-1)+':59 KST';
 const teHours=k=>tePeriod(TE_HOUR[k]+':00',(TE_HOUR[k]+2)+':00');
 function teOpen(){
+  if(S.scoreStage==='Intensive'||neTimes('Intensive').includes(S.scoreCls)){
+    openModal(`<h3 style="margin:0">Intensive <small class="teserver">Server v${Number(S.sv)||"?"}</small></h3>
+      <p>Intensive scores are recorded in Score log. Weekly Q points are not set up for these classes.</p>
+      <p>To end a regular class, reset the Score log filters and choose the regular stage.</p>
+      <div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);
+    return;
+  }
   const k=new Date(teKst()),hour=k.getUTCHours(),wd=k.getUTCDay();
   TE.today=TE.d=k.toISOString().slice(0,10);TE.res=null;
-  TE.b=BR.includes(ls.get('te:b',''))?ls.get('te:b',''):BR.includes(S.scoreBranch)?S.scoreBranch:BR[0];
-  TE.g=ls.get('te:g','')||S.scoreStage||'S3';
+  TE.b=BR.includes(S.scoreBranch)?S.scoreBranch:'';
+  TE.g=S.scoreStage||ls.get('te:g','')||'S3';
   TE.c=([1,3].includes(wd)?'M':[2,4].includes(wd)?'T':String(ls.get('te:c','M3'))[0]==='T'?'T':'M')+(hour>=19?'7':hour>=17?'5':'3');
   teDraw();
-  if(!scoreCache)loadScores(true).then(teCount).catch(()=>{});
+  if(TE.b&&!scReady(TE.b))loadScores(true);
 }
 function teDraw(){
   const sel=(id,o,v)=>`<select id="${id}">${[...new Set([...o,v])].map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
   openModal(`<h3 style="margin:0">Test end — record Q points <small class="teserver">Server v${Number(S.sv)||"?"}</small></h3>
-  <p class="note" style="margin:0">Choose the class ending now and the actual test date. Visitors must log in with their home class. Only a confirmed A on the same week's set qualifies for an automatic make-up.</p>
-  <div class="terow"><label class="f">Branch${sel('teb',BR,TE.b)}</label><label class="f">Stage${sel('teg',['S1','S2','S3','SX','Prep'],TE.g)}</label><label class="f">Home class${sel('tec',['M3','M5','M7','T3','T5','T7'],TE.c)}</label><label class="f">Actual test date<input id="ted" type="date" value="${esc(TE.d)}" max="${esc(TE.today)}"></label></div>
+  <p class="note" style="margin:0">Changing the branch also switches Score log. Choose the class ending now and the actual test date. Visitors must log in with their home class. Only a confirmed A on the same week's set qualifies for an automatic make-up.</p>
+  <div class="terow"><label class="f">Branch<select id="teb"><option value="" disabled ${TE.b?'':'selected'}>Choose branch…</option>${BR.map(b=>`<option ${b===TE.b?'selected':''}>${esc(b)}</option>`).join('')}</select></label><label class="f">Stage${sel('teg',['S1','S2','S3','SX','Prep'],TE.g)}</label><label class="f">Home class${sel('tec',['M3','M5','M7','T3','T5','T7'],TE.c)}</label><label class="f">Actual test date<input id="ted" type="date" value="${esc(TE.d)}" max="${esc(TE.today)}"></label></div>
   <label class="temode"><input type="checkbox" id="tef"> Make-up test · select one student manually (use their home class)</label>
   <div id="temake" hidden>
     <label class="f">Actual test time<select id="teslot"><option value="">Select a period…</option>${['3','5','7'].map(k=>`<option value="${k}">${teHours(k)}</option>`).join('')}</select></label>
     <label class="f">Student and word set<select id="tewho"></select></label>
-    <button type="button" id="terefresh">Refresh score log</button>
   </div>
+  <button type="button" id="terefresh">Refresh score log</button>
   <div id="tecnt" class="tecnt" aria-live="polite"></div><div id="tewarn"></div><div class="msg" id="tem"></div>
   <div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button><button class="tebtn" id="tego" data-a="tego">■ End test &amp; record points</button></div>`);
   const box=$('#mbox');box.style.maxWidth='680px';box.style.maxHeight='94vh';box.style.overflow='auto';
@@ -1506,7 +1694,11 @@ function teDraw(){
     $('#tef').checked=false;$('#teslot').value='';$('#tem').textContent='';teCount();
   }
   for(const [id,key] of [['teb','b'],['teg','g'],['tec','c'],['ted','d']]){
-    $('#'+id).onchange=e=>{TE[key]=e.target.value;reset()};
+    $('#'+id).onchange=e=>{
+      TE[key]=e.target.value;
+      if(key==='b'&&TE.b!==S.scoreBranch)scSelect(TE.b);
+      reset()
+    };
   }
   $('#tef').onchange=e=>{TE.force=e.target.checked;TE.slot='';TE.makeup=null;$('#teslot').value='';teCount()};
   $('#teslot').onchange=e=>{TE.slot=e.target.value;TE.makeup=null;teCount()};
@@ -1554,30 +1746,35 @@ function teCount(){
     (review.length?'<br><strong>Review outside class · no automatic A</strong><br>'+review.join(' / '):'')+
     (teDayOffset()===0&&TE.d===now.slice(0,10)&&+now.slice(11,13)>=from&&+now.slice(11,13)<end?
       '<br><strong>Class in progress.</strong> Only submissions received so far count. Wait for everyone before marking absences.':'');
-  const reason=!(S.sv>=13)?'Server update required (v13). Existing score logs are kept. Reload after deployment and choose the test date again.':
+  const guard=teScopeReason();
+  $('#terefresh').disabled=!BR.includes(TE.b)||S.scoreLoading||!(S.sv>=20);
+  if(guard)el.textContent=guard;
+  else el.insertAdjacentHTML('afterbegin','<strong>'+esc(TE.b)+' · '+esc(TE.g)+' · '+esc(TE.c)+'</strong> · ');
+  if(!guard&&S.scoreExcluded)el.insertAdjacentHTML('beforeend','<br><small>'+esc(scLeftOut())+'</small>');
+  const reason=guard||(
     !TE.d||TE.d>now.slice(0,10)?'Choose a valid test date.':
     !TE.force&&!teUsual()?'Regular tests for '+TE.c+' are on '+(TE.c[0]==='M'?'Monday and Wednesday':'Tuesday and Thursday')+'. Check Make-up test for another day.':
     !slot?'Select the period when the student took the test.':
     TE.d===now.slice(0,10)&&+now.slice(11,13)<from?'This period has not started yet.':
-    TE.force&&!TE.makeup?'Select one test from the score log.':'';
-  w.innerHTML=reason?'<div class="tewarn">'+esc(reason)+'</div>':'';
+    TE.force&&!TE.makeup?'Select one test from the score log.':'');
+  w.innerHTML=reason&&!guard?'<div class="tewarn">'+esc(reason)+'</div>':'';
   go.disabled=!!reason;
   go.textContent=TE.force?'Record make-up test':teFollow()?'Record retests & make-ups':'■ End test & record points';
 }
-const teErr=e=>({q_changed:'Points roster or Q changed. Check the names and scores, then retry.',q_week:'Weekly Q unavailable. '+(e&&e.code==='q_week'&&e.message?String(e.message).slice(0,240):'Check the test tab, week and class.')+' No follow-up points were written.',q_makeup_set:'This word set does not match the regular class this week. Check the student, date and set. Nothing was written.',q_before:'This class has not started yet. Check the date and time in KST.',q_makeup:'Choose the actual time and one student and set for this make-up. Reload if these options are missing.',q_no_file:`The two Test end files for ${TE.b} ${TE.g} are not both chosen for this week yet, so nothing was written. Open Score log and check the “Test end ${TE.g}” lines of ${TE.b}.`,q_no_rule:`Test end is not set up for ${TE.b} ${TE.g} yet, so nothing was written.`,q_no_tab:`The tab “${(e&&e.message)||''}” was not found in the points file.`,q_same:'The points tab and the weekly score tab are the same tab. Open Score log and choose a different tab with Change file. Nothing was written.',q_format:`The tab “${(e&&e.message)||''}” no longer looks like a points tab. Open Score log and choose the points tab again with Change file. Nothing was written.`,q_files:'The saved file choice for Test end cannot be read, so nothing was written. Open Score log, find the “Test end” lines and press Change file on the line marked ⚠.',q_taken:`A file chosen for ${TE.b} ${TE.g} is also used for the Test end of another branch or stage, so nothing was written. Open Score log and choose a different tab on the “Test end ${TE.g}” lines of ${TE.b}.`,q_no_block:`No class block for ${TE.c} was found in the tab “${(e&&e.message)||''}”.`,q_day:'This is not the usual test day for this class. Tick the make-up box to record anyway.',q_bad:'Please check the class time and the date.',unknown_action:'The server is not updated yet. Test end needs the new Apps Script (deploy a new version).',server:'The server could not finish. Nothing may have been written — check the points file. '+String((e&&e.message)||'').slice(0,160)})[e&&e.code]||apiErrMsg(e&&e.code);
+const teErr=e=>({score_updated:'New or edited scores for this class. Refresh the score log, check the preview and confirm again. Nothing was written.',score_file:scError({code:'score_file'}),score_changed:scError({code:'score_changed'}),q_changed:'Points roster or Q changed. Check the names and scores, then retry.',q_week:'Weekly Q unavailable. '+(e&&e.code==='q_week'&&e.message?String(e.message).slice(0,240):'Check the test tab, week and class.')+' No follow-up points were written.',q_makeup_set:'This word set does not match the regular class this week. Check the student, date and set. Nothing was written.',q_before:'This class has not started yet. Check the date and time in KST.',q_makeup:'Choose the actual time and one student and set for this make-up. Reload if these options are missing.',q_no_file:`The two Test end files for ${TE.b} ${TE.g} are not both chosen for this week yet, so nothing was written. Open Score log and check the “Test end ${TE.g}” lines of ${TE.b}.`,q_no_rule:`Test end is not set up for ${TE.b} ${TE.g} yet, so nothing was written.`,q_no_tab:`The tab “${(e&&e.message)||''}” was not found in the points file.`,q_same:'The points tab and the weekly score tab are the same tab. Open Score log and choose a different tab with Change file. Nothing was written.',q_format:`The tab “${(e&&e.message)||''}” no longer looks like a points tab. Open Score log and choose the points tab again with Change file. Nothing was written.`,q_files:'The saved file choice for Test end cannot be read, so nothing was written. Open Score log, find the “Test end” lines and press Change file on the line marked ⚠.',q_taken:`A file chosen for ${TE.b} ${TE.g} is also used for the Test end of another branch or stage, so nothing was written. Open Score log and choose a different tab on the “Test end ${TE.g}” lines of ${TE.b}.`,q_no_block:`No class block for ${TE.c} was found in the tab “${(e&&e.message)||''}”.`,q_day:'This is not the usual test day for this class. Tick the make-up box to record anyway.',q_bad:'Please check the class time and the date.',unknown_action:'The server is not updated yet. Test end needs the new Apps Script (deploy a new version).',server:'The server could not finish. Nothing may have been written — check the points file. '+String((e&&e.message)||'').slice(0,160)})[e&&e.code]||apiErrMsg(e&&e.code);
 async function teGo(names){
   if(TE.busy)return;const m=$('#tem');
-  if(!(S.sv>=13)||!TE.d||TE.d>TE.today)return;
+  if(teScopeReason()||!TE.d||TE.d>TE.today){teCount();return}
   if(TE.force&&!TE.makeup){if(m)m.textContent='Choose the actual time, student and word set.';return}
   if(!teUsual()&&!TE.force){if(m){m.className='msg bad';m.textContent='Tick the make-up box above first, or choose the right class and date.'}return}
   TE.busy=S.driveBusy=true;document.querySelectorAll('#mbox button,#mbox select,#mbox input').forEach(x=>x.disabled=true);
   if(m){m.className='msg';m.textContent='Recording the points… (a few seconds)'}
   let j=null,err=null;
-  try{j=await api('testEnd',{branch:TE.b,stage:TE.g,cls:TE.c,date:TE.d,force:!!TE.force,makeup:TE.force?{name:TE.makeup.name,set:TE.makeup.set,slot:TE.slot}:null,names:names||[]})}catch(e){err=e}
+  try{j=await api('testEnd',{branch:TE.b,source:S.scoreSource,revision:S.scoreRevisions?(S.scoreRevisions[[TE.d,TE.g.toUpperCase(),TE.c].join('|')]||'-'):undefined,stage:TE.g,cls:TE.c,date:TE.d,force:!!TE.force,makeup:TE.force?{name:TE.makeup.name,set:TE.makeup.set,slot:TE.slot}:null,names:names||[]})}catch(e){err=e}
   TE.busy=S.driveBusy=false;
-  if(!$('#modal').classList.contains('on'))return;
-  if(err){document.querySelectorAll('#mbox button,#mbox select,#mbox input').forEach(x=>x.disabled=false);teCount();const x=$('#tem');if(x){x.className='msg bad';x.textContent=teErr(err)}return}
-  ls.set('te:b',TE.b);ls.set('te:g',TE.g);ls.set('te:c',TE.c);TE.res=j;teResult();
+  if(!S.unlocked||!$('#modal').classList.contains('on')||m!==$('#tem'))return;
+  if(err){if(err.code==='score_updated'){scoreCache=null;S.scoreRevisions=null;TE.makeup=null;if(S.scoresOpen)drawScores()}document.querySelectorAll('#mbox button,#mbox select,#mbox input').forEach(x=>x.disabled=false);teCount();const x=$('#tem');if(x){x.className='msg bad';x.textContent=teErr(err)}return}
+  ls.set('te:g',TE.g);ls.set('te:c',TE.c);TE.res=j;teResult();
 }
 function teResult(){
   const r=TE.res,n100=r.rows.filter(x=>x.state==='pass').length+r.loose.filter(x=>x.best>=100).length,nf=r.rows.filter(x=>x.state==='fail').length+r.loose.filter(x=>x.best<100).length;
@@ -1618,25 +1815,33 @@ function teFix(){
   if(!names.length){const m=$('#tem');if(m){m.className='msg bad';m.textContent='Choose a student for at least one name first.'}return}
   teGo(names);
 }
+function scTimes(rows,stage){
+  if(stage==='Intensive')return neTimes(stage);
+  const historical=rows.filter(r=>!stage||r.stage===stage).map(r=>String(r.cls||'')).filter(Boolean);
+  return [...new Set([...neTimes(''),...(stage?[]:neTimes('Intensive')),...historical])];
+}
 function drawScores(){
-  const all=scoreCache||[],sets=[...new Set(all.map(r=>r.set))].sort(),f=S.scoreFilter&&sets.includes(S.scoreFilter)?S.scoreFilter:'';
+  const all=scReady(S.scoreBranch)?scoreCache:[],sets=[...new Set(all.map(r=>r.set))].sort(),f=S.scoreFilter&&sets.includes(S.scoreFilter)?S.scoreFilter:'';
   const bf=S.scoreBranch||'';
   const scF=document.activeElement&&document.activeElement.id==='scn'?document.activeElement.selectionStart:null;
   const rows=scoreRows(all,f).reverse();
   app.innerHTML=`<div class="head"><button class="backbtn" data-a="home"><i>←</i>Back to ${backName()}</button><h2>Score log</h2>
-  <div class="row tools"><button class="pri" data-a="screfresh">${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx">Download Excel</button></div></div>
-  <div class="scfil"><label class="f" style="width:130px">Branch<select id="scb"><option value="">All</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="width:120px">Stage<select id="scg"><option value="">All</option>${[...new Set(['Prep','S1','S2','S3','SX',...all.map(r=>String(r.stage||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreStage||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:130px">Class time<select id="scc"><option value="">All</option>${[...new Set(['M3','M5','M7','T3','T5','T7',...all.map(r=>String(r.cls||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreCls||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="flex:1;min-width:200px;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:150px">Score<select id="scs"><option value="">All</option>${[['100','🏆 100 only'],['90','90–99'],['u90','Under 90']].map(([v,l])=>`<option value="${v}" ${S.scoreLv===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="f" style="width:190px">Student name<input id="scn" type="search" value="${esc(S.scoreName||'')}" placeholder="e.g. 김민지" autocomplete="off"></label>${S.scoreBranch||S.scoreStage||S.scoreCls||S.scoreFilter||S.scoreName||S.scoreLv?'<button class="screset" data-a="screset">Reset</button>':''}<span class="note"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-right:4px;animation:scp 2s infinite"></span><b>Live</b> · updated <span id="scupd">${S.scoreAt?S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'…'}</span> · ${rows.length} ${rows.length===1?'record':'records'}${S.scoreLv==='100'?(k=>` (🏆 ${k} ${k===1?'student':'students'})`)(new Set(rows.map(r=>r.branch+'|'+String(r.name||'').replace(/\s+/g,''))).size):''} · newest first · <span class="sc100">100</span> <span class="sc90" style="white-space:nowrap">90–99</span></span></div>
+  <div class="row tools"><button class="pri" data-a="screfresh" ${bf&&!S.scoreLoading&&S.sv>=20?'':'disabled'}>${S.scoreLoading?'Loading…':'Refresh'}</button><button data-a="scxlsx" ${scReady(bf)&&!S.scoreLoading&&rows.length?'':'disabled'}>Download Excel</button></div></div>
+  <div class="scfil"><label class="f" style="width:170px;font-weight:750;color:var(--p)">Branch<select id="scb" style="border:2px solid var(--p)"><option value="" disabled ${bf?'':'selected'}>Choose branch…</option>${['대치','압구정'].map(x=>`<option ${x===bf?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="width:142px">Stage<select id="scg"><option value="">All</option>${[...new Set([...neStages(),...all.map(r=>String(r.stage||'')).filter(Boolean)])].map(x=>`<option ${x===(S.scoreStage||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:164px">Class time<select id="scc"><option value="">All</option>${scTimes(all,S.scoreStage).map(x=>`<option ${x===(S.scoreCls||'')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="flex:1;min-width:200px;max-width:340px">Set<select id="scf"><option value="">All sets</option>${sets.map(x=>`<option ${x===f?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f" style="width:150px">Score<select id="scs"><option value="">All</option>${[['100','🏆 100 only'],['90','90–99'],['u90','Under 90']].map(([v,l])=>`<option value="${v}" ${S.scoreLv===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="f" style="width:190px">Student name<input id="scn" type="search" value="${esc(S.scoreName||'')}" placeholder="e.g. 김민지" autocomplete="off"></label>${S.scoreStage||S.scoreCls||S.scoreFilter||S.scoreName||S.scoreLv?'<button class="screset" data-a="screset">Reset</button>':''}<span class="note" ${scReady(bf)?'':'hidden'}><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-right:4px;animation:scp 2s infinite"></span><b>${esc(bf)} · Live</b> · updated <span id="scupd">${S.scoreAt?S.scoreAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'…'}</span> · ${rows.length} ${rows.length===1?'record':'records'}${S.scoreLv==='100'?(k=>` (🏆 ${k} ${k===1?'student':'students'})`)(new Set(rows.map(r=>JSON.stringify([r.branch,r.stage,r.cls,String(r.name||'').trim().toLowerCase().replace(/\s+/g,' ')]))).size):''} · newest first · <span class="sc100">100</span> <span class="sc90" style="white-space:nowrap">90–99</span></span></div>
+  <div id="scscope" class="note" role="status" style="margin:6px 0 12px">
+  ${!(S.sv>=20)?scOlder:!bf?'Choose 대치 or 압구정 to view that branch’s scores.':S.scoreLoading?'Loading '+esc(bf)+'…':scReady(bf)?
+    `<strong>${esc(bf)}</strong> · ${esc(S.sheets[bf].title)}${S.scoreLimited?' · Latest 4,000 rows only':''}${S.scoreExcluded?`<br><strong style="color:var(--p)">${esc(scLeftOut())}</strong>`:''}`:''}</div>
   ${scFiles()}
   ${S.scoreErr?`<p class="note" style="color:var(--bad)">${esc(S.scoreErr)}</p>`:''}<div style="height:10px"></div>
-  ${rows.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Time</th><th>Branch</th><th>Stage</th><th>Class time</th><th>Name</th><th>Set</th><th style="text-align:right">Score</th><th style="text-align:right">Correct</th><th>Mode</th><th>Left test page</th></tr></thead><tbody>${rows.map(r=>`<tr class="${[S.scNew.has(scKey(r))?'scnew':'',+r.score>=100?'sc100':+r.score>=90?'sc90':''].filter(Boolean).join(' ')}"><td style="white-space:nowrap">${esc(r.time)}</td><td>${esc(r.branch)}</td><td>${esc(r.stage)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${esc(r.set)}</td><td style="text-align:right"><b>${r.score}</b></td><td style="text-align:right;white-space:nowrap">${r.ok} / ${r.total}</td><td>${esc(r.mode)}</td><td>${r.left?`<span class="scaway">⚠ ${esc(r.left)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${scoreCache?'No test scores yet.':'Loading scores…'}</div>`}`;
-  $('#scf').onchange=e=>{S.scoreFilter=e.target.value;drawScores()};$('#scb').onchange=e=>{S.scoreBranch=e.target.value;drawScores()};
-  $('#scg').onchange=e=>{S.scoreStage=e.target.value;drawScores()};$('#scs').onchange=e=>{S.scoreLv=e.target.value;drawScores()};$('#scc').onchange=e=>{S.scoreCls=e.target.value;drawScores()};
-  let scT=0;$('#scn').oninput=e=>{S.scoreName=e.target.value;clearTimeout(scT);scT=setTimeout(drawScores,150)};
+  ${rows.length?`<div class="scroll"><table style="margin-top:0"><thead><tr><th>Time</th><th>Branch</th><th>Stage</th><th>Class time</th><th>Name</th><th>Set</th><th style="text-align:right">Score</th><th style="text-align:right">Correct</th><th>Mode</th><th>Left test page</th></tr></thead><tbody>${rows.map(r=>`<tr class="${[S.scNew.has(scKey(r))?'scnew':'',+r.score>=100?'sc100':+r.score>=90?'sc90':''].filter(Boolean).join(' ')}"><td style="white-space:nowrap">${esc(r.time)}</td><td>${esc(r.branch)}</td><td style="white-space:nowrap">${esc(r.stage)}</td><td style="white-space:nowrap">${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${esc(r.set)}</td><td style="text-align:right"><b>${r.score}</b></td><td style="text-align:right;white-space:nowrap">${r.ok} / ${r.total}</td><td>${esc(r.mode)}</td><td>${r.left?`<span class="scaway">⚠ ${esc(r.left)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${!bf?'Choose a branch above.':S.scoreErr?'Scores unavailable.':scoreCache?'No matching test scores.':'Loading scores…'}</div>`}`;
+  $('#scf').onchange=e=>{S.scoreFilter=e.target.value;drawScores()};$('#scb').onchange=e=>scSelect(e.target.value);
+  $('#scg').onchange=e=>{S.scoreStage=e.target.value;if(!scTimes(all,S.scoreStage).includes(S.scoreCls))S.scoreCls='';drawScores()};$('#scs').onchange=e=>{S.scoreLv=e.target.value;drawScores()};$('#scc').onchange=e=>{S.scoreCls=e.target.value;drawScores()};
+  $('#scn').oninput=e=>{S.scoreName=e.target.value;clearTimeout(scSearch);scSearch=setTimeout(()=>{if(S.unlocked&&S.scoresOpen)drawScores()},150)};
   if(scF!=null){const i=$('#scn');if(i){i.focus();try{i.setSelectionRange(scF,scF)}catch{}}}
 }
 function scoreRows(all,f){const n=String(S.scoreName||'').trim().toLowerCase().replace(/\s+/g,'');
-  return all.filter(r=>(!f||r.set===f)&&(!S.scoreBranch||r.branch===S.scoreBranch)&&(!S.scoreStage||String(r.stage)===S.scoreStage)&&(!S.scoreCls||String(r.cls)===S.scoreCls)&&(!n||String(r.name||'').toLowerCase().replace(/\s+/g,'').includes(n))&&(!S.scoreLv||(S.scoreLv==='100'?+r.score>=100:S.scoreLv==='90'?+r.score>=90&&+r.score<100:+r.score<90)))}
-const scoreTable=()=>{const all=scoreCache||[],sets=new Set(all.map(r=>r.set)),f=S.scoreFilter&&sets.has(S.scoreFilter)?S.scoreFilter:'';return[['Time','Branch','Stage','Class time','Name','Set','Score','Correct','Total','Mode','Left test page'],...scoreRows(all,f).reverse().map(r=>[r.time,r.branch,r.stage,r.cls,r.name,r.set,r.score,r.ok,r.total,r.mode,r.left])]};
+  return all.filter(r=>(!f||r.set===f)&&(BR.includes(S.scoreBranch)&&r.branch===S.scoreBranch)&&(!S.scoreStage||String(r.stage)===S.scoreStage)&&(!S.scoreCls||String(r.cls)===S.scoreCls)&&(!n||String(r.name||'').toLowerCase().replace(/\s+/g,'').includes(n))&&(!S.scoreLv||(S.scoreLv==='100'?+r.score>=100:S.scoreLv==='90'?+r.score>=90&&+r.score<100:+r.score<90)))}
+const scoreTable=()=>{const all=scReady(S.scoreBranch)?scoreCache:[],sets=new Set(all.map(r=>r.set)),f=S.scoreFilter&&sets.has(S.scoreFilter)?S.scoreFilter:'';return[['Time','Branch','Stage','Class time','Name','Set','Score','Correct','Total','Mode','Left test page'],...scoreRows(all,f).reverse().map(r=>[r.time,r.branch,r.stage,r.cls,r.name,r.set,r.score,r.ok,r.total,r.mode,r.left])]};
 const QF={
   raw:{name:'Weekly scores',title:'Choose where weekly test scores are recorded',other:'weekly score file',
     what:'Each student’s best score of the week (100, 90, 40 … or A) goes into the Q column of that week.'},
@@ -1714,8 +1919,8 @@ function scFiles(){
   const blocks=[...new Set(['대치','압구정',...ends.map(q=>q.branch)])].map(b=>{
     const list=qfSort([...new Set(ends.filter(q=>q.branch===b).map(q=>q.stage))]).map(g=>ends.find(q=>q.branch===b&&q.stage===g));
     const x=(S.sheets||{})[b],pick=`<button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick" data-b="${esc(b)}">Change file</button>`;
-    const log=b==='대치'||b==='압구정'?scLine(`data-sc="${esc(b)}"`,`${b} scores are recorded to ${x?x.title:'a new file, made at the first score'}`,'Score log',
-      x?scRest('',`<a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit" target="_blank" rel="noopener" title="${esc(x.title)}" style="padding:7px 3px">Open</a>`,pick):scRest('new file at the first score',pick))(1):'';
+    const log=b==='대치'||b==='압구정'?scLine(`data-sc="${esc(b)}"`,`${b} scores are recorded to ${x?x.title:S.sv>=20?'no valid score file':'a new file, made at the first score'}`,'Score log',
+      x?scRest('',`<a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit${Number.isSafeInteger(x.gid)?'#gid='+x.gid:''}" target="_blank" rel="noopener" title="${esc(x.title)}" style="padding:7px 3px">Open</a>`,pick):scRest(S.sv>=20?'check file':'new file at the first score',pick))(1):'';
     let end='';
     if(list.length){
       const cur=qfStageOf(b,list),q=list.find(v=>v.stage===cur),rows=qfRows(q);
@@ -1851,8 +2056,8 @@ function scFiles1(){
   const plan=['log',...[...new Set(ends.map(q=>q.stage))].flatMap(g=>['raw','points'].filter(k=>has(g,k)).map(k=>g+'\n'+k))],at=key=>plan.indexOf(key)+1;
   const blocks=data.map(({b,ends})=>{
     const x=(S.sheets||{})[b],pick=`<button class="ghost" style="min-height:30px;padding:0 6px;color:var(--p)" data-a="shpick" data-b="${esc(b)}">Change file</button>`;
-    const log=b==='대치'||b==='압구정'?scLine(`data-sc="${esc(b)}"`,`${b} scores are recorded to ${x?x.title:'a new file, made at the first score'}`,'Score log',
-      x?scRest('',`<a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit" target="_blank" rel="noopener" title="${esc(x.title)}" style="padding:7px 3px">Open</a>`,pick):scRest('new file at the first score',pick))(1):'';
+    const log=b==='대치'||b==='압구정'?scLine(`data-sc="${esc(b)}"`,`${b} scores are recorded to ${x?x.title:S.sv>=20?'no valid score file':'a new file, made at the first score'}`,'Score log',
+      x?scRest('',`<a href="https://docs.google.com/spreadsheets/d/${esc(encodeURIComponent(x.id))}/edit${Number.isSafeInteger(x.gid)?'#gid='+x.gid:''}" target="_blank" rel="noopener" title="${esc(x.title)}" style="padding:7px 3px">Open</a>`,pick):scRest(S.sv>=20?'check file':'new file at the first score',pick))(1):'';
     // One name for the lines of a stage. It stands beside the first of them: in the middle of two usual lines, and still at the top when a line grows.
     const groups=ends.map(e=>{const mine=plan.filter(key=>key.startsWith(e.g+'\n')),two=mine.length>1;
       return`<div data-qfg="${esc(b)} ${esc(e.g)}" style="display:contents"><b class="note" style="grid-row:${at(mine[0])}/span ${mine.length};${SCF.label};line-height:1.3;${two?'align-self:start;margin-top:16px':''}">Test end${two?'<br>':' '}${esc(e.g)}</b>${e.rows.map(r=>r.html(at(e.g+'\n'+r.k))).join('')}</div>`}).join('');
@@ -1943,15 +2148,53 @@ async function qfCheck(gid,year){
   catch(e){if(!live())return;const L=$('#dlist');if(L)L.innerHTML='';qfFoot(null);qfBusy(false);qfMain(true);dlog(qfErr(e&&e.code))}
 }
 async function pickSheet(){
-  dbusy(true);dlog('Looking for Google Sheets in the main Drive folder…',null);
+  const branch=S.pickBranch,host=$('#dlist');
+  const current=()=>S.unlocked&&S.pickBranch===branch&&host===$('#dlist')&&$('#modal').classList.contains('on');
+  S.sheetList=null;S.pickCurrent=null;
+  if(!BR.includes(branch)||!(S.sv>=20)){dlog(scOlder);return}
+  dlog('Checking the '+branch+' score folder…');
   try{
-    const j=await api('listSheets'),list=(j.sheets||[]).filter(f=>f&&f.id);
-    if(!list.length){dlog('No Google Sheets found in the [Vocab]_Test_Sets_Newzlet folder. Create one there first.');dbusy(false);return}
-    S.sheetList=list;const cur=((S.sheets||{})[S.pickBranch]||{}).id;
-    $('#dlist').innerHTML=`<label class="f">Record ${esc(S.pickBranch||'')} scores to<select id="shsel">${list.map((f,i)=>`<option value="${i}" ${f.id===cur?'selected':''}>${esc(f.title)}</option>`).join('')}</select></label><button class="pri" data-a="shset">Use this file</button>`;
-    dlog('');
-  }catch(e){dlog(apiErrMsg(e&&e.code))}
-  dbusy(false);
+    const j=await api('listSheets',{branch});
+    if(!current())return;
+    if(j.branch!==branch||!Array.isArray(j.sheets))throw{code:'score_changed'};
+    const shown=(S.sheets||{})[branch];
+    if(shown?!scSourceMatches(j.current,shown):j.current!==null)throw{code:'score_changed'};
+    const list=j.sheets;
+    if(!list.length){dlog('No eligible score file in the '+branch+' folder. Check access or add an empty spreadsheet with one tab.');return}
+    S.sheetList=list;S.pickCurrent=j.current;
+    host.innerHTML=`<label class="f">Record ${esc(branch)} scores in<select id="shsel"><option value="">Choose a score file…</option>${list.map((f,i)=>`<option value="${i}" ${scMatches(f,j.current)?'selected':''}>${esc(f.title)}${f.empty?' (empty)':''}</option>`).join('')}</select></label><p class="note" id="shnote"></p><label id="shcheck" hidden><input type="checkbox" id="shconfirm"> I checked ${esc(branch)}. All tests have ended and pending scores are saved. Earlier records stay in the previous file.</label><button class="pri" data-a="shset" disabled>Use this file</button>`;
+    const sel=$('#shsel'),go=host.querySelector('button');
+    sel.onchange=()=>{
+      const f=sel.value!==''&&list[+sel.value],change=f&&!scMatches(f,j.current);
+      const check=$('#shconfirm');
+      $('#shcheck').hidden=!change||!j.current;check.checked=false;
+      go.disabled=!change||!!j.current;
+      check.onchange=()=>{go.disabled=!change||!!j.current&&!check.checked};
+      $('#shnote').textContent=!change?'The current file stays connected.':(f.empty?'The score header will be added. ':'')+'Only future '+branch+' scores go here. Previous scores and teacher records stay in the old file. Change files between classes, after all pending scores are saved.';
+      go.textContent='Use this file for '+branch;
+    };
+    sel.onchange();dlog('');
+  }catch(e){if(current())dlog(scError(e))}
+}
+async function scSaveFile(){
+  const sel=$('#shsel'),branch=S.pickBranch,cur=S.pickCurrent;
+  const file=sel&&sel.value!==''&&S.sheetList&&S.sheetList[+sel.value];
+  if(cur&&!$('#shconfirm').checked)return;
+  if(!S.unlocked||S.driveBusy||!BR.includes(branch)||S.sv<20||!file||scMatches(cur,file))return;
+  dbusy(true);sel.disabled=true;
+  try{
+    const j=await api('setSheet',{branch,current:cur,id:file.id,gid:file.gid,empty:file.empty,confirmChange:!!cur});
+    if(!S.unlocked||sel!==$('#shsel')||branch!==S.pickBranch)return;
+    if(j.branch!==branch||!scMatches(file,j.sheet)||!scMatches(file,(j.sheets||{})[branch]))throw{code:'score_changed'};
+    S.sheets[branch]=j.sheet;dbusy(false);closeModal();
+    toast(branch+' scores will be recorded to "'+j.sheet.title+'"');
+    if(S.scoreBranch===branch)scSelect(branch);else if(S.scoresOpen)drawScores();
+  }catch(e){
+    if(S.unlocked&&sel===$('#shsel')){
+      dbusy(false);sel.disabled=false;sel.onchange();
+      dlog(scError(e)+' Reload and check the selected file before trying again.');
+    }
+  }
 }
 
 /* ---------- import (Excel / CSV / Quizlet) ---------- */
@@ -2036,7 +2279,7 @@ const folderOf=s=>s.folder&&S.folders.has(s.folder)?s.folder:'';
 const setGrid=(L,empty)=>L.length?`<div class="grid">${L.map(s=>`<article class="set${S.canEdit&&(s.site||[]).length?' pubset':''}">${S.canEdit&&s.remote?ck('s:'+s.id):''}
     <div class="cov">${(s.cover||[]).length?s.cover.slice(0,3).map(c=>img(c)?`<img alt="" src="${esc(img(c))}">`:'').join(''):`<div class="no">${esc((s.title||'?').slice(0,1).toUpperCase())}</div>`}</div>
     <div class="b"><h3>${esc(s.title)}</h3>${s.desc?`<div class="note">${esc(s.desc)}</div>`:''}
-    <div class="chips"><span class="chip">${Number(s.count)||0} words</span>${s.saved?'<span class="chip y">Downloaded</span>':''}${s.onlyLocal?'<span class="chip">This device only</span>':''}${bestOf(s.id)!=null?`<span class="chip">Best ${bestOf(s.id)}</span>`:''}</div>
+    <div class="chips"><span class="chip">${Number(s.count)||0} words</span>${s.saved?'<span class="chip y">Downloaded</span>':''}${s.onlyLocal?'<span class="chip">This device only</span>':''}</div>
     <div class="row" style="margin-top:auto"><button class="pri grow" data-a="open" data-id="${esc(s.id)}">Study</button><button class="acc" data-a="opentest" data-id="${esc(s.id)}">Test</button>
     ${(S.canEdit&&s.remote)||s.onlyLocal?`<button data-a="edit" data-id="${esc(s.id)}">Edit</button>`:''}${S.canEdit?`<button data-a="site" data-id="${esc(s.id)}" ${onSite(s.id)?siteOn:''}>${onSite(s.id)?'✓ '+siteTxt(siteOf(s.id)):'Add to student site'}</button>`:''}${S.canEdit&&s.remote?`<button data-a="cardel" data-id="${esc(s.id)}" style="color:var(--bad)">Delete</button>`:''}${dl||(S.canEdit&&s.remote)||(((S.canEdit&&s.remote)||s.onlyLocal)&&S.folders.size)||(s.remote&&s.saved)?`<button class="fmore smore" data-a="smenu" data-id="${esc(s.id)}" title="More: Copy, Combine, Share, Move" aria-label="More actions">⋯</button>`:''}</div></div></article>`).join('')}</div>`:`<div class="empty">${empty}</div>`;
 const hsBox=()=>`<div class="hsearch"><input id="hsq" type="text" placeholder="Search all folders or sets…" value="${esc(S.hq||'')}" autocomplete="off" spellcheck="false">${S.hq?'<button class="hsx" data-a="hsclear">Clear</button>':''}</div><div class="hsr" id="hsr"${S.hq?'':' hidden'}></div>`;
@@ -2069,7 +2312,40 @@ function home(){const hsF=document.activeElement&&document.activeElement.id==='h
   }
   selMount();dndMount();hmoveUpd();
 }
-const bestOf=id=>{const b=ls.get('best:'+id,null);return typeof b==='number'?b:null};
+// Same choices in Welcome, the saved-set player, teacher tests and Score log.
+function neStages(){return ['Prep','S1','S2','S3','SX','Intensive']}
+function neTimes(stage){
+  return stage==='Intensive'?['Weekend-1','Weekend-2','Weekend-3','Weekend-4','Weekday-1','Weekday-2','Weekday-3','Weekday-4']:['M3','M5','M7','T3','T5','T7'];
+}
+function neValidClass(branch,stage,cls){
+  return ['대치','압구정'].indexOf(branch)>=0&&neStages().indexOf(stage)>=0&&neTimes(stage).indexOf(cls)>=0;
+}
+function neClassForm(b,g,c,n){
+  var branch=document.getElementById(b),stage=document.getElementById(g),
+      time=document.getElementById(c),name=document.getElementById(n);
+  function resetTime(value){
+    time.options.length=1;
+    time.disabled=!stage.value;
+    if(!time.disabled)neTimes(stage.value).forEach(function(t){
+      var o=document.createElement('option');o.value=o.textContent=t;time.appendChild(o);
+    });
+    time.value=neValidClass(branch.value,stage.value,value)?value:'';
+  }
+  stage.disabled=!branch.value;
+  if(stage.disabled)stage.value='';
+  resetTime(time.value);
+  var last=[branch.value,stage.value,time.value];
+  function change(){
+    if(branch.value!==last[0]){stage.value='';stage.disabled=!branch.value;resetTime('')}
+    else if(stage.value!==last[1])resetTime('');
+    else if(time.value===last[2])return;
+    if(branch.value!==last[0]||last[1]&&last[2])name.value='';
+    last=[branch.value,stage.value,time.value];
+  }
+  branch.onchange=stage.onchange=time.onchange=change;
+}
+
+const teacherBestKey=(id,who)=>'best:EI:'+JSON.stringify([String(id),...[who.branch,who.stage,who.cls,who.name].map(x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' '))]);
 
 /* drag and drop moving (teacher, computer mouse) */
 let DG=null;
@@ -2220,28 +2496,32 @@ function wrong(v,w){
 /* test */
 let T={};
 function test(sub){
-  T={part:!!sub,pool:sub||S.set.words.map((_,i)=>i)};
+  const prior=sub&&T&&T.name?{branch:T.branch,stage:T.stage,cls:T.cls,name:T.name}:null;
+  const owner=prior||{branch:S.scoreBranch||'',stage:S.scoreStage||'',cls:S.scoreCls||'',name:''};
+  T={part:!!sub,prior,pool:sub||S.set.words.map((_,i)=>i)};
   const n=T.pool.length;
   $('#stage').innerHTML=`<div class="q" style="align-items:stretch;text-align:left">
   <h3 style="margin:0;font-size:24px">Spelling Test</h3>
   <p class="note" style="margin:0">Look at the meaning, then type the English word. You get a score at the end.</p>
   <div class="row" style="align-items:stretch">
-  <label class="f" style="flex:1;min-width:104px">Branch${sel('tb',['대치','압구정'],ls.get('branch',''))}</label>
-  <label class="f" style="flex:1;min-width:104px">Stage${sel('tg',['Prep','S1','S2','S3','SX'],ls.get('stage',''))}</label>
-  <label class="f" style="flex:1;min-width:104px">Class time${sel('tcl',['M3','M5','M7','T3','T5','T7'],ls.get('cls',''))}</label>
+  <label class="f" style="flex:1;min-width:104px">Branch${sel('tb',['대치','압구정'],owner.branch)}</label>
+  <label class="f" style="flex:1;min-width:132px">Stage${sel('tg',neStages(),owner.stage)}</label>
+  <label class="f" style="flex:1;min-width:151px">Class time${sel('tcl',neTimes(owner.stage),owner.cls)}</label>
   </div>
-  <label class="f">Name<input id="tn" value="${esc(ls.get('name',''))}" placeholder="e.g. Minjun Kim" autocomplete="off"></label>
+  <label class="f">Name<input id="tn" value="${esc(owner.name)}" placeholder="e.g. Minjun Kim" autocomplete="off"></label>
   <p class="note" style="margin:0">All ${n} words will be tested.</p>
   <label class="row note"><input type="checkbox" id="tk" checked style="width:22px;min-height:22px"> Also show the Korean meaning</label>
   <label class="row note"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label>
   <button class="pri" data-a="tstart">Start test</button></div>`;
+  neClassForm('tb','tg','tcl','tn');
 }
 const sel=(id,o,cur)=>`<select id="${id}"><option value="" disabled ${o.includes(cur)?'':'selected'} hidden>Select…</option>${o.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('')}</select>`;
 function tStart(){
   T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();
-  if(!T.branch||!T.stage||!T.cls){toast('Please choose your branch, stage and class time');return}
+  if(!neValidClass(T.branch,T.stage,T.cls)){toast('Please choose your branch, stage and class time');return}
   if(!T.name){toast('Please type your name');$('#tn').focus();return}
-  ls.set('branch',T.branch);ls.set('stage',T.stage);ls.set('cls',T.cls);ls.set('name',T.name);T.noPic=!$('#tp').checked;T.showKo=$('#tk').checked;
+  if(T.prior&&teacherBestKey(S.set.id,T.prior)!==teacherBestKey(S.set.id,T)){toast('A missed-word review belongs to the original student. Start a new test to change students.');return}
+  T.noPic=!$('#tp').checked;T.showKo=$('#tk').checked;
   T.order=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.ans=[];T.idk=new Set();T.chk=new Set();drawQ();
 }
 const diffHtml=(v,word)=>[...word].map((c,i)=>{const u=v[i]??'';return`<span class="${norm(u)===norm(c)?'o':'x'}">${esc(u||'_')}</span>`}).join('')+(v.length>word.length?`<span class="x">${esc(v.slice(word.length))}</span>`:'');
@@ -2252,7 +2532,7 @@ function drawQ(){
   const fb=k?`<div class="msg bad">Answer: <span class="en" style="font-size:24px">${esc(w.w)}</span> · marked wrong</div>`
     :c?(g?'<div class="msg ok">Correct!</div>':`<div class="diff"><div class="note">Your answer</div>${diffHtml(a,w.w)}</div><div class="msg bad">Answer: <span class="en" style="font-size:24px">${esc(w.w)}</span></div>`)
     :'<div class="msg"></div>';
-  $('#stage').innerHTML=`<div class="prog"><i style="width:${T.i/T.order.length*100}%"></i></div>
+  $('#stage').innerHTML=`<div class="note" style="text-align:center;font-weight:700;overflow-wrap:anywhere">${esc([T.branch,T.stage,T.cls,T.name].join(' · '))}</div><div class="prog"><i style="width:${T.i/T.order.length*100}%"></i></div>
   <div class="q">${!T.noPic&&img(w.img)?`<div class="pic">${med(w.img)}</div>`:''}
   ${w.en?`<div class="ko tq">${esc(w.en)}</div>${T.showKo&&w.ko?`<div class="enm en">${esc(w.ko)}</div>`:''}`:meanHtml(w,false)}
   <input class="ans${lock?(c&&g?' ok':' bad'):''}" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling" enterkeyhint="done" ${lock?'disabled':''}>
@@ -2266,12 +2546,14 @@ function result(){
   const rows=T.order.map((k,i)=>({w:S.set.words[k],a:T.idk.has(i)?'':(T.ans[i]||''),k,idk:T.idk.has(i)}));
   const ok=rows.filter(r=>norm(r.a)===norm(r.w.w));
   const sc=Math.round(ok.length/rows.length*100);
-  const prev=bestOf(S.set.id);if(prev==null||sc>prev)ls.set('best:'+S.set.id,sc);
+  const bestId=teacherBestKey(S.set.id,T),prev=ls.get(bestId,null);
+  if(!T.part&&T.order.length===S.set.words.length&&(typeof prev!=='number'||sc>prev))ls.set(bestId,sc);
+  const myBest=ls.get(bestId,null);
   const job=delivery.submit({branch:T.branch,stage:T.stage,cls:T.cls,name:T.name,set:S.set.title,
     score:sc,ok:ok.length,total:rows.length,mode:(T.noPic?'No pictures':'With pictures')+(T.part?' · Missed words retest':'')});
   const miss=rows.filter(r=>norm(r.a)!==norm(r.w.w)).map(r=>r.k);T.miss=miss;
   const d=new Date();
-  $('#stage').innerHTML=`<div class="score"><div>${esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))}${T.name?' · ':''}${esc(S.set.title)}</div><b><span class="y">${sc}</span></b><div>Score (out of 100)</div>
+  $('#stage').innerHTML=`<div class="score"><div>${esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))}${T.name?' · ':''}${esc(S.set.title)}</div><b><span class="y">${sc}</span></b><div>Score (out of 100)</div>${typeof myBest==='number'?`<div class="note">Full test best on this device · ${myBest}</div>`:''}
   <div>${ok.length} of ${rows.length} correct · ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div><div id="recmsg" style="opacity:.85;font-size:14px"></div></div>
   <div class="row" style="justify-content:center;margin-top:14px">${miss.length?'<button data-a="testwrong">Retest missed words</button>':''}<button class="pri" data-a="mode" data-m="test">New test</button></div>
   <table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>${rows.map(r=>{const g=norm(r.a)===norm(r.w.w);return`<tr><td>${esc(r.w.ko||r.w.en)}</td><td class="en ${g?'right':(r.idk||!r.a?'wrong':'diff sm')}">${g||r.idk||!r.a?esc(r.idk?'(I don\'t know)':r.a||'(blank)'):diffHtml(r.a,r.w.w)}</td><td class="en"><b>${esc(r.w.w)}</b></td></tr>`}).join('')}</tbody></table>`;
@@ -2656,7 +2938,7 @@ async function act(a,b){
   case'kodict':pullEdit();koLook(+b.dataset.i);break;
   case'kouse':{const o=KO.opts[+b.dataset.k];if(o&&E&&E.words[KO.i]){pullEdit();E.words[KO.i].ko=o.ko;closeModal();drawEdit();const f=document.querySelector(`[data-k=ko][data-i="${KO.i}"]`);if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}break}
   case'bulkgo':{const d=$('#bulkd');if(d){d.open=true;d.scrollIntoView({block:'center',behavior:'smooth'});const x=$('#bulk');if(x)setTimeout(()=>x.focus(),250)}break}
-  case'screset':S.scoreBranch=S.scoreStage=S.scoreCls=S.scoreFilter=S.scoreName=S.scoreLv='';drawScores();break;
+  case'screset':S.scoreStage=S.scoreCls=S.scoreFilter=S.scoreName=S.scoreLv='';drawScores();break;
   case'koown':{closeModal();const f=document.querySelector(`[data-k=ko][data-i="${KO.i}"]`);if(f){f.focus();f.select()}break}
   case'dictown':{closeModal();const f=document.querySelector(`[data-k=en][data-i="${DI.i}"]`);if(f)f.focus();break}
   case'dictuse':{const d=DI.defs[+b.dataset.k];if(d&&E&&E.words[DI.i]){pullEdit();E.words[DI.i].en=d.def;closeModal();drawEdit();koNext(DI.i)}break}
@@ -2736,13 +3018,22 @@ async function act(a,b){
       return what+' → “'+j.item.title+' · '+j.item.tab+'” '+qfWeek(j)+(no.length?' (not for '+no.join(', ')+')':'')});break}
   case'qfreset':{const me=S.qf;if(!me)break;const what=me.branch+' '+qfG(me.stage)+' '+QF[me.k].name.toLowerCase();
     qfKeep({reset:true},j=>what+' → the original file '+qfWeek(j));break}
-  case'shpick':S.pickBranch=(b&&b.dataset.b)||'';openModal(`<h3 style="margin:0">Choose the score file</h3><p class="note" style="margin:0">New test scores are added to the bottom of this Google Sheet, one row each, in time order.</p><div class="prog" id="dpg" hidden><i></i></div><div class="msg" id="dmsg"></div><div id="dlist" class="ed"></div><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);pickSheet();break;
-  case'shset':{const f=S.sheetList&&S.sheetList[+$('#shsel').value];if(!f)break;dbusy(true);
-    try{const j=await api('setSheet',{id:f.id,branch:S.pickBranch||''});S.sheets=j.sheets||S.sheets;closeModal();toast((S.pickBranch||'')+' scores will be recorded to "'+j.sheet.title+'"');loadScores()}catch(e){dbusy(false);dlog(apiErrMsg(e&&e.code))}break}
-  case'scxlsx':{if(!dl){toast('Saving files is not available in this view');break}try{toast('Preparing the Excel file…');const X=await loadXLSX();const wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(scoreTable()),'Scores');
-    await dl.save({filename:'Scores '+stamp()+'.xlsx',data:new Blob([X.write(wb,{type:'array',bookType:'xlsx'})])});toast('Excel file saved')}catch(e){toast(e&&e.code==='declined'?'Saving was cancelled':'Could not make the Excel file')}break}
-  case'scdrive':{b.disabled=true;try{const c=await driveCfg(),fo=await childFolder('Score logs',c.folderId);const csvCell=v=>{v=String(v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-    await gd('create_file',{title:'Scores '+stamp(),textContent:scoreTable().map(r=>r.map(csvCell).join(',')).join('\n'),contentMimeType:'text/csv',parentId:fo.id});toast('Saved as a Google Sheet in "Score logs"')}catch(e){toast(driveErr(e))}b.disabled=false;break}
+  case'shpick':S.pickBranch=(b&&b.dataset.b)||'';openModal(`<h3 style="margin:0">Choose the ${esc(S.pickBranch)} score file</h3><p class="note" style="margin:0">New test scores are added to the bottom of this Google Sheet, one row each, in time order.</p><div class="prog" id="dpg" hidden><i></i></div><div class="msg" id="dmsg"></div><div id="dlist" class="ed"></div><div class="row" style="justify-content:flex-end"><button data-a="close">Cancel</button></div>`);pickSheet();break;
+  case'shset':await scSaveFile();break;
+  case'scxlsx':{
+    const filterKey=()=>JSON.stringify([S.scoreStage,S.scoreCls,S.scoreFilter,S.scoreName,S.scoreLv]);
+    const branch=S.scoreBranch,seq=scSeq,table=scoreTable(),filters=filterKey();
+    const intensive=neTimes('Intensive').includes(S.scoreCls)?' Intensive '+S.scoreCls:S.scoreStage==='Intensive'?' Intensive':'';
+    if(!scReady(branch)||S.scoreLoading||table.length<2)break;
+    if(!dl){toast('Saving files is not available in this view');break}
+    try{
+      toast('Preparing the Excel file…');const X=await loadXLSX();
+      if(!S.scoresOpen||seq!==scSeq||!scReady(branch)||filters!==filterKey()){toast('The selection changed. Check the results and download again.');break}
+      const wb=X.utils.book_new(),ws=X.utils.aoa_to_sheet(table);
+      ws['!cols']=[22,13,14,16,24,36,9,10,9,17,24].map(wch=>({wch}));
+      X.utils.book_append_sheet(wb,ws,'Scores');
+      await dl.save({filename:'Scores '+branch+intensive+' '+stamp()+'.xlsx',data:new Blob([X.write(wb,{type:'array',bookType:'xlsx'})])});toast('Excel download requested. Check Downloads.')
+    }catch(e){toast(e&&e.code==='declined'?'Saving was cancelled':'Could not make the Excel file')}break}
   case'login':S.after=null;loginModal();break;
   case'drive':driveModal();break;
   case'dbackup':driveBackup();break;
@@ -2802,7 +3093,7 @@ async function act(a,b){
   case'idk':if(P.phase!=='copy')wrong('',S.set.words[P.q[0]]);break;
   case'tstart':tStart();break;
   case'tstop':openModal(`<h3 style="margin:0">Stop the test?</h3><p class="note" style="margin:0">The answers will not be saved and no score is sent.<br>시험을 멈추면 답과 점수가 저장되지 않아요.</p><div class="row" style="justify-content:flex-end"><button data-a="close">Keep going</button><button class="tebtn" data-a="tstopok">Stop test</button></div>`);break;
-  case'tstopok':closeModal();test(T.pool);scrollTo(0,0);break;
+  case'tstopok':closeModal();test(T.part?T.pool:null);scrollTo(0,0);break;
   case'tidk':T.idk.add(T.i);T.ans[T.i]='';drawQ();say(S.set.words[T.order[T.i]].w);break;
   case'tnext':{if(T.idk.has(T.i)||T.chk.has(T.i)){T.i++;drawQ();break}const v=$('#ans').value;if(!v.trim()){toast("Type your answer, or tap I don't know");break}T.ans[T.i]=v;T.chk.add(T.i);drawQ();say(S.set.words[T.order[T.i]].w);break}
   case'tprev':if(!T.idk.has(T.i)&&!T.chk.has(T.i))T.ans[T.i]=$('#ans').value;T.i--;drawQ();break;

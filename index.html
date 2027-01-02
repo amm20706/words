@@ -359,7 +359,7 @@ input:disabled,select:disabled,textarea:disabled{color:var(--mute)!important;-we
 <header class="top"><div class="bar"><a id="gohome" href="./" aria-label="Home" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;cursor:pointer"><div class="logo">NE</div><div><h1>NE Words</h1><small>New Media English · Word practice</small></div></a><a class="rb" href="teacher.html"><span class="lg">Move to&nbsp;</span>Teacher Page</a></div></header>
 <main id="home"><p class="note">Loading…</p></main>
 <main id="app" hidden></main>
-<p class="foot"><span id="ver">Version 2026-12-31 EG</span></p>
+<p class="foot"><span id="ver">Version 2027-01-02 EI</span></p>
 
 <script>
 /* Paste the Apps Script web app URL between the quotes. */
@@ -378,7 +378,7 @@ var h=Date.now();setInterval(function(){var n=Date.now();if(n-h>700)log('timer g
 function createScoreDelivery(url) {
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url || '')) return null;
   var prefix = 'ne-pending-14:' + url.split('/')[5] + ':';
-  var pending = new Map(), notice, limit = 1800000;
+  var pending = new Map(), notice, earlier=0, limit = 1800000;
   function remember(job) {
     try { sessionStorage.setItem(prefix+job.data.id,JSON.stringify(job.data));job.stored=true; } catch (e) {}
   }
@@ -388,17 +388,26 @@ function createScoreDelivery(url) {
   }
   function updateNotice() {
     var others = Array.from(pending.values()).filter(function(j){
-      return !j.views.some(function(n){return n.isConnected && n.ownerDocument.defaultView});
+      return !j.views.some(function(n){return n.isConnected && n.ownerDocument.defaultView && !n.ownerDocument.getElementById('ne-student-changed')});
     });
-    if (!notice && !others.length) return;
+    if (!notice && !others.length && !earlier) return;
     if (!notice) {
       notice = document.createElement('aside');
       notice.setAttribute('role','status');
       notice.style.cssText='padding:9px;text-align:center;background:#fff0cb;color:#533602;font-weight:700';
       document.body.insertBefore(notice,document.body.firstChild);
     }
-    notice.hidden = !others.length;
-    notice.textContent = others.length ? '이전 시험 저장 미확인 '+others.length+'건 · 탭을 닫기 전에 선생님께 알려 주세요. ' : '';
+    notice.hidden = !others.length && !earlier;
+    var held=others.filter(function(j){return j.review}).length;
+    notice.textContent=others.length?'이전 시험 저장 미확인 '+others.length+'건'+(held?' (선생님 확인 필요 '+held+'건)':'')+' · 처음 응시한 학생과 지점으로만 전송됩니다. 탭을 닫기 전에 선생님께 알려 주세요. ':'';
+    if (earlier) {
+      var note=document.createElement('span');
+      note.textContent='이전 파일에 저장된 시험 '+earlier+'건 · 선생님께 알려 주세요. ';
+      notice.appendChild(note);
+      var done=document.createElement('button');done.textContent='확인';
+      done.onclick=function(){earlier=0;updateNotice()};
+      notice.appendChild(done);
+    }
     if (others.some(function(j){return !j.busy && !j.review})) {
       var b=document.createElement('button'); b.textContent='다시 보내기';
       b.onclick=function(){others.forEach(function(j){send(j,true)})};
@@ -458,13 +467,14 @@ function createScoreDelivery(url) {
         if(result && result.ok===true && result.id===data.id){
           job.saved=true;
           pending.delete(data.id);forget(job);
-          show(job,'saved','✓ Score saved · 선생님 기록에 저장 완료');
+          if(result.previous&&!job.views.some(function(n){return n.isConnected&&n.ownerDocument.defaultView&&!n.ownerDocument.getElementById('ne-student-changed')}))earlier++;
+          show(job,'saved',result.previous?'✓ Score saved · 이전 파일에 저장됐습니다. 선생님께 알려 주세요.':'✓ Score saved · 선생님 기록에 저장 완료');
           if(job.onSaved){try{job.onSaved()}catch(e){}}
           return;
         }
         if(result && ['review_time','id_conflict','invalid_score','column_in_use','sheet_changed'].indexOf(result.error)>=0){
           job.review=true;forget(job);
-          show(job,'review',result.error==='review_time'?'수업 시간 변경 · 저장 미확인. 선생님께 보여 주세요.':'저장 미확인 · 선생님께 보여 주세요. ('+result.error+')');
+          show(job,'review',result.error==='sheet_changed'?'저장 미확인 · 지점의 기록 파일 연결을 선생님과 확인하세요.':result.error==='review_time'?'수업 시간 변경 · 저장 미확인. 선생님께 보여 주세요.':'저장 미확인 · 선생님께 보여 주세요. ('+result.error+')');
           return;
         }
         if(result && result.error==='bad_request'){
@@ -531,7 +541,6 @@ var SLOW=false,MF=false;try{SLOW=localStorage.getItem('ne-slow')==='1';MF=localS
 function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=SLOW?.65:.9;var v=speechSynthesis.getVoices().filter(function(x){return/^en/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function pic(w){return img(w.img)?'<div class="pic'+(hasText(w)?'':' keep')+'">'+med(w.img)+'</div>':''}
 function mean(w,en){return w.ko?'<div class="ko">'+esc(w.ko)+'</div>'+(en&&w.en?'<div class="en">'+esc(w.en)+'</div>':''):'<div class="ko">'+esc(w.en)+'</div>'}
-var key='ne-best:'+(D.id||D.title);function bestKey(){var g=function(k){try{return localStorage.getItem(k)||''}catch(e){return''}},n=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};return key+'|'+[g('ne-branch'),g('ne-stage'),g('ne-cls'),g('ne-name')].map(n).join('|')}
 var mode=startMode||'cards',C,P,T;
 function shell(){app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px"><a class="back backbtn" href="'+esc(neBack().h)+'"><i>\u2190</i>Back to '+esc(neBack().n)+'</a><b>'+esc(D.title)+'</b></div><div class="sopt">'+picOpt()+'<label'+(SLOW?' class="on"':'')+'><input type="checkbox" id="slow"'+(SLOW?' checked':'')+'> Slow audio</label></div><div class="tabs"'+(testOnly||mode==='test'?' hidden':'')+'>'+[['list','Word List'],['cards','Flashcards'],['learn','Learn'],['match','Match'],['spell','Spell']].map(function(m){return'<button data-m="'+m[0]+'" class="'+(mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div id="st"'+picCls()+'></div>';({list:wordList,cards:cards,learn:learn,match:match,spell:spell,test:test})[mode]()}
 function wordList(){var np=!W.some(function(w){return img(w.img)});
@@ -584,10 +593,104 @@ function lTap(x){var g=document.getElementById('lg'),cur=L;if(!L||L.busy||!g||!L
 function lNext(){if(L&&L.busy&&document.getElementById('lg'))lDraw()}
 function lEnd(){var ms=Object.keys(L.miss).map(Number).sort(function(a,c){return a-c}),n=L.n;
  $('#st').innerHTML='<div class="score"><div>Learn complete · 연습 전용 (점수 미전송)</div><b>'+(n-ms.length)+' / '+n+'</b><div>Right on the first try · 처음에 바로 맞힌 단어</div></div><div class="row" style="margin-top:12px"><button data-a="lstart">Start over</button><button class="pri" data-a="gotest">Take the test</button></div>'+(ms.length?'<table><thead><tr><th>Words to review ('+ms.length+') · 헷갈린 단어</th><th>Meaning</th></tr></thead><tbody>'+ms.map(function(i){var w=W[i];return '<tr><td><b>'+esc(w.w)+'</b></td><td>'+(hasText(w)?esc(mMean(w)):img(w.img)?med(img(w.img)):'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="note" style="text-align:center;margin-top:12px">No misses. Great job! · 한 번에 모두 맞혔어요</p>');L=null}
+/* EI profile */
+// Practice stays on this device. A second tab must not change the owner
+// of an attempt after it starts, even if both students have the same name.
+function readLearner(){
+  function get(k){try{return localStorage.getItem('ne-'+k)||''}catch(e){return ''}}
+  return {branch:get('branch'),stage:get('stage'),cls:get('cls'),name:get('name')};
+}
+function learnerParts(who){
+  return [who.branch,who.stage,who.cls,who.name].map(function(x){return String(x||'').trim().toLowerCase().replace(/\s+/g,' ')});
+}
+function sameLearner(a,b){return JSON.stringify(learnerParts(a))===JSON.stringify(learnerParts(b))}
+function learnerKey(kind,who){
+  var p=learnerParts(who);
+  if(['대치','압구정'].indexOf(p[0])<0||p.some(function(x){return !x}))return '';
+  var fields=[String(D.id||D.title)].concat(p);
+  return fields.some(function(x){return x.indexOf('|')>=0})?'ne-'+kind+'-ei:'+JSON.stringify(fields):'ne-'+kind+':'+fields.join('|');
+}
+var studyOwner=readLearner(),learnerWarning=null,profileStorageFailed=false;
+function showLearner(){
+  var place=app.querySelector('.sopt');
+  if(!place)return;
+  var badge=document.getElementById('ne-learner');
+  if(!badge){
+    badge=document.createElement('span');badge.id='ne-learner';
+    badge.style.cssText='font-size:13px;font-weight:700;color:var(--p);max-width:100%;overflow-wrap:anywhere';
+    place.insertBefore(badge,place.firstChild);
+  }
+  badge.textContent=learnerKey('best',studyOwner)?[studyOwner.branch,studyOwner.stage,studyOwner.cls,studyOwner.name].join(' · '):'';
+  badge.hidden=!badge.textContent;
+}
+function checkLearner(){
+  var now=readLearner();
+  if(window.NE_LOCKED||profileStorageFailed)return; // An in-progress test must keep its original owner and its answers.
+  if(sameLearner(studyOwner,now)){
+    if(learnerWarning){learnerWarning.remove();learnerWarning=null;app.style.removeProperty('display');if(delivery)delivery.refresh()}
+    showLearner();return;
+  }
+  if(learnerWarning){learnerWarning.querySelector('button').textContent='Start over · '+(now.branch||'Choose student');return}
+  chClose();app.style.setProperty('display','none','important');
+  try{speechSynthesis.cancel()}catch(e){}
+  learnerWarning=document.createElement('div');learnerWarning.className='card';
+  learnerWarning.id='ne-student-changed';learnerWarning.setAttribute('role','status');
+  learnerWarning.innerHTML='<b>Student changed on this device</b><p>이전 학생의 기록은 숨겼습니다. 원래 학생으로 돌아가면 이어서 할 수 있어요.</p><button type="button" class="pri">Start over for the current student</button>';
+  learnerWarning.querySelector('button').textContent='Start over · '+(now.branch||'Choose student');
+  app.parentNode.insertBefore(learnerWarning,app);
+  if(delivery)delivery.refresh();
+  learnerWarning.querySelector('button').onclick=function(){
+    if(window.NE_LOCKED)return;
+    if(!learnerKey('best',readLearner())&&typeof runSet==='function'){location.reload();return}
+    mStop();chClose();L=M=P=T=C=null;studyOwner=readLearner();
+    mode=mode==='test'?'test':'list';checkLearner();shell();showLearner();
+    if(delivery)delivery.refresh();
+  };
+}
+function learnerStorage(e){if(!e.key||/^ne-(branch|stage|cls|name)$/.test(e.key))checkLearner()}
+window.addEventListener('storage',learnerStorage);
+window.addEventListener('pageshow',checkLearner);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkLearner()});
+var renderActivity=shell;
+shell=function(){renderActivity();showLearner()};
+
+// Same choices in Welcome, the saved-set player, teacher tests and Score log.
+function neStages(){return ['Prep','S1','S2','S3','SX','Intensive']}
+function neTimes(stage){
+  return stage==='Intensive'?['Weekend-1','Weekend-2','Weekend-3','Weekend-4','Weekday-1','Weekday-2','Weekday-3','Weekday-4']:['M3','M5','M7','T3','T5','T7'];
+}
+function neValidClass(branch,stage,cls){
+  return ['대치','압구정'].indexOf(branch)>=0&&neStages().indexOf(stage)>=0&&neTimes(stage).indexOf(cls)>=0;
+}
+function neClassForm(b,g,c,n){
+  var branch=document.getElementById(b),stage=document.getElementById(g),
+      time=document.getElementById(c),name=document.getElementById(n);
+  function resetTime(value){
+    time.options.length=1;
+    time.disabled=!stage.value;
+    if(!time.disabled)neTimes(stage.value).forEach(function(t){
+      var o=document.createElement('option');o.value=o.textContent=t;time.appendChild(o);
+    });
+    time.value=neValidClass(branch.value,stage.value,value)?value:'';
+  }
+  stage.disabled=!branch.value;
+  if(stage.disabled)stage.value='';
+  resetTime(time.value);
+  var last=[branch.value,stage.value,time.value];
+  function change(){
+    if(branch.value!==last[0]){stage.value='';stage.disabled=!branch.value;resetTime('')}
+    else if(stage.value!==last[1])resetTime('');
+    else if(time.value===last[2])return;
+    if(branch.value!==last[0]||last[1]&&last[2])name.value='';
+    last=[branch.value,stage.value,time.value];
+  }
+  branch.onchange=stage.onchange=time.onchange=change;
+}
+
 /* DK: Match game. Practice only, so nothing is sent or queued. */
 var M=null,MT=0,MP=3;
-function mKey(){return bestKey().replace('ne-best:','ne-match:')}
-function mBest(){try{var v=+localStorage.getItem(mKey());return v>0?v:0}catch(e){return 0}}
+function mKey(){return M?M.recordKey:learnerKey('match',studyOwner)}
+function mBest(){if(!mKey())return 0;try{var v=+localStorage.getItem(mKey());return v>0?v:0}catch(e){return 0}}
 function mOn(k){try{return localStorage.getItem(k)==='1'}catch(e){return false}}
 function mClock(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function mMean(w){return w.en||w.ko||''}
@@ -613,7 +716,7 @@ function match(){mStop();M=null;var n=mPool().length,b=mBest(),hk=W.some(functio
  $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Match</h3>'+(n?'<p class="note" style="margin:0">Tap a word and its meaning to make a pair. A miss adds '+MP+' seconds, and missed words come back once at the end.<br>단어와 뜻을 짝지어요. 틀리면 '+MP+'초가 더해지고, 틀린 단어는 마지막에 한 번 더 나와요.</p>'+(hk?lb+'mk"'+(mOn('ne-mk')?' checked':'')+'> Also show the Korean meaning · 한글 뜻도 보기</label>':'')+lb+'ms"'+(mOn('ne-ms')?' checked':'')+'> Sound · 맞추면 단어 읽어 주기</label><p class="note" style="margin:0">'+n+' words · 연습 전용 (점수 미전송)'+(b?' · Best '+mClock(b):'')+'</p><button class="pri" data-a="mstart">Start</button>':'<p class="note" style="margin:0">This set has no meanings to match yet.</p>')+'</div>'}
 function mStart(){var o={mk:0,ms:0},pool=shuffle(mPool());if(!pool.length)return;
  Object.keys(o).forEach(function(k){var e=document.getElementById(k);try{if(e)localStorage.setItem('ne-'+k,e.checked?'1':'')}catch(x){}o[k]=e?e.checked:mOn('ne-'+k)});
- mStop();M={per:innerWidth>=700?6:W.some(function(w){return img(w.img)&&!(NOPIC&&hasText(w))})?3:4,ko:o.mk,snd:o.ms,n:pool.length,done:0,misses:0,miss:{},rv:false,r:0,t0:Date.now(),grp:mGroups()};M.rounds=mSplit(pool,M.per);
+ mStop();M={recordKey:learnerKey('match',studyOwner),per:innerWidth>=700?6:W.some(function(w){return img(w.img)&&!(NOPIC&&hasText(w))})?3:4,ko:o.mk,snd:o.ms,n:pool.length,done:0,misses:0,miss:{},rv:false,r:0,t0:Date.now(),grp:mGroups()};M.rounds=mSplit(pool,M.per);
  MT=setInterval(function(){var e=document.getElementById('mtime');if(!M||mode!=='match'||!e){mStop();M=null;return}e.textContent=mClock(mTime())},500);mRound()}
 function mRound(){var t=[];M.rounds[M.r].forEach(function(i){t.push({i:i,k:0});t.push({i:i,k:1})});M.tiles=shuffle(t);M.sel=-1;M.left=M.rounds[M.r].length;M.busy=false;
  $('#st').innerHTML='<div class="prog"><i style="width:'+(M.done/M.n*100)+'%"></i></div><div class="mhd"><b>'+(M.rv?'Review · 틀린 단어 다시':'Round '+(M.r+1)+' / '+M.rounds.length)+'</b><span>&#9201; <span id="mtime">'+mClock(mTime())+'</span> · Misses <span id="mmiss">'+mMiss()+'</span></span></div><div class="mgrid" id="mg">'+M.tiles.map(mTile).join('')+'</div><p class="note" style="text-align:center">연습 전용 · 점수 미전송</p>';mShow()}
@@ -641,7 +744,7 @@ function mNext(){M.r++;if(M.r<M.rounds.length)return mRound();
  var ms=Object.keys(M.miss).map(Number);if(M.rv||!ms.length)return mEnd();
  var rest=shuffle(mPool().filter(function(i){return !M.miss[i]}));while(ms.length<Math.min(4,M.per,M.n)&&rest.length){var fx=0;for(var x=0;x<rest.length;x++)if(!ms.some(function(j){return M.grp[j]===M.grp[rest[x]]})){fx=x;break}ms.push(rest.splice(fx,1)[0])}
  M.rv=true;M.r=0;M.rounds=mSplit(shuffle(ms),M.per);mRound()}
-function mEnd(){mStop();chClose();var s=Math.max(1,Math.round(mTime())),b=mBest(),nb=!b||s<b,kept=!nb,ms=Object.keys(M.miss).map(Number).sort(function(a,c){return a-c});if(nb)try{localStorage.setItem(mKey(),String(s));kept=true}catch(e){}
+function mEnd(){mStop();chClose();var s=Math.max(1,Math.round(mTime())),b=mBest(),nb=!b||s<b,kept=!nb,ms=Object.keys(M.miss).map(Number).sort(function(a,c){return a-c});if(nb&&mKey())try{localStorage.setItem(mKey(),String(s));kept=true}catch(e){}
  $('#st').innerHTML='<div class="score"><div>Match complete · 연습 전용 (점수 미전송)</div><b>'+mClock(s)+'</b><div>Time · '+M.n+' words · Misses '+mMiss()+'</div><div class="nb">'+(!kept?'':nb?(b?'&#127881; New best time! (before '+mClock(b)+')':'&#11088; First record on this device'):'Best '+mClock(b))+'</div></div><div class="row" style="margin-top:12px"><button data-a="mstart">Play again</button><button class="pri" data-a="gotest">Take the test</button></div>'+(ms.length?'<table><thead><tr><th>Words to review ('+ms.length+') · 헷갈린 단어</th><th>Meaning</th></tr></thead><tbody>'+ms.map(function(i){var w=W[i];return '<tr><td><b>'+esc(w.w)+'</b></td><td>'+(mMean(w)?esc(mMean(w)):img(w.img)?med(img(w.img)):'')+(w.en&&w.ko?'<br><span class="note">'+esc(w.ko)+'</span>':'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="note" style="text-align:center;margin-top:14px">No misses · 한 번도 틀리지 않았어요!</p>');M=null}
 // A tab touched by mistake must not throw a running game away. The Match tab itself does nothing during a game.
 function mHold(b){var to=b.getAttribute('data-m'),lr=!!(L&&mode==='learn'&&document.getElementById('lg')&&(L.done||lMissed()));if(!lr&&(!M||mode!=='match'||!document.getElementById('mg')))return false;if(to===mode)return true;
@@ -650,7 +753,8 @@ function mHold(b){var to=b.getAttribute('data-m'),lr=!!(L&&mode==='learn'&&docum
  o.addEventListener('click',function(e){if(e.target===o)chClose()});document.body.appendChild(o);var y=o.querySelector('[data-a=t100no]');if(y)y.focus();return true}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select\u2026</option>';for(var i=0;i<opts.length;i++){h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>'}return h+'</select>'}
 function test(sub){T={pool:sub||range(W.length),part:!!sub};var n=T.pool.length,opts=[5,10,20,n].filter(function(x,i,a){return x<=n&&a.indexOf(x)===i});var nm='',br='',sg='',cl='';try{nm=localStorage.getItem('ne-name')||'';br=localStorage.getItem('ne-branch')||'';sg=localStorage.getItem('ne-stage')||'';cl=localStorage.getItem('ne-cls')||''}catch(e){}
- $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',['Prep','S1','S2','S3','SX'],sg)+'</label><label class="note">Class time'+sl('tcl',['M3','M5','M7','T3','T5','T7'],cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk" style="width:22px;min-height:22px"> Also show the Korean meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: '+(lkCanFs()?'the test opens in full screen. ':'')+'Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>';teSync()}
+ if(!neValidClass(br,sg,cl)){cl='';nm=''}
+ $('#st').innerHTML='<div class="card" style="align-items:stretch;text-align:left"><h3 style="margin:0">Spelling Test</h3><p class="note" style="margin:0">Look at the meaning, then type the English word.</p>'+(br&&sg&&cl&&nm?'<div class="tme"><span>'+esc([br,sg,cl,nm].join(' · '))+'</span><button type="button" data-a="tmechg">Change</button></div>':'')+'<div id="tmef" style="display:grid;gap:10px"'+(br&&sg&&cl&&nm?' hidden':'')+'><label class="note">Branch'+sl('tb',['대치','압구정'],br)+'</label><label class="note">Stage'+sl('tg',neStages(),sg)+'</label><label class="note">Class time'+sl('tcl',neTimes(sg),cl)+'</label><label class="note">Name<input id="tn" value="'+esc(nm)+'" autocomplete="off"></label></div><p class="note" style="margin:0">All '+n+' words will be tested.</p><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk" style="width:22px;min-height:22px"> Also show the Korean meaning</label><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> With pictures</label><div class="lkinfo"><b>Test mode</b>: '+(lkCanFs()?'the test opens in full screen. ':'')+'Copy, paste and other keys are turned off. If you leave the test screen, the test pauses and your teacher will see it.<span class="lkko">※ 시험 중 다른 앱이나 창으로 나가면 선생님에게 기록됩니다.</span></div><div class="msg bad" id="tmsg"></div><button class="pri" data-a="tstart">Start test</button></div>';neClassForm('tb','tg','tcl','tn');teSync()}
 function teSync(){var p=document.getElementById('tp'),e=document.getElementById('te'),n=document.getElementById('ten');if(!p||!e)return;if(!p.checked){e.checked=true;e.disabled=true}else{if(e.disabled)e.checked=!!e._u;e.disabled=false}if(n)n.style.display=p.checked?'none':''}
 document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.id==='tp')teSync();if(t.id==='te'&&!t.disabled)t._u=t.checked});
 
@@ -660,15 +764,15 @@ function meanT(w,k){return w.en?'<div class="ko tq">'+esc(w.en)+'</div>'+(k&&w.k
 function drawQ(){if(T.i>=T.o.length)return result();var w=W[T.o[T.i]],k=T.idk[T.i],c=T.chk[T.i],a=T.a[T.i]||'',g=norm(a)===norm(w.w),lock=k||c,last=T.i===T.o.length-1;
  if(last&&lock)return result();
  var fb=k?'<div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span> · marked wrong</div>':c?(g?'<div class="msg ok">Correct!</div>':'<div class="diff"><div class="note">Your answer</div>'+dfh(a,w.w)+'</div><div class="msg bad">Answer: <span style="font-size:24px">'+esc(w.w)+'</span></div>'):'<div class="msg bad" id="qm"></div>';
- $('#st').innerHTML=(T.ch?'<div class="chon">&#127942; 100점 도전 중</div>':'')+'<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+meanT(w,T.showKo)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row"><button class="tstop" data-a="tstop">&#9632; Stop Test</button>'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?'Next':last?'Check & finish':'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b>'+(last?(delivery?'<br>마지막 답을 확정하면 바로 제출돼요.':'<br>연습 파일 · 점수 미전송'):'')+'</p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
+ $('#st').innerHTML='<div class="note" style="text-align:center;font-weight:700;overflow-wrap:anywhere">'+esc([T.branch,T.stage,T.cls,T.name].join(' · '))+'</div>'+(T.ch?'<div class="chon">&#127942; 100점 도전 중</div>':'')+'<div class="prog"><i style="width:'+(T.i/T.o.length*100)+'%"></i></div><div class="card">'+(T.noPic?'':pic(w))+meanT(w,T.showKo)+'<input class="ans'+(lock?(c&&g?' ok':' bad'):'')+'" id="ans" inputmode="email" lang="en" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English spelling"'+(lock?' disabled':'')+'>'+fb+'<div class="row"><button class="tstop" data-a="tstop">&#9632; Stop Test</button>'+(lock?'':'<button data-a="tidk">I don\'t know</button>')+'<button class="pri" data-a="tnext">'+(lock?'Next':last?'Check & finish':'Check')+'</button></div></div><p style="text-align:center"><b>'+(T.i+1)+' / '+T.o.length+'</b>'+(last?(delivery?'<br>마지막 답을 확정하면 바로 제출돼요.':'<br>연습 파일 · 점수 미전송'):'')+'</p>';var el=$('#ans');el.value=k?'':a;if(lock){var nb=document.querySelector('[data-a=tnext]');if(nb)nb.focus()}else el.focus()}
 function result(){if(T.finished)return;T.finished=true;var ok=0,miss=[],rows='';T.o.forEach(function(k,i){var w=W[k],a=T.idk[i]?'':(T.a[i]||''),g=norm(a)===norm(w.w);if(g)ok++;else miss.push(k);rows+='<tr><td>'+esc(w.ko||w.en)+'</td><td class="'+(g?'right':(T.idk[i]||!a?'wrong':'sm'))+'">'+(g||T.idk[i]||!a?esc(T.idk[i]?"(I don't know)":a||'(blank)'):dfh(a,w.w))+'</td><td><b>'+esc(w.w)+'</b></td></tr>'});
- T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();if(!T.part&&T.o.length===W.length)try{var bk=bestKey(),b=localStorage.getItem(bk);if(b===null||b===''||+b<sc)localStorage.setItem(bk,String(sc))}catch(e){}
- awStop();var job=submitScore(sc,ok);lkStop();$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div>'+(T.part||T.o.length<W.length?'<div class="nb">'+(T.part?'Missed-words retest':T.o.length+' of '+W.length+' words')+' · Best에는 전체 단어 시험만 반영돼요</div>':'')+'<div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div><div id="submission"></div></div>'+'<div class="row" style="margin-top:12px">'+(sc<100?'<button class="pri" data-a="t100">&#127942; 100점 도전</button>':'')+(miss.length?'<button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';var status=$('#submission'),attempt=T;
+ T.miss=miss;var sc=Math.round(ok/T.o.length*100),d=new Date();if(!T.part&&T.o.length===W.length)try{var bk=learnerKey('best',T),b=bk&&localStorage.getItem(bk);if(bk&&(b===null||b===''||+b<sc))localStorage.setItem(bk,String(sc))}catch(e){}
+ awStop();var job=submitScore(sc,ok);lkStop();setTimeout(checkLearner,0);$('#st').innerHTML='<div class="score"><div>'+esc([T.branch,T.stage,T.cls,T.name].filter(Boolean).join(' · '))+(T.name?' · ':'')+esc(D.title)+'</div><b>'+sc+'</b><div>Score (out of 100)</div>'+(T.part||T.o.length<W.length?'<div class="nb">'+(T.part?'Missed-words retest':T.o.length+' of '+W.length+' words')+' · Best에는 전체 단어 시험만 반영돼요</div>':'')+'<div>'+ok+' of '+T.o.length+' correct · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</div><div id="submission"></div></div>'+'<div class="row" style="margin-top:12px">'+(sc<100?'<button class="pri" data-a="t100">&#127942; 100점 도전</button>':'')+(miss.length?'<button data-a="tmisst">Retest missed words</button>':'')+'<button class="pri" data-a="gotest">New test</button></div><table><thead><tr><th>Meaning</th><th>Your answer</th><th>Answer</th></tr></thead><tbody>'+rows+'</tbody></table>';var status=$('#submission'),attempt=T;
  if(job)job.mount(status,function(){
-   if(sc===100 && T===attempt && status.isConnected)cele(attempt.ch,attempt.part)
+   if(sc===100 && T===attempt && status.isConnected && (profileStorageFailed||sameLearner(studyOwner,readLearner())))cele(attempt.ch,attempt.part)
  });
  else status.textContent='연습 파일 · 점수 미전송';
- if(sc<100)chAsk(job,status);
+ if(sc<100&&(profileStorageFailed||sameLearner(studyOwner,readLearner())))chAsk(job,status);
 }
 function tsAsk(){chClose();var o=document.createElement('div');o.id='chov';o.className='chov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML='<div class="tsbox"><b style="font-size:20px">Stop the test?</b><div>Your answers will not be saved and no score is sent.<span style="display:block;margin-top:4px;font-size:14px;opacity:.8">시험을 멈추면 답과 점수가 저장되지 않아요.</span></div><div class="row" style="justify-content:center"><button data-a="tstopno">Keep going</button><button class="tstop" data-a="tstopok">Stop test</button></div></div>';
@@ -735,10 +839,13 @@ function act(a,b){
  case'lstart':lStart();break;case'lc':lTap(+b.getAttribute('data-x'));break;case'lnext':lNext();break;
  case'gotest':mode='test';shell();break;
  case'tmechg':{var tf=document.getElementById('tmef'),tm=document.querySelector('.tme');if(tf)tf.hidden=false;if(tm)tm.hidden=true;var tn=document.getElementById('tn');if(tn)tn.focus();break}
-  case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!T.branch||!T.stage||!T.cls||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls)}catch(e){}T.noPic=!$('#tp').checked;T.showKo=!!($('#tk')&&$('#tk').checked);try{localStorage.setItem('ne-tk',T.showKo?'1':'0')}catch(e){}T.ch=0;T.finished=false;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();break;
+  case'tstart':T.branch=$('#tb').value;T.stage=$('#tg').value;T.cls=$('#tcl').value;T.name=$('#tn').value.trim();if(!neValidClass(T.branch,T.stage,T.cls)||!T.name){var tm=document.getElementById('tmsg');if(tm)tm.textContent='Please choose branch, stage and class time, and type your name';break}
+  if(T.part&&!sameLearner(studyOwner,T)){var warn=document.getElementById('tmsg');if(warn)warn.textContent='A review belongs to the original student. Start a full test to switch students.';break}
+  studyOwner={branch:T.branch,stage:T.stage,cls:T.cls,name:T.name};showLearner();
+  try{localStorage.setItem('ne-name',T.name);localStorage.setItem('ne-branch',T.branch);localStorage.setItem('ne-stage',T.stage);localStorage.setItem('ne-cls',T.cls);localStorage.setItem('ne-day',String(Date.now()));profileStorageFailed=false}catch(e){profileStorageFailed=true}T.noPic=!$('#tp').checked;T.showKo=!!($('#tk')&&$('#tk').checked);try{localStorage.setItem('ne-tk',T.showKo?'1':'0')}catch(e){}T.ch=0;T.finished=false;T.o=shuffle(T.pool).slice(0,+(($('#tc')||{}).value||1e9));T.i=0;T.a=[];T.idk={};T.chk={};awStart();lkStart();drawQ();break;
  case'tstop':tsAsk();break;
  case'tstopno':chClose();var tae=document.getElementById('ans');if(tae&&!tae.disabled)tae.focus();break;
- case'tstopok':chClose();awStop();lkStop();test(T.part?T.pool:null);try{window.scrollTo(0,0)}catch(e){}break;
+ case'tstopok':chClose();awStop();lkStop();test(T.part?T.pool:null);checkLearner();try{window.scrollTo(0,0)}catch(e){}break;
  case'tidk':T.idk[T.i]=1;T.a[T.i]='';drawQ();say(W[T.o[T.i]].w);break;
  case'tnext':if(T.idk[T.i]||T.chk[T.i]){T.i++;drawQ();break}var tv=fixAns();if(!tv.trim()){var qm=document.getElementById('qm');if(qm)qm.textContent="Type your answer, or tap I don't know";break}T.a[T.i]=tv;T.chk[T.i]=1;drawQ();say(W[T.o[T.i]].w);break;
  case'tprev':if(!T.idk[T.i]&&!T.chk[T.i])T.a[T.i]=fixAns();T.i--;drawQ();break;
@@ -783,11 +890,44 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function sl(id,opts,cur){var h='<select id="'+id+'"><option value="" disabled'+(opts.indexOf(cur)>=0?'':' selected')+' hidden>Select…</option>';for(var i=0;i<opts.length;i++)h+='<option'+(opts[i]===cur?' selected':'')+'>'+opts[i]+'</option>';return h+'</select>'}
+/* EI entry classes */
+// Same choices in Welcome, the saved-set player, teacher tests and Score log.
+function neStages(){return ['Prep','S1','S2','S3','SX','Intensive']}
+function neTimes(stage){
+  return stage==='Intensive'?['Weekend-1','Weekend-2','Weekend-3','Weekend-4','Weekday-1','Weekday-2','Weekday-3','Weekday-4']:['M3','M5','M7','T3','T5','T7'];
+}
+function neValidClass(branch,stage,cls){
+  return ['대치','압구정'].indexOf(branch)>=0&&neStages().indexOf(stage)>=0&&neTimes(stage).indexOf(cls)>=0;
+}
+function neClassForm(b,g,c,n){
+  var branch=document.getElementById(b),stage=document.getElementById(g),
+      time=document.getElementById(c),name=document.getElementById(n);
+  function resetTime(value){
+    time.options.length=1;
+    time.disabled=!stage.value;
+    if(!time.disabled)neTimes(stage.value).forEach(function(t){
+      var o=document.createElement('option');o.value=o.textContent=t;time.appendChild(o);
+    });
+    time.value=neValidClass(branch.value,stage.value,value)?value:'';
+  }
+  stage.disabled=!branch.value;
+  if(stage.disabled)stage.value='';
+  resetTime(time.value);
+  var last=[branch.value,stage.value,time.value];
+  function change(){
+    if(branch.value!==last[0]){stage.value='';stage.disabled=!branch.value;resetTime('')}
+    else if(stage.value!==last[1])resetTime('');
+    else if(time.value===last[2])return;
+    if(branch.value!==last[0]||last[1]&&last[2])name.value='';
+    last=[branch.value,stage.value,time.value];
+  }
+  branch.onchange=stage.onchange=time.onchange=change;
+}
 function me(){return{branch:get('ne-branch'),stage:get('ne-stage'),cls:get('ne-cls'),name:get('ne-name')}}
 var KEEP_DAYS=7;
 function expire(){var t=Number(get('ne-day'));if(t&&Date.now()-t<KEEP_DAYS*86400000&&Date.now()>=t)return;try{['ne-branch','ne-stage','ne-cls','ne-name','ne-day'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
-function bestGet(id){var m=me(),n=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};try{return localStorage.getItem('ne-best:'+id+'|'+[m.branch,m.stage,m.cls,m.name].map(n).join('|'))}catch(e){return null}}
-function ready(){expire();var m=me();return m.branch&&m.stage&&m.cls&&m.name}
+function bestGet(id){var m=me(),n=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};var p=[m.branch,m.stage,m.cls,m.name].map(n);if(['대치','압구정'].indexOf(p[0])<0||p.some(function(v){return !v}))return null;var fields=[String(id)].concat(p);try{return localStorage.getItem(fields.some(function(v){return v.indexOf('|')>=0})?'ne-best-ei:'+JSON.stringify(fields):'ne-best:'+fields.join('|'))}catch(e){return null}}
+function ready(){expire();var m=me();return neValidClass(m.branch,m.stage,m.cls)&&m.name}
 function cvGet(id,u){try{var v=localStorage.getItem('ne-cv:'+id+'_'+u);return v===null?null:(v==='-'?'':v)}catch(e){return null}}
 function cvPut(id,u,c){var k='ne-cv:'+id+'_'+u,v=c||'-';try{localStorage.setItem(k,v)}catch(e){try{Object.keys(localStorage).forEach(function(x){if(x.indexOf('ne-cv:')===0)localStorage.removeItem(x)});localStorage.setItem(k,v)}catch(x){}}}
 function cvLoad(){if(!SCRIPT_URL)return;var els=[].slice.call(document.querySelectorAll('.scv[data-cv]:not([data-ok])'));if(!els.length)return;
@@ -891,14 +1031,14 @@ function offOpen(id,mode){offMeta(id).then(function(x){return offHtml(id).then(f
  var source=runSet.toString(), start='function '+'wordList(', end='\nshell();';
  var script=html.indexOf('<\/script>',html.indexOf('id="ne-set">'));
  var a=html.indexOf(start,script),b=html.indexOf(end,a);
- if(script>=0 && a>=0 && b>a && source.indexOf(start)>=0 && source.indexOf(end)>source.indexOf(start) && html.indexOf('/* DJ delivery */',script)<0){
-   html=html.slice(0,a)+'var delivery=D.hw?parent.delivery:null;\n'+source.slice(source.indexOf(start),source.indexOf(end))+html.slice(b);
+ if(script>=0 && a>=0 && b>a && source.indexOf(start)>=0 && source.indexOf(end)>source.indexOf(start) && html.indexOf('function neStages()',script)<0){
+   html=html.slice(0,a)+(html.indexOf('/* DJ delivery */',script)<0?'var delivery=D.hw?parent.delivery:null;\n':'')+source.slice(source.indexOf(start),source.indexOf(end))+html.slice(b);
  }
  f.srcdoc=html;
  o.querySelector('#offx').onclick=function(){var w=null;try{w=f.contentWindow}catch(e){}
   if(w&&w.NE_LOCKED){if(w.NE_LOCKNOTE)w.NE_LOCKNOTE('You cannot leave during the test.');try{w.focus()}catch(e){}return}
   offClose()}})})}
-function offClose(){var o=document.getElementById('offov');if(o&&o.parentNode)o.parentNode.removeChild(o);document.documentElement.classList.remove('offon');if(delivery)delivery.refresh();try{speechSynthesis.cancel()}catch(e){}offDraw();if(LISTDRAW&&document.getElementById('sl'))LISTDRAW()}
+function offClose(){var o=document.getElementById('offov');if(o&&o.parentNode)o.parentNode.removeChild(o);document.documentElement.classList.remove('offon');if(delivery)delivery.refresh();try{speechSynthesis.cancel()}catch(e){}if(home.dataset.student!==JSON.stringify(me())){route();return}offDraw();if(LISTDRAW&&document.getElementById('sl'))LISTDRAW()}
 function offSaveUI(id,title,btn,done){var tx=btn.textContent;btn.disabled=true;btn.textContent='Saving…';
  offSave(id,title).then(function(x){btn.disabled=false;btn.textContent=tx;offToast('📥 Saved “'+esc(x.title)+'” on this device. It works without internet now.<span class="kr">이 기기에 저장했어요. 이제 인터넷 없이도 공부할 수 있어요.</span>');offDraw();if(done)done(x)},
  function(){btn.disabled=false;btn.textContent=tx;offToast(navigator.onLine===false?'Connect to the internet to save a set.<span class="kr">세트를 저장하려면 인터넷이 필요해요.</span>':'Could not save the set. There may not be enough space on this device.<span class="kr">저장하지 못했어요. 기기 저장 공간을 확인해 주세요.</span>')})}
@@ -915,23 +1055,25 @@ function load(url){var ctl=window.AbortController?new AbortController():null;var
 function fail(msg){home.hidden=false;setTimeout(offDraw,0);home.innerHTML='<div id="offl"></div><div class="card"><b>'+esc(msg)+'</b><div class="row"><button class="pri" onclick="location.reload()">Try again</button><a class="back backbtn" href="#"><i>←</i>Back to word sets</a></div></div>'}
 function entry(after){
   var m=me();home.hidden=false;document.getElementById('app').hidden=true;
+  if(!neValidClass(m.branch,m.stage,m.cls)){m.cls='';m.name=''}
   home.innerHTML='<div class="card entry" style="align-items:stretch;text-align:left"><h2 style="margin:0">Welcome!</h2><p class="note" style="margin:0">Tell us who you are, then pick a word set.</p><div class="form">'+
-  '<label>Branch'+sl('eb',['대치','압구정'],m.branch)+'</label><label>Stage'+sl('eg',['Prep','S1','S2','S3','SX'],m.stage)+'</label><label>Class time'+sl('ec',['M3','M5','M7','T3','T5','T7'],m.cls)+'</label><label>Name<input id="en" value="'+esc(m.name)+'" autocomplete="off" placeholder="e.g. Minjun Kim"></label></div>'+
+  '<label>Branch'+sl('eb',['대치','압구정'],m.branch)+'</label><label>Stage'+sl('eg',neStages(),m.stage)+'</label><label>Class time'+sl('ec',neTimes(m.stage),m.cls)+'</label><label>Name<input id="en" value="'+esc(m.name)+'" autocomplete="off" placeholder="e.g. Minjun Kim"></label></div>'+
   '<div class="msg bad" id="em"></div><button class="pri" id="ego">Start</button></div>';
-  function go(){var b=$('#eb').value,g=$('#eg').value,c=$('#ec').value,n=$('#en').value.trim();if(!b||!g||!c||!n){$('#em').textContent='Please choose branch, stage and class time, and type your name';return}
+  function go(){var b=$('#eb').value,g=$('#eg').value,c=$('#ec').value,n=$('#en').value.trim();if(!neValidClass(b,g,c)||!n){$('#em').textContent='Please choose branch, stage and class time, and type your name';return}
     put('ne-branch',b);put('ne-stage',g);put('ne-cls',c);put('ne-name',n);put('ne-day',String(Date.now()));after()}
+  neClassForm('eb','eg','ec','en');
   $('#ego').onclick=go;$('#en').onkeydown=function(e){if(e.key==='Enter')go()};
 }
 var LISTDRAW=null;
 function hpath(){var h=location.hash;if(h.indexOf('#f/')!==0)return[];return h.slice(3).split('/').filter(function(x){return x}).map(function(x){try{return decodeURIComponent(x)}catch(e){return x}})}
 function hof(a){return a.length?'#f/'+a.map(encodeURIComponent).join('/'):''}
 function list(){LISTDRAW=null;
-  var m=me();home.hidden=false;
+  var m=me();home.hidden=false;home.dataset.student=JSON.stringify(m);
   home.innerHTML='<div class="who"><span>'+esc([m.branch,m.stage,m.cls,m.name].join(' · '))+'</span><button id="chg">Change</button></div><div id="offl"></div><div id="sl"><p class="note">Loading word sets…</p></div>';offDraw();
   $('#chg').onclick=function(){entry(list)};
   var ck='ne-ix:'+(m.branch||''),cached=null,ctext='';try{ctext=localStorage.getItem(ck)||'';cached=ctext?JSON.parse(ctext):null}catch(e){cached=null}
-  function show(ix){if(!$('#sl'))return;
-    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2026-12-31 EG · server not updated'}
+  var listHost=$('#sl');function show(ix){if(!listHost||$('#sl')!==listHost||JSON.stringify(m)!==JSON.stringify(me()))return;
+    if(!(ix&&ix.v>=4)){var ve=document.getElementById('ver');if(ve)ve.textContent='Version 2027-01-02 EI · server not updated'}
     var S=(ix&&ix.sets)||[];if(!S.length){$('#sl').innerHTML='<div class="card"><b>No word sets yet.</b><span class="note">Your teacher has not posted a set. Please check again later.</span></div>';return}
     var cur=hpath();
     function segs(x){var p=String(x.path||'');return p?p.split(' / '):[]}
@@ -973,7 +1115,7 @@ function route(){
   if(!ready()){entry(route);return}
   if(!m){list();return}
   home.hidden=false;home.innerHTML='<p class="note">Loading the word set…</p>';
-  function start(D){D.hw=SCRIPT_URL;home.hidden=true;runSet(D,m[1]==='test'?'test':'list',m[1]==='test');scrollTo(0,0)}
+  var openingStudent=JSON.stringify(me());function start(D){if(openingStudent!==JSON.stringify(me())){route();return}D.hw=SCRIPT_URL;home.hidden=true;runSet(D,m[1]==='test'?'test':'list',m[1]==='test');scrollTo(0,0)}
   // a set saved on this device opens at once, as long as the teacher has not changed it since
   var br=get('ne-branch')||'',u=0,cs=null,sk='ne-set:'+m[2];
   try{var ixc=JSON.parse(localStorage.getItem('ne-ix:'+br)||'null');((ixc&&ixc.sets)||[]).forEach(function(x){if(String(x.id)===m[2])u=Number(x.u)||0})}catch(e){}
@@ -989,6 +1131,12 @@ function route(){
 }
 window.addEventListener('hashchange',function(){if(window.NE_LOCKED){if(location.hash!==window.NE_LOCKHASH)history.replaceState(null,'',window.NE_LOCKHASH||'#');if(window.NE_LOCKNOTE)window.NE_LOCKNOTE('You cannot leave during the test.');return}if(LISTDRAW&&document.getElementById('sl')&&!/^#(study|test)-/.test(location.hash))LISTDRAW();else location.reload()});
 document.getElementById('gohome').addEventListener('click',function(e){e.preventDefault();try{sessionStorage.removeItem('ne-path')}catch(x){}if(location.hash)location.hash='';else location.reload()});
+function refreshProfile(){
+  if(home.hidden||!document.getElementById('sl')||document.getElementById('offov'))return;
+  if(home.dataset.student!==JSON.stringify(me()))route();
+}
+window.addEventListener('storage',function(e){if(!e.key||/^ne-(branch|stage|cls|name)$/.test(e.key))refreshProfile()});
+window.addEventListener('pageshow',refreshProfile);
 route();
 window.addEventListener('load',function(){try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}});
 })();
